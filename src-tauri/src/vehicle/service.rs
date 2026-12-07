@@ -9,9 +9,18 @@ use tauri::{AppHandle, Emitter};
 use super::VehicleAdapter;
 use super::sim::SimulatedVehicle;
 use super::types::{
-    Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, SessionEvent, VehicleInfo,
+    Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, MissionItem, SessionEvent,
+    VehicleInfo,
 };
 use crate::error::{Error, Result};
+
+/// Payload of the `mission` event.
+#[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MissionEvent {
+    pub vehicle_id: String,
+    pub mission: Mission,
+}
 
 const TICK: Duration = Duration::from_millis(100);
 
@@ -89,6 +98,21 @@ impl VehicleService {
         self.with_vehicle(id, |v| v.command(cmd))
     }
 
+    /// Installs an uploaded mission on the vehicle.
+    pub fn load_mission(&self, id: &str, items: Vec<MissionItem>) -> Result<Mission> {
+        self.with_vehicle(id, |v| v.load_mission(items))?
+            .map_err(Error::Other)
+    }
+
+    /// Vehicles with their loaded mission (mission library).
+    pub fn fleet(&self) -> Vec<(VehicleInfo, Mission)> {
+        self.with(|vs| {
+            vs.iter()
+                .filter_map(|v| v.mission().map(|m| (v.info(), m)))
+                .collect()
+        })
+    }
+
     /// Starts the 10 Hz simulation/telemetry loop on a background thread.
     pub fn start(&self, app: AppHandle) {
         let svc = self.clone();
@@ -113,8 +137,14 @@ impl VehicleService {
                 n += 1;
                 if n.is_multiple_of(10) {
                     let _ = app.emit("alerts", svc.alerts());
-                    for m in missions {
-                        let _ = app.emit("mission", m);
+                    for (vehicle_id, mission) in missions {
+                        let _ = app.emit(
+                            "mission",
+                            MissionEvent {
+                                vehicle_id,
+                                mission,
+                            },
+                        );
                     }
                 }
             }

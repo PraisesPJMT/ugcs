@@ -1,5 +1,6 @@
 import { vehicleBackend } from '@/services/vehicles';
 import { videoBackend } from '@/services/video';
+import { missionBackend } from '@/services/missions';
 import { usePayloadStore } from '@/state/payload';
 import { useAlertsStore } from '@/state/alerts';
 import { useLayoutStore } from '@/state/layout';
@@ -27,6 +28,17 @@ export async function startDataFlow(workspace = 'operate'): Promise<void> {
     if (d) useMissionStore.getState().setDiveLog(v.id, d);
     const c = await b.getChecklist(v.id);
     if (c) useMissionStore.getState().setChecklist(v.id, c);
+  }
+  const missions = missionBackend();
+  await missions.onTransfer((t) => useMissionStore.getState().setTransfer(t));
+  await missions.onMission((id, m) => {
+    useMissionStore.getState().setMission(id, m);
+    const d = useMissionStore.getState().drafts[id];
+    if (d) useMissionStore.getState().setDraft({ ...d, uploaded: m.items });
+  });
+  for (const v of vehicles) {
+    const d = await missions.getDraft(v.id).catch(() => null);
+    if (d) useMissionStore.getState().setDraft(d);
   }
   const video = videoBackend();
   const payload = usePayloadStore.getState();

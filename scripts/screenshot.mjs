@@ -2,7 +2,7 @@
 // Usage: node scripts/screenshot.mjs <url> <out.png> [width] [height] [full=0|1]
 import { chromium } from '@playwright/test';
 const [, , url, out, w = '1920', h = '1080', full = '0'] = process.argv;
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--disable-gpu-compositing'] });
 const p = await b.newPage({ viewport: { width: +w, height: +h } });
 const errs = [];
 p.on('pageerror', (e) => errs.push(e.message));

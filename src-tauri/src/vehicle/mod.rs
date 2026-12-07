@@ -7,8 +7,8 @@ pub mod sim;
 pub mod types;
 
 use types::{
-    Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, SessionEvent, Telemetry,
-    VehicleInfo,
+    Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, MissionItem, SessionEvent,
+    Telemetry, VehicleInfo,
 };
 
 /// A connection to one vehicle, whatever its protocol.
@@ -37,4 +37,10 @@ pub trait VehicleAdapter: Send {
     fn step(&mut self, dt: f64);
     fn telemetry(&self) -> Telemetry;
     fn command(&mut self, cmd: CommandKind) -> CommandResult;
+    /// Replaces the stored mission after a completed upload (MIS-04). The
+    /// vehicle continues from its current item number.
+    fn load_mission(&mut self, items: Vec<MissionItem>) -> Result<Mission, String> {
+        let _ = items;
+        Err(format!("{} does not accept missions", self.info().name))
+    }
 }

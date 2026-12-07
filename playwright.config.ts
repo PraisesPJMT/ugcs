@@ -15,7 +15,13 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+        // Headless GPU compositing drops WebGL repaints under opaque overlays
+        // (stale band on the map canvas); software compositing is exact.
+        launchOptions: { args: ['--disable-gpu-compositing'] },
+      },
     },
   ],
   webServer: { command: 'npm run dev', url: 'http://localhost:1420', reuseExistingServer: true },

@@ -7,6 +7,7 @@
 pub mod capability;
 pub mod commands;
 pub mod error;
+pub mod plan;
 pub mod storage;
 pub mod telemetry;
 pub mod vehicle;
@@ -37,6 +38,7 @@ pub fn run() {
             let vehicles = vehicle::service::VehicleService::new();
             vehicles.start(app.handle().clone());
             app.manage(vehicles);
+            app.manage(plan::service::PlanService::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -53,6 +55,11 @@ pub fn run() {
             commands::vehicle::vehicle_command,
             commands::vehicle::dive_log_get,
             commands::vehicle::vehicle_reconnect,
+            commands::plan::mission_draft_get,
+            commands::plan::mission_draft_save,
+            commands::plan::mission_upload,
+            commands::plan::mission_transfer_cancel,
+            commands::plan::mission_library,
             commands::video::video_feeds,
             commands::video::video_undock,
             commands::video::video_dock,

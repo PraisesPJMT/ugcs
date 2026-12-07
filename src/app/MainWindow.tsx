@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertBar, Tabs } from '@/ui/primitives';
-import { EmergencyControl, NavigationRail, StatusBar, TitleBar, type RailItem } from '@/ui/shell';
+import {
+  ContextStrip,
+  EmergencyControl,
+  NavigationRail,
+  StatusBar,
+  TitleBar,
+  type RailItem,
+} from '@/ui/shell';
 import { OperateWorkspace } from '@/features/operate/OperateWorkspace';
+import { PlanWorkspace } from '@/features/plan/PlanWorkspace';
+import { MissionLibrary } from '@/features/plan/MissionLibrary';
 import { VehicleSwitcher } from '@/features/vehicles';
 import { ShortcutReference } from '@/features/shortcuts';
 import { isTyping } from './hotkeys';
@@ -65,6 +74,21 @@ const TAB_ICON: Record<Workspace, RailItem<Workspace>['icon']> = {
 
 const isWorkspace = (s: string): s is Workspace => s in TITLES;
 
+const planTab = (sub: string | undefined) =>
+  sub === 'library' ? 'library' : sub === 'fence' ? 'fence' : 'mission';
+
+/** "Alt 58.2 m · GS 12.4 m/s · Batt 72% · Link 42 ms" */
+function contextSummary(t: Telemetry): string {
+  return [
+    t.altRel !== null ? `Alt ${t.altRel.toFixed(1)} m` : null,
+    `GS ${t.groundSpeed.toFixed(1)} m/s`,
+    t.battery ? `Batt ${Math.round(t.battery.pct)}%` : null,
+    t.link.state === 'lost' ? 'Link lost' : `Link ${t.link.latencyMs} ms`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 /**
  * Payload is its own native window (WIN-01): in the desktop app the rail
  * focuses it; the web build (no second window) routes to it in place.
@@ -100,13 +124,22 @@ function alertContext(
   return {};
 }
 
-function Workspace({ ws }: { ws: Workspace }): ReactNode {
+function Workspace({ ws, sub }: { ws: Workspace; sub: string | undefined }): ReactNode {
   if (ws === 'operate') return <OperateWorkspace />;
+  if (ws === 'plan') {
+    if (sub === 'library') return <MissionLibrary onOpenInPlan={() => navigate('/plan')} />;
+    return (
+      <PlanWorkspace
+        view={sub === 'fence' ? 'fence' : 'mission'}
+        onOpenLibrary={() => navigate('/plan/library')}
+      />
+    );
+  }
   return <div className={styles.placeholder}>{TITLES[ws]} — arrives with Stage 7</div>;
 }
 
 /** Primary window (OPS-01 frame shell). */
-export function MainWindow({ section }: { section: string }) {
+export function MainWindow({ section, sub }: { section: string; sub?: string | undefined }) {
   const ws: Workspace = isWorkspace(section) ? section : 'operate';
   const vehicle = useVehiclesStore(selectSelectedVehicle);
   const t = useTelemetryStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
@@ -206,9 +239,20 @@ export function MainWindow({ section }: { section: string }) {
           <Tabs
             aria-label="Workspaces"
             variant="workspace"
-            value={ws}
-            onChange={(v) => navigate(`/${v}`)}
-            tabs={[{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]}
+            value={ws === 'plan' ? planTab(sub) : ws}
+            onChange={(v) =>
+              navigate(v === 'mission' ? '/plan' : ws === 'plan' ? `/plan/${v}` : `/${v}`)
+            }
+            tabs={
+              ws === 'plan'
+                ? sub === 'library'
+                  ? [{ value: 'library', label: 'Missions', icon: 'map', closable: true }]
+                  : [
+                      { value: 'mission', label: 'Mission', icon: 'map', closable: true },
+                      { value: 'fence', label: 'Geofence & rally', icon: 'map' },
+                    ]
+                : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
+            }
             onClose={() => navigate('/operate')}
           />
         }
@@ -238,8 +282,20 @@ export function MainWindow({ section }: { section: string }) {
           value={ws}
           onChange={(v) => navigate(`/${v}`)}
         />
-        <Workspace ws={ws} />
+        <Workspace ws={ws} sub={sub} />
       </div>
+      {/* D-59: operational context in every non-Operate workspace; not collapsible while armed. */}
+      {ws !== 'operate' && vehicle && t?.armed && (
+        <ContextStrip
+          category={vehicle.category}
+          vehicle={vehicle.name}
+          mode={t.mode}
+          modeState="engaged"
+          armed="armed"
+          summary={contextSummary(t)}
+          onBackToOperate={() => navigate('/operate')}
+        />
+      )}
       {shortcutsOpen && (
         <ShortcutReference
           workspace={TITLES[ws]}

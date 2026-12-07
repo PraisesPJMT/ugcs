@@ -1,5 +1,6 @@
 //! SQLite storage: settings, workspace layouts, missions, logs.
 
+mod drafts;
 mod layouts;
 
 use std::path::Path;

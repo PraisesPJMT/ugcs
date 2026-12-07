@@ -18,6 +18,8 @@ export interface VitalsTileProps {
   level?: VitalLevel | undefined;
   /** Colours only the value (recording time is red without an alarm border). */
   valueTone?: 'critical' | undefined;
+  /** Commanded/pending emphasis (magenta border and value), e.g. "Modified" in the library. */
+  target?: boolean | undefined;
   /** Frozen after link loss: all text text/subtle, bar border/strong. */
   stale?: boolean | undefined;
   /** Opens the tile's detail popover (GLB-15); the tile becomes a button. */
@@ -40,6 +42,7 @@ export function VitalsTile({
   level = 'nominal',
   stale,
   valueTone,
+  target,
   onOpen,
   open,
 }: VitalsTileProps) {
@@ -60,6 +63,7 @@ export function VitalsTile({
         open && styles.open,
         level !== 'nominal' && styles[level],
         stale && styles.stale,
+        target && styles.target,
       )}
       aria-label={`${label}: ${value ?? 'no data'}${unit ? ` ${unit}` : ''}${meta ? `, ${meta}` : ''}${level !== 'nominal' ? `, ${level}` : ''}`}
     >

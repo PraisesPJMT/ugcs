@@ -38,6 +38,16 @@ pub struct SimulatedVehicle {
 
 const CRUISE: f64 = 12.0;
 
+fn route_length(items: &[MissionItem]) -> f64 {
+    items
+        .iter()
+        .filter_map(MissionItem::position)
+        .collect::<Vec<_>>()
+        .windows(2)
+        .map(|w| geo::distance(w[0], w[1]))
+        .sum()
+}
+
 fn survey_mission() -> Mission {
     let p = |x, y| geo::px(x, y);
     let mut items = vec![
@@ -77,13 +87,7 @@ fn survey_mission() -> Mission {
             .at(p(800.0, 140.0))
             .alt(0.0),
     );
-    let total = items
-        .iter()
-        .filter_map(MissionItem::position)
-        .collect::<Vec<_>>()
-        .windows(2)
-        .map(|w| geo::distance(w[0], w[1]))
-        .sum();
+    let total = route_length(&items);
     Mission {
         id: "survey-north-field".into(),
         name: "Survey north field".into(),
@@ -232,6 +236,16 @@ impl VehicleAdapter for SimulatedVehicle {
 
     fn mission(&self) -> Option<Mission> {
         Some(self.mission.clone())
+    }
+
+    fn load_mission(&mut self, items: Vec<MissionItem>) -> Result<Mission, String> {
+        if self.link_lost_for > 0.0 {
+            return Err("Link lost: the vehicle did not acknowledge the mission".into());
+        }
+        self.mission.total_dist_m = route_length(&items);
+        self.mission.items = items;
+        self.mission.sync = MissionSync::InSync;
+        Ok(self.mission.clone())
     }
 
     fn alerts(&self) -> Vec<Alert> {

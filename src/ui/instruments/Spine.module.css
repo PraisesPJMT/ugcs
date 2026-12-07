@@ -27,6 +27,9 @@
 }
 .active {
   background: var(--ugcs-surface-subtle);
+}
+/* Operate's current item carries a fact row (ALT · SPD · HOLD). */
+.active.withFacts {
   min-height: 98px;
 }
 .active:hover {
@@ -81,7 +84,7 @@
   min-width: 0;
   flex: 1;
 }
-.active .content {
+.active.withFacts .content {
   padding: var(--ugcs-space-12) 0;
 }
 .titleRow {
@@ -160,4 +163,23 @@
 /* Live recording (capture log): red node, normal text. */
 .record .node {
   background: var(--ugcs-status-critical-fill);
+}
+
+/* Plan (MIS-02 v2): edited-not-uploaded number, selected item, detail tone. */
+.changed .number {
+  color: var(--ugcs-nav-target);
+}
+.selected,
+.selected:hover {
+  background: var(--ugcs-accent-subtle);
+}
+.selected .node {
+  background: var(--ugcs-accent-solid);
+  border: 0;
+}
+.detail-caution {
+  color: var(--ugcs-status-caution-fg);
+}
+.detail-warning {
+  color: var(--ugcs-status-warning-fg);
 }

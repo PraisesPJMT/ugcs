@@ -162,7 +162,7 @@ pub struct DiveEvent {
     pub detail: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum MissionItemKind {
     Takeoff,
@@ -182,7 +182,7 @@ pub enum MissionItemKind {
     LandingApproach,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MissionItem {
     pub seq: u32,

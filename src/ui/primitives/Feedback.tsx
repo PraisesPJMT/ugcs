@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cx } from '../cx';
 import { Icon } from '../icons';
 import { Button } from './Button';
@@ -274,6 +274,13 @@ export interface DialogProps {
   onConfirm?: () => void;
   /** Critical: hold-to-confirm and readiness checks. */
   critical?: { holdLabel: string; checks?: DialogCheck[] };
+  /** Secondary button text (default "Cancel"); its click calls `onCancel` or `onClose`. */
+  cancelLabel?: string;
+  onCancel?: () => void;
+  /** Confirm shown but unavailable (e.g. "Uploading…" while a transfer runs). */
+  confirmDisabled?: boolean;
+  /** Width in px (default 440). */
+  width?: number;
   /** Render inline instead of as a modal (kitchen sink, docs). */
   inline?: boolean;
 }
@@ -290,9 +297,14 @@ export function Dialog({
   confirmLabel,
   onConfirm,
   critical,
+  cancelLabel = 'Cancel',
+  onCancel,
+  confirmDisabled,
+  width,
   inline,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d || inline) return;
@@ -305,16 +317,19 @@ export function Dialog({
       ref={ref}
       open={inline ? true : undefined}
       className={cx(styles.dialog, critical && styles.critical)}
-      aria-labelledby={`${title}-title`}
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
       }}
-      style={inline ? { position: 'static', margin: 0 } : undefined}
+      style={{
+        ...(inline ? { position: 'static', margin: 0 } : {}),
+        ...(width ? { width } : {}),
+      }}
     >
       <header className={styles.dialogHeader}>
         {critical && <StatusGlyph level="critical" />}
-        <h2 id={`${title}-title`} className="ugcs-type-title-section">
+        <h2 id={titleId} className="ugcs-type-title-section">
           {title}
         </h2>
         <button type="button" className={styles.close} aria-label="Close" onClick={onClose}>
@@ -335,12 +350,12 @@ export function Dialog({
         )}
       </div>
       <footer className={styles.dialogFooter}>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onCancel ?? onClose}>{cancelLabel}</Button>
         {critical ? (
           <HoldButton onConfirm={() => onConfirm?.()}>{critical.holdLabel}</HoldButton>
         ) : (
           confirmLabel && (
-            <Button variant="primary" onClick={onConfirm}>
+            <Button variant="primary" disabled={confirmDisabled} onClick={onConfirm}>
               {confirmLabel}
             </Button>
           )

@@ -385,3 +385,66 @@ export type CameraCommand =
   | { kind: 'zoom'; value: number }
   | { kind: 'gimbal'; tilt: number; pan: number; roll: number }
   | { kind: 'mode'; mode: CameraState['mode'] };
+
+/* ---------------------------------------------------------------- Planning */
+
+/**
+ * The GCS-side working copy of a vehicle's mission (MIS-01). Stored in the
+ * local database; `uploaded` is the vehicle's copy, so the difference between
+ * the two is what "changes not uploaded" counts.
+ */
+export interface MissionDraft {
+  vehicleId: string;
+  missionId: string;
+  name: string;
+  items: MissionItem[];
+  uploaded: MissionItem[];
+  home: [number, number];
+  /** Home elevation, m AMSL (relative altitudes are above this). */
+  homeAmsl: number;
+  geofence: [number, number][] | null;
+  rally: [number, number][];
+  /** Epoch ms of the last local save. */
+  savedAt: number;
+}
+
+/** Item-by-item mission transfer (MIS-04), streamed as `mission-transfer`. */
+export interface MissionTransfer {
+  vehicleId: string;
+  direction: 'upload' | 'download';
+  state: 'running' | 'done' | 'cancelled' | 'failed';
+  /** Items acknowledged by the vehicle so far. */
+  done: number;
+  total: number;
+  message?: string | undefined;
+}
+
+export type LibraryStatus =
+  | { kind: 'on-vehicle'; vehicle: string }
+  | { kind: 'modified'; vehicle: string }
+  | { kind: 'saved' }
+  | { kind: 'template' };
+
+/** Mission library row (MIS-08). */
+export interface LibraryEntry {
+  id: string;
+  name: string;
+  kind: 'mission' | 'template';
+  category: VehicleCategory;
+  /** "Survey grid", "Corridor", "Template · orbit". */
+  pattern: string;
+  items: number;
+  distM: number | null;
+  durationS: number | null;
+  status: LibraryStatus;
+  modifiedAt: number;
+  usedThisWeek: boolean;
+  /** Detail panel. */
+  altitude: string;
+  energyPct: number | null;
+  geofence: string;
+  /** Route preview in a 0–1 box (x right, y down). */
+  preview: [number, number][];
+  /** Summarised sequence: number, title, detail. */
+  sequence: { number: string; title: string; detail: string }[];
+}

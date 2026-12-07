@@ -106,6 +106,8 @@ export interface NumericFieldProps {
   step?: number;
   /** Decimal places shown. */
   precision?: number;
+  /** Display format when not editing (e.g. grouped coordinates). */
+  format?: (value: number) => string;
   helper?: string;
   error?: string;
   disabled?: boolean;
@@ -121,6 +123,7 @@ export function NumericField({
   max = Infinity,
   step = 1,
   precision = 1,
+  format,
   helper,
   error,
   disabled,
@@ -130,8 +133,8 @@ export function NumericField({
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
   const commit = () => {
     if (draft === null) return;
-    const v = Number(draft);
-    if (Number.isFinite(v)) onChange(clamp(v));
+    const v = Number(draft.replace(/\s/g, '').replace('−', '-'));
+    if (draft.trim() !== '' && Number.isFinite(v)) onChange(clamp(v));
     setDraft(null);
   };
   return (
@@ -146,7 +149,7 @@ export function NumericField({
           aria-valuemin={Number.isFinite(min) ? min : undefined}
           aria-valuemax={Number.isFinite(max) ? max : undefined}
           disabled={disabled}
-          value={draft ?? value.toFixed(precision)}
+          value={draft ?? (format ? format(value) : value.toFixed(precision))}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {

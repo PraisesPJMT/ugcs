@@ -14,6 +14,12 @@ export interface SpineItemProps {
   facts?: readonly { label: string; value: string }[] | undefined;
   /** Alert severity (alert centre, GLB-06): tints the node and detail. */
   tone?: 'advisory' | 'caution' | 'warning' | 'critical' | 'record' | undefined;
+  /** Colours the detail line only (Plan: terrain warning on an item). */
+  detailTone?: 'caution' | 'warning' | undefined;
+  /** Edited and not yet uploaded: the number turns magenta (commanded). */
+  changed?: boolean | undefined;
+  /** The item open in an editor (Plan): accent-subtle row, filled accent node. */
+  selected?: boolean | undefined;
   first?: boolean | undefined;
   last?: boolean | undefined;
   onSelect?: (() => void) | undefined;
@@ -30,6 +36,9 @@ export function SpineItem({
   detail,
   facts,
   tone,
+  detailTone,
+  changed,
+  selected,
   first,
   last,
   onSelect,
@@ -41,11 +50,14 @@ export function SpineItem({
         className={cx(
           styles.item,
           styles[state],
+          state === 'active' && facts && facts.length > 0 && styles.withFacts,
           tone && styles[tone],
+          changed && styles.changed,
+          selected && styles.selected,
           first && styles.first,
           last && styles.last,
         )}
-        aria-current={state === 'active' ? 'step' : undefined}
+        aria-current={state === 'active' ? 'step' : selected ? 'true' : undefined}
         onClick={onSelect}
       >
         <span className={styles.rail} aria-hidden>
@@ -58,7 +70,18 @@ export function SpineItem({
             <span className={cx(styles.number, 'ugcs-type-readout-s')}>{number}</span>
             <span className={cx(styles.title, 'ugcs-type-body-emphasis')}>{title}</span>
           </span>
-          {detail && <span className={cx(styles.detail, 'ugcs-type-readout-xs')}>{detail}</span>}
+          {detail && (
+            <span
+              className={cx(
+                styles.detail,
+                detailTone &&
+                  (detailTone === 'warning' ? styles.detailWarning : styles.detailCaution),
+                'ugcs-type-readout-xs',
+              )}
+            >
+              {detail}
+            </span>
+          )}
           {state === 'active' && facts && facts.length > 0 && (
             <span className={styles.facts}>
               {facts.map((f) => (

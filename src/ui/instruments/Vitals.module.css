@@ -122,3 +122,11 @@
 .stale .barFill {
   background: var(--ugcs-border-strong);
 }
+
+/* Commanded / pending emphasis (magenta, D-colour grammar). */
+.target {
+  border-color: var(--ugcs-nav-target);
+}
+.target .value {
+  color: var(--ugcs-nav-target);
+}

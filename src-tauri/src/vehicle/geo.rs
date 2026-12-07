@@ -35,6 +35,13 @@ pub fn px(x: f64, y: f64) -> (f64, f64) {
     (lon, lat)
 }
 
+/// (lon, lat) → design px (inverse of [`px`]).
+pub fn to_px(lon: f64, lat: f64) -> (f64, f64) {
+    let (ax, ay) = merc(ANCHOR.3, ANCHOR.2);
+    let (wx, wy) = merc(lon, lat);
+    (ANCHOR.0 + (wx - ax), ANCHOR.1 + (wy - ay))
+}
+
 /// Metres between two (lon, lat) points.
 pub fn distance(a: (f64, f64), b: (f64, f64)) -> f64 {
     let x = (b.0 - a.0).to_radians() * f64::midpoint(a.1, b.1).to_radians().cos();
@@ -68,6 +75,16 @@ mod tests {
         let (lon, lat) = px(1236.0, 542.0);
         assert!((lat - 51.507_21).abs() < 1e-9);
         assert!((lon + 0.127_58).abs() < 1e-9);
+    }
+
+    #[test]
+    fn to_px_inverts_px() {
+        let (lon, lat) = px(321.0, 765.0);
+        let (x, y) = to_px(lon, lat);
+        assert!(
+            (x - 321.0).abs() < 1e-6 && (y - 765.0).abs() < 1e-6,
+            "{x} {y}"
+        );
     }
 
     #[test]
