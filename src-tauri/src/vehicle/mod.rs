@@ -6,7 +6,7 @@ pub mod service;
 pub mod sim;
 pub mod types;
 
-use types::{Alert, CommandKind, CommandResult, Mission, Telemetry, VehicleInfo};
+use types::{Alert, CommandKind, CommandResult, DiveLog, Mission, Telemetry, VehicleInfo};
 
 /// A connection to one vehicle, whatever its protocol.
 pub trait VehicleAdapter: Send {
@@ -14,6 +14,10 @@ pub trait VehicleAdapter: Send {
     fn id(&self) -> &str;
     fn info(&self) -> VehicleInfo;
     fn mission(&self) -> Option<Mission>;
+    /// Dive log for vehicles without a global mission (ROV).
+    fn dive_log(&self) -> Option<DiveLog> {
+        None
+    }
     fn alerts(&self) -> Vec<Alert>;
     fn acknowledge(&mut self, alert_id: &str);
     /// Advances simulated/estimated state by `dt` seconds.

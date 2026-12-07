@@ -111,3 +111,88 @@
 .spineActions > * {
   flex: 1;
 }
+
+/* Payload inset (OPS-13): right of the map toolbar column, under it when shown. */
+.inset {
+  right: 62px;
+  top: 56px;
+}
+.insetTop {
+  top: var(--ugcs-space-16);
+}
+
+/* Local position view (OPS-04, Figma 77:14130) */
+.localView {
+  position: absolute;
+  inset: 0;
+  background: var(--ugcs-surface-canvas);
+  overflow: hidden;
+}
+.localSvg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+}
+.localGrid {
+  stroke: var(--ugcs-border-hairline);
+  stroke-width: 1;
+}
+.localAxes {
+  stroke: var(--ugcs-border-strong);
+  stroke-width: 1;
+}
+.localTrail {
+  stroke: var(--ugcs-map-path-completed);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.localTether {
+  stroke: var(--ugcs-text-subtle);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.localCommanded {
+  stroke: var(--ugcs-nav-target);
+  stroke-width: 3;
+}
+.localEmpty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.origin {
+  position: absolute;
+  display: inline-flex;
+  color: var(--ugcs-icon-primary);
+}
+.originLabel,
+.localScale {
+  position: absolute;
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.localScale {
+  right: 40px;
+  bottom: 76px;
+}
+.localVehicle {
+  position: absolute;
+}
+.viewHeader {
+  left: 264px; /* 16 + vitals 232 + 16 */
+  top: var(--ugcs-space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+}
+.localMessage {
+  right: var(--ugcs-space-16);
+  bottom: var(--ugcs-space-16);
+  width: 620px;
+}
+.insetTile {
+  width: 100%;
+  height: 100%;
+}

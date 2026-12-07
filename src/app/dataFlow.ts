@@ -1,4 +1,6 @@
 import { vehicleBackend } from '@/services/vehicles';
+import { listFeeds } from '@/services/video';
+import { usePayloadStore } from '@/state/payload';
 import { useAlertsStore } from '@/state/alerts';
 import { useLayoutStore } from '@/state/layout';
 import { useMissionStore } from '@/state/mission';
@@ -20,7 +22,10 @@ export async function startDataFlow(): Promise<void> {
   for (const v of vehicles) {
     const m = await b.getMission(v.id);
     if (m) useMissionStore.getState().setMission(v.id, m);
+    const d = await b.getDiveLog(v.id);
+    if (d) useMissionStore.getState().setDiveLog(v.id, d);
   }
+  usePayloadStore.getState().setFeeds(await listFeeds());
   const first = vehicles[0];
   if (first) await useLayoutStore.getState().load('operate', first.profile);
 }

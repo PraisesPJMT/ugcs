@@ -2,3 +2,4 @@
 pub mod layout;
 pub mod system;
 pub mod vehicle;
+pub mod video;

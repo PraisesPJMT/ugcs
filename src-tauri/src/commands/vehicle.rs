@@ -6,7 +6,7 @@ use tauri::State;
 
 use crate::error::Result;
 use crate::vehicle::service::VehicleService;
-use crate::vehicle::types::{Alert, CommandKind, CommandResult, Mission, VehicleInfo};
+use crate::vehicle::types::{Alert, CommandKind, CommandResult, DiveLog, Mission, VehicleInfo};
 
 #[tauri::command]
 pub fn vehicles_list(svc: State<'_, VehicleService>) -> Vec<VehicleInfo> {
@@ -37,4 +37,9 @@ pub fn vehicle_command(
 ) -> Result<CommandResult> {
     let _ = arg;
     svc.command(vehicle_id, command)
+}
+
+#[tauri::command]
+pub fn dive_log_get(svc: State<'_, VehicleService>, vehicle_id: &str) -> Result<Option<DiveLog>> {
+    svc.dive_log(vehicle_id)
 }

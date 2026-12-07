@@ -26,7 +26,6 @@ export type Capability =
   | 'altitude'
   | 'depth'
   | 'battery'
-  | 'fuel'
   | 'gnss'
   | 'link'
   | 'wind'
@@ -35,6 +34,17 @@ export type Capability =
   | 'camera'
   | 'gimbal'
   | 'vtol-transition'
+  | 'fuel'
+  | 'airspeed-sensor'
+  | 'lift-battery'
+  | 'tether'
+  | 'leak'
+  | 'lights'
+  | 'dvl'
+  | 'local-position'
+  | 'cmd.start'
+  | 'cmd.dive'
+  | 'cmd.transition'
   | 'cmd.arm'
   | 'cmd.takeoff'
   | 'cmd.land'
@@ -99,6 +109,38 @@ export interface Telemetry {
   distFlownM: number;
   flightTimeS: number;
   vtolRegime: 'hover' | 'transition' | 'forward' | null;
+  /** Profile-specific readings; absent fields mean the vehicle doesn't report them. */
+  extra?: TelemetryExtra | undefined;
+}
+
+export interface TelemetryExtra {
+  /** Radio name shown in the link tile, e.g. "900 MHz". */
+  linkName?: string;
+  batteryPacks?: number;
+  /** Largest cell/pack voltage spread, V. */
+  cellDeltaV?: number;
+  fuel?: { pct: number; remainingS: number; source: string };
+  airspeedSensor?: { ok: boolean; source: string; deltaMs: number };
+  liftBattery?: { pct: number; landings: number };
+  /** Seconds spent in the current VTOL transition. */
+  transitionS?: number;
+  liftMotors?: string;
+  stallMarginMs?: number;
+  odometerM?: number;
+  steerDeg?: number;
+  throttleCmdPct?: number;
+  direction?: 'Forward' | 'Reverse';
+  tether?: { paidOutM: number; lengthM: number };
+  leak?: { sensors: number; wet: number };
+  lights?: { pct: number; lamps: number };
+  dvl?: { lock: boolean; altitudeM: number };
+  waterTempC?: number;
+  pilotGainPct?: number;
+  lateralSpeed?: number;
+  /** Position relative to the dive start (DVL), metres east/north. */
+  local?: { x: number; y: number };
+  /** Active failsafe, if any. */
+  failsafe?: { reason: string; trigger: string; action: string; startedS: number } | null;
 }
 
 export type MissionItemKind =
@@ -111,7 +153,12 @@ export type MissionItemKind =
   | 'change-speed'
   | 'camera-trigger'
   | 'surface'
-  | 'dive';
+  | 'dive'
+  | 'vtol-takeoff'
+  | 'vtol-land'
+  | 'transition-fw'
+  | 'transition-mc'
+  | 'landing-approach';
 
 export interface MissionItem {
   seq: number;
@@ -122,6 +169,8 @@ export interface MissionItem {
   alt?: number;
   speed?: number;
   holdS?: number;
+  /** Acceptance / loiter radius, m. */
+  radiusM?: number;
   /** Flight time (s) at which the vehicle passed this item. */
   passedS?: number;
   /** e.g. "Distance 20 m" for a camera trigger. */
@@ -141,6 +190,19 @@ export interface Mission {
   totalDistM: number;
   /** Planned remaining time, seconds. */
   remainingS: number;
+}
+
+/** ROV dive log (no global mission): events on the spine, trail in the local frame. */
+export interface DiveLog {
+  id: string;
+  name: string;
+  maxDepthM: number;
+  /** Past events, dive time (s) since start. */
+  events: { t: number; title: string; detail: string }[];
+  /** Current activity (the active spine item), e.g. "Depth hold" since 19:58. */
+  current: { t: number; title: string };
+  /** Local-frame trail from the dive start, metres east/north. */
+  trail: [number, number][];
 }
 
 export type AlertLevel = 'advisory' | 'caution' | 'warning' | 'critical';
@@ -169,6 +231,9 @@ export type CommandKind =
   | 'set-mode'
   | 'surface'
   | 'stop'
+  | 'start'
+  | 'dive'
+  | 'transition'
   | 'emergency-stop';
 
 export interface CommandResult {

@@ -144,14 +144,17 @@ export function FootprintDot() {
 export interface MapControlGroupProps {
   onLayers?: () => void;
   onCentre?: () => void;
+  /** Overrides for views that are not a MapLibre map (ROV local frame). */
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
 }
 
 /** Map/Control group (14:103): zoom in/out, reset north, centre on vehicle, layers. */
-export function MapControlGroup({ onLayers, onCentre }: MapControlGroupProps) {
+export function MapControlGroup({ onLayers, onCentre, onZoomIn, onZoomOut }: MapControlGroupProps) {
   const map = useMap();
   const items = [
-    { label: 'Zoom in', icon: 'plus', run: () => map?.zoomIn() },
-    { label: 'Zoom out', icon: 'minus', run: () => map?.zoomOut() },
+    { label: 'Zoom in', icon: 'plus', run: () => (onZoomIn ? onZoomIn() : map?.zoomIn()) },
+    { label: 'Zoom out', icon: 'minus', run: () => (onZoomOut ? onZoomOut() : map?.zoomOut()) },
     { label: 'Reset north', icon: 'compass', run: () => map?.resetNorthPitch() },
     { label: 'Centre on vehicle', icon: 'locate', run: () => onCentre?.() },
     { label: 'Layers', icon: 'layers', run: () => onLayers?.() },

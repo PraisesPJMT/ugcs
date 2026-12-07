@@ -67,6 +67,8 @@ const TAB_ICON: Record<Workspace, RailItem<Workspace>['icon']> = {
 
 const isWorkspace = (s: string): s is Workspace => s in TITLES;
 
+const RANK = { advisory: 0, caution: 1, warning: 2, critical: 3 } as const;
+
 function statusSegments(
   t: Telemetry | undefined,
   alerts: Alert[],
@@ -75,7 +77,6 @@ function statusSegments(
   if (!t) return { left: [], right: [] };
   const lost = t.link.state === 'lost';
   const active = activeAlerts(alerts);
-  const top = active[0];
   const batteryAlert = active.some((a) => a.source === 'Battery');
   const left: StatusSegment[] = [
     lost
@@ -89,25 +90,37 @@ function statusSegments(
     { key: 'mode', label: 'Mode', value: t.modeShort },
     { key: 'armed', label: 'Armed', value: t.armed ? 'Yes' : 'No' },
   ];
+  const x = t.extra ?? {};
   if (t.battery) {
+    const second = x.fuel ? `fuel ${Math.round(x.fuel.pct)}%` : `${t.battery.voltage.toFixed(1)} V`;
     left.push({
       key: 'power',
       label: 'Power',
-      value: `${Math.round(t.battery.pct)}% · ${t.battery.voltage.toFixed(1)} V`,
+      value: `${Math.round(t.battery.pct)}% · ${second}`,
       ...(batteryAlert ? { state: 'caution' as const } : {}),
     });
   }
-  if (t.gnss)
+  if (t.gnss) {
     left.push({
       key: 'gnss',
       label: 'GNSS',
       value: `${t.gnss.fix.startsWith('RTK') ? 'RTK' : t.gnss.fix} · ${t.gnss.sats}`,
     });
-  left.push({ key: 'home', label: 'Home', value: dist(t.home.distM) });
+    left.push({ key: 'home', label: 'Home', value: dist(t.home.distM) });
+  } else if (x.local) {
+    left.push({ key: 'position', label: 'Position', value: 'DVL · local' });
+  }
+  if (x.tether)
+    left.push({ key: 'tether', label: 'Tether', value: `${Math.round(x.tether.paidOutM)} m` });
+  if (t.depth !== null)
+    left.push({ key: 'depth', label: 'Depth', value: `${t.depth.toFixed(1)} m` });
   if (wp) left.push({ key: 'wp', label: 'WP', value: wp });
-  const counted = active.filter((a) => a.level !== 'advisory');
+  // Acknowledged alerts stay counted until their condition clears.
+  const counted = [...alerts]
+    .filter((a) => a.level !== 'advisory' && a.vehicleId === t.vehicleId)
+    .sort((a, b) => RANK[b.level] - RANK[a.level]);
   const right: StatusSegment[] = [];
-  if (top && counted.length) {
+  if (counted.length) {
     const lvl = counted[0]?.level ?? 'caution';
     const n = counted.filter((a) => a.level === lvl).length;
     right.push({

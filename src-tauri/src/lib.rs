@@ -49,6 +49,8 @@ pub fn run() {
             commands::vehicle::alerts_list,
             commands::vehicle::alert_acknowledge,
             commands::vehicle::vehicle_command,
+            commands::vehicle::dive_log_get,
+            commands::video::video_feeds,
         ])
         .run(tauri::generate_context!())
         .expect("error while running UGCS");

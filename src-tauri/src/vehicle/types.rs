@@ -137,6 +137,29 @@ pub struct Telemetry {
     pub dist_flown_m: f64,
     pub flight_time_s: f64,
     pub vtol_regime: Option<VtolRegime>,
+    /// Profile-specific readings (`TelemetryExtra` in TS); absent when none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extra: Option<serde_json::Value>,
+}
+
+/// ROV dive log: past events, the current activity and the local-frame trail.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiveLog {
+    pub id: String,
+    pub name: String,
+    pub max_depth_m: f64,
+    pub events: Vec<DiveEvent>,
+    pub current: DiveEvent,
+    pub trail: Vec<(f64, f64)>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DiveEvent {
+    pub t: f64,
+    pub title: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub detail: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -152,6 +175,11 @@ pub enum MissionItemKind {
     CameraTrigger,
     Surface,
     Dive,
+    VtolTakeoff,
+    VtolLand,
+    TransitionFw,
+    TransitionMc,
+    LandingApproach,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -170,6 +198,8 @@ pub struct MissionItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hold_s: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub radius_m: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub passed_s: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub param: Option<String>,
@@ -186,6 +216,7 @@ impl MissionItem {
             alt: None,
             speed: None,
             hold_s: None,
+            radius_m: None,
             passed_s: None,
             param: None,
         }
@@ -275,6 +306,9 @@ pub enum CommandKind {
     SetMode,
     Surface,
     Stop,
+    Start,
+    Dive,
+    Transition,
     EmergencyStop,
 }
 

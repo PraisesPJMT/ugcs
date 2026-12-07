@@ -1,0 +1,85 @@
+/* Figma: Video/Tile 18:698, Recording indicator 17:590, Latency badge 17:612 */
+.tile {
+  position: relative;
+  overflow: hidden;
+  background: var(--ugcs-surface-video-stage);
+  color: var(--ugcs-overlay-text);
+}
+.reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  fill: var(--ugcs-overlay-reticle);
+}
+.stateText {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ugcs-overlay-text-muted);
+}
+.plate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-4) var(--ugcs-space-8);
+  background: var(--ugcs-overlay-plate-strong);
+  color: var(--ugcs-overlay-text);
+  white-space: nowrap;
+}
+.hudTop {
+  position: absolute;
+  top: var(--ugcs-space-8);
+  left: var(--ugcs-space-8);
+  right: var(--ugcs-space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.spacer {
+  flex: 1;
+}
+.hudBottom {
+  position: absolute;
+  left: var(--ugcs-space-8);
+  bottom: var(--ugcs-space-8);
+  gap: var(--ugcs-space-12);
+}
+.timestamp {
+  position: absolute;
+  right: var(--ugcs-space-8);
+  bottom: var(--ugcs-space-8);
+}
+.recDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ugcs-status-critical-fg);
+}
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+}
+.bars > span {
+  width: 3px;
+  background: var(--bar);
+}
+.bars > span:nth-child(1) {
+  height: 4px;
+}
+.bars > span:nth-child(2) {
+  height: 7px;
+}
+.bars > span:nth-child(3) {
+  height: 10px;
+}
+.nominal {
+  --bar: var(--ugcs-status-nominal-fg);
+}
+.caution {
+  --bar: var(--ugcs-status-caution-fg);
+}
+.warning {
+  --bar: var(--ugcs-status-warning-fg);
+}

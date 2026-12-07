@@ -377,6 +377,7 @@ impl VehicleAdapter for SimulatedVehicle {
             dist_flown_m: self.dist_flown,
             flight_time_s: t,
             vtol_regime: None,
+            extra: None,
         }
     }
 
@@ -427,9 +428,12 @@ impl VehicleAdapter for SimulatedVehicle {
                     self.phase = Phase::Landed;
                     (true, "Emergency stop sent")
                 }
-                CommandKind::Goto | CommandKind::SetMode | CommandKind::Surface => {
-                    (true, "Accepted")
-                }
+                CommandKind::Goto
+                | CommandKind::SetMode
+                | CommandKind::Surface
+                | CommandKind::Start
+                | CommandKind::Dive
+                | CommandKind::Transition => (true, "Accepted"),
             }
         };
         CommandResult {

@@ -28,8 +28,13 @@ import {
 } from '@/ui/map';
 import { Button, IconButton } from '@/ui/primitives';
 import { cx } from '@/ui/cx';
-import { useLayoutStore } from '@/state/layout';
-import type { Alert, Mission, Telemetry, VehicleInfo } from '@/services/types';
+import { defaultLayoutFor, useLayoutStore } from '@/state/layout';
+import { VideoTile } from '@/ui/video';
+import { feedsFor, gimbalHud, usePayloadStore } from '@/state/payload';
+import type { Alert, DiveLog, Mission, Telemetry, VehicleInfo } from '@/services/types';
+import { utc } from './format';
+import { LocalPositionView } from './LocalPositionView';
+import { PROFILES } from './profiles';
 import {
   flightData,
   geofence,
@@ -46,6 +51,7 @@ export interface OperateMapProps {
   vehicle: VehicleInfo;
   telemetry: Telemetry;
   mission: Mission | undefined;
+  diveLog?: DiveLog | undefined;
   alerts: Alert[];
 }
 
@@ -75,22 +81,94 @@ function footprintFor(t: Telemetry): { fc: FeatureCollection; apex: [number, num
   };
 }
 
-/** Map stage with every Operate overlay (OPS-03 + vitals + PFD + flight data). */
-export function OperateMap({ vehicle, telemetry: t, mission, alerts }: OperateMapProps) {
+/**
+ * Operate stage with every overlay (OPS-03 map, or OPS-04 local view when the
+ * vehicle has no global position) + vitals, payload inset, PFD and flight data.
+ */
+export function OperateMap({ vehicle, telemetry: t, mission, diveLog, alerts }: OperateMapProps) {
   const region = useRef<HTMLDivElement>(null);
   const avail = useElementSize(region);
-  const [follow, setFollow] = useState(false);
-  const lost = t.link.state === 'lost';
-
-  const paths = useMemo(() => (mission ? missionPaths(mission) : undefined), [mission]);
-  const fence = useMemo(() => (mission ? geofence(mission) : undefined), [mission]);
-  const camera = has(vehicle, 'camera') ? footprintFor(t) : null;
+  const profile = PROFILES[vehicle.profile];
   const tiles = vitals(vehicle, t, alerts);
   const speed = speedRibbon(vehicle, t);
   const vertical = verticalRibbon(vehicle, t);
+  const localOnly = has(vehicle, 'local-position') && !t.gnss;
+  const feed = usePayloadStore((s) => feedsFor(s.feeds, vehicle.id)[0]);
+  const inset =
+    has(vehicle, 'camera') && profile.inset && feed && !feed.undocked ? profile.inset : null;
 
   return (
     <div ref={region} className={styles.mapRegion}>
+      {localOnly ? (
+        <LocalPositionView
+          vehicle={vehicle}
+          telemetry={t}
+          log={diveLog}
+          width={avail.w}
+          height={avail.h}
+        />
+      ) : (
+        <MapStage vehicle={vehicle} telemetry={t} mission={mission} />
+      )}
+
+      {tiles.length > 0 && (
+        <div className={cx(styles.overlay, styles.vitals)}>
+          <VitalsStack>
+            {tiles.map(({ id, ...tile }) => (
+              <VitalsTile key={id} {...tile} />
+            ))}
+          </VitalsStack>
+        </div>
+      )}
+
+      {inset && feed && (
+        <div
+          className={cx(styles.overlay, styles.inset, localOnly && styles.insetTop)}
+          style={{ width: inset.w, height: inset.h }}
+        >
+          <VideoTile
+            className={styles.insetTile}
+            feedName={feed.name}
+            state={feed.state}
+            recordingS={feed.recordingS ?? undefined}
+            latencyMs={feed.latencyMs}
+            codec={feed.codec}
+            hud={gimbalHud(feed)}
+            timestamp={`${utc(t.time)}Z`}
+          />
+        </div>
+      )}
+
+      <Instruments
+        vehicle={vehicle}
+        telemetry={t}
+        mission={mission}
+        avail={avail}
+        speed={speed}
+        vertical={vertical}
+      />
+    </div>
+  );
+}
+
+/** Full-bleed map with mission, vehicle and map chrome (OPS-03). */
+function MapStage({
+  vehicle,
+  telemetry: t,
+  mission,
+}: {
+  vehicle: VehicleInfo;
+  telemetry: Telemetry;
+  mission: Mission | undefined;
+}) {
+  const [follow, setFollow] = useState(false);
+  const lost = t.link.state === 'lost';
+  const paths = useMemo(() => (mission ? missionPaths(mission) : undefined), [mission]);
+  const fence = useMemo(() => (mission ? geofence(mission) : undefined), [mission]);
+  const camera =
+    has(vehicle, 'camera') && PROFILES[vehicle.profile].footprint ? footprintFor(t) : null;
+  return (
+    <>
       <MapView
         className={styles.map}
         label="Operate map"
@@ -130,16 +208,6 @@ export function OperateMap({ vehicle, telemetry: t, mission, alerts }: OperateMa
         </div>
       </MapView>
 
-      {tiles.length > 0 && (
-        <div className={cx(styles.overlay, styles.vitals)}>
-          <VitalsStack>
-            {tiles.map(({ id, ...tile }) => (
-              <VitalsTile key={id} {...tile} />
-            ))}
-          </VitalsStack>
-        </div>
-      )}
-
       <div className={cx(styles.overlay, styles.toolbar)}>
         <Button
           variant="secondary"
@@ -160,16 +228,7 @@ export function OperateMap({ vehicle, telemetry: t, mission, alerts }: OperateMa
       <div className={cx(styles.overlay, styles.attribution)}>
         <Attribution />
       </div>
-
-      <Instruments
-        vehicle={vehicle}
-        telemetry={t}
-        mission={mission}
-        avail={avail}
-        speed={speed}
-        vertical={vertical}
-      />
-    </div>
+    </>
   );
 }
 
@@ -244,7 +303,7 @@ function Instruments({ vehicle, telemetry: t, mission, avail, speed, vertical }:
         label="Flight data"
         className={styles.panel}
         size={fd}
-        defaultSize={{ w: FLIGHT_DATA.defaultW, h: pfd.h }}
+        defaultSize={{ w: defaultLayoutFor(vehicle.profile).flightData.w, h: pfd.h }}
         constrain={(s) => flightDataConstrain(s, avail.h, avail.w - left - 16 - 50)}
         readout={flightDataReadout}
         onCommit={(s) => setFlightData({ w: s.w, h: s.h === pfd.h ? null : s.h })}
@@ -252,6 +311,7 @@ function Instruments({ vehicle, telemetry: t, mission, avail, speed, vertical }:
       >
         {(s) => (
           <FlightData
+            title={PROFILES[vehicle.profile].dataTitle}
             fields={flightData(vehicle, t, mission)}
             width={s.w}
             height={s.h}

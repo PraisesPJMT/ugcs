@@ -52,12 +52,22 @@ const slice = (s: LayoutSlice): LayoutSlice => ({
   videoWindows: s.videoWindows,
 });
 
-function parse(json: string | null): LayoutSlice {
-  if (!json) return DEFAULT_LAYOUT;
+/**
+ * Profile defaults: profiles whose flight data leads with longer readings
+ * (km distances, "Idle · locked") start with a wider panel.
+ */
+export function defaultLayoutFor(profile: string): LayoutSlice {
+  const wide = ['ugv', 'fixed-wing', 'vtol', 'rov', 'surface'].includes(profile);
+  return wide ? { ...DEFAULT_LAYOUT, flightData: { w: 184, h: null } } : DEFAULT_LAYOUT;
+}
+
+function parse(json: string | null, profile: string): LayoutSlice {
+  const base = defaultLayoutFor(profile);
+  if (!json) return base;
   try {
-    return { ...DEFAULT_LAYOUT, ...(JSON.parse(json) as Partial<LayoutSlice>) };
+    return { ...base, ...(JSON.parse(json) as Partial<LayoutSlice>) };
   } catch {
-    return DEFAULT_LAYOUT;
+    return base;
   }
 }
 
@@ -79,7 +89,7 @@ export const useLayoutStore = create<LayoutState>()((set, get) => {
     profile: 'default',
     load: async (workspace, profile) => {
       set({ workspace, profile });
-      const saved = parse(await loadLayout(workspace, profile));
+      const saved = parse(await loadLayout(workspace, profile), profile);
       if (get().workspace === workspace && get().profile === profile) set(saved);
     },
     setPfdScale: (pfdScale) => commit({ pfdScale }),
@@ -91,7 +101,7 @@ export const useLayoutStore = create<LayoutState>()((set, get) => {
     },
     reset: async () => {
       clearTimeout(saveTimer);
-      set(DEFAULT_LAYOUT);
+      set(defaultLayoutFor(get().profile));
       const s = get();
       await resetLayout(s.workspace, s.profile);
     },

@@ -8,7 +8,9 @@ import { useMissionStore } from '@/state/mission';
 import { useTelemetryStore } from '@/state/telemetry';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { Spinner } from '@/ui/primitives';
+import { DiveLogPanel } from './DiveLogPanel';
 import { MissionSpinePanel } from './MissionSpinePanel';
+import { PROFILES } from './profiles';
 import { OperateMap } from './OperateMap';
 import { has } from './model';
 import styles from './Operate.module.css';
@@ -18,12 +20,9 @@ export function OperateWorkspace() {
   const vehicle = useVehiclesStore(selectSelectedVehicle);
   const telemetry = useTelemetryStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
   const mission = useMissionStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
+  const diveLog = useMissionStore((s) => (vehicle ? s.diveLogs[vehicle.id] : undefined));
   const alerts = useAlertsStore((s) => s.alerts);
-  const [status, setStatus] = useState<CommandResult | null>({
-    command: 'set-mode',
-    state: 'accepted',
-    text: 'Mode AUTO accepted',
-  });
+  const [status, setStatus] = useState<CommandResult | null>(null);
   const [paused, setPaused] = useState(false);
 
   if (!vehicle || !telemetry) {
@@ -44,21 +43,46 @@ export function OperateWorkspace() {
           setPaused(command === 'pause');
       });
   };
-  const cmd = (
-    id: CommandKind,
-    label: string,
-    critical: boolean,
-    cap: Parameters<typeof has>[1],
-    icon?: VehicleCommand['icon'],
-  ): VehicleCommand[] =>
-    has(vehicle, cap) ? [{ id, label, critical, disabled: lost, onRun: run(id), icon }] : [];
+  const commands: VehicleCommand[] = PROFILES[vehicle.profile].commands
+    .filter((c) => has(vehicle, c.cap))
+    .map((c) => ({
+      id: c.id,
+      label: c.label,
+      critical: c.critical,
+      disabled: lost,
+      icon: c.icon,
+      onRun: run(c.id),
+    }));
+  // Until a command is sent, the bar reports the vehicle's current mode as accepted.
+  const shown = status ?? {
+    command: 'set-mode' as const,
+    state: 'accepted' as const,
+    text: `Mode ${telemetry.modeShort} accepted`,
+  };
 
   return (
     <div className={styles.workspace}>
       <div className={styles.regions}>
-        <OperateMap vehicle={vehicle} telemetry={telemetry} mission={mission} alerts={alerts} />
+        <OperateMap
+          vehicle={vehicle}
+          telemetry={telemetry}
+          mission={mission}
+          diveLog={diveLog}
+          alerts={alerts}
+        />
+        {diveLog && !has(vehicle, 'mission') && (
+          <DiveLogPanel
+            log={diveLog}
+            telemetry={telemetry}
+            onMarkEvent={() =>
+              setStatus({ command: 'set-mode', state: 'accepted', text: 'Event marked' })
+            }
+            onSurface={run('surface')}
+          />
+        )}
         {mission && has(vehicle, 'mission') && (
           <MissionSpinePanel
+            vehicle={vehicle}
             mission={mission}
             telemetry={telemetry}
             paused={paused}
@@ -92,19 +116,11 @@ export function OperateWorkspace() {
                 }
             : undefined
         }
-        commands={[
-          ...cmd('takeoff', 'Hold to take off', true, 'cmd.takeoff'),
-          ...cmd('land', 'Hold to land', true, 'cmd.land'),
-          ...cmd('rtl', 'Hold to return', true, 'cmd.rtl'),
-          ...cmd('hold', 'Hold position', false, 'cmd.hold', 'pause'),
-          ...cmd('goto', 'Go to…', false, 'cmd.goto', 'crosshair'),
-        ]}
+        commands={commands}
         status={
           lost
             ? { state: 'timedOut', text: 'No response' }
-            : status
-              ? { state: status.state, text: status.text }
-              : undefined
+            : { state: shown.state, text: shown.text }
         }
       />
     </div>

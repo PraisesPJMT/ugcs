@@ -39,13 +39,18 @@
   color: var(--ugcs-status-critical-fg);
 }
 .label {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Meta gives way first (Figma clips it: "0.2 % l"); the label keeps its words. */
 .meta {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
   white-space: nowrap;
 }
 .valueRow {

@@ -74,6 +74,8 @@ export interface FlightDataField {
 }
 
 export interface FlightDataProps {
+  /** "FLIGHT DATA", "DRIVE DATA", "DIVE DATA" by profile. */
+  title?: string | undefined;
   /** Capability-driven list, most important first; extra fields appear as size allows. */
   fields: readonly FlightDataField[];
   width: number;
@@ -82,11 +84,17 @@ export interface FlightDataProps {
 }
 
 /** Flight data panel (OPS-02b): reflows to 1 column under 220 px, 2 above. */
-export function FlightData({ fields, width, height, stale }: FlightDataProps) {
+export function FlightData({
+  title = 'FLIGHT DATA',
+  fields,
+  width,
+  height,
+  stale,
+}: FlightDataProps) {
   const { cols, visible } = flightDataLayout(width, height, fields.length);
   return (
-    <section className={cx(styles.flightData, stale && styles.stale)} aria-label="Flight data">
-      <h2 className={cx(styles.fdTitle, 'ugcs-type-label-micro')}>FLIGHT DATA</h2>
+    <section className={cx(styles.flightData, stale && styles.stale)} aria-label={title}>
+      <h2 className={cx(styles.fdTitle, 'ugcs-type-label-micro')}>{title}</h2>
       <dl className={styles.fields} style={{ '--fd-cols': cols } as CSSProperties}>
         {fields.slice(0, visible).map((f) => (
           <div key={f.id} className={styles.field}>

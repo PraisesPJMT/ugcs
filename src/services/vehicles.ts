@@ -2,7 +2,15 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { isTauri } from './window';
 import { loadScenario, type ScenarioName, type ScenarioState } from './sim/scenarios';
-import type { Alert, CommandKind, CommandResult, Mission, Telemetry, VehicleInfo } from './types';
+import type {
+  Alert,
+  CommandKind,
+  CommandResult,
+  DiveLog,
+  Mission,
+  Telemetry,
+  VehicleInfo,
+} from './types';
 
 export type Unsubscribe = () => void;
 
@@ -14,6 +22,7 @@ export type Unsubscribe = () => void;
 export interface VehicleBackend {
   listVehicles(): Promise<VehicleInfo[]>;
   getMission(vehicleId: string): Promise<Mission | null>;
+  getDiveLog(vehicleId: string): Promise<DiveLog | null>;
   listAlerts(): Promise<Alert[]>;
   onTelemetry(cb: (t: Telemetry) => void): Promise<Unsubscribe>;
   onAlerts(cb: (alerts: Alert[]) => void): Promise<Unsubscribe>;
@@ -24,6 +33,7 @@ export interface VehicleBackend {
 const tauriBackend: VehicleBackend = {
   listVehicles: () => invoke<VehicleInfo[]>('vehicles_list'),
   getMission: (vehicleId) => invoke<Mission | null>('mission_get', { vehicleId }),
+  getDiveLog: (vehicleId) => invoke<DiveLog | null>('dive_log_get', { vehicleId }),
   listAlerts: () => invoke<Alert[]>('alerts_list'),
   onTelemetry: (cb) => listen<Telemetry>('telemetry', (e) => cb(e.payload)),
   onAlerts: (cb) => listen<Alert[]>('alerts', (e) => cb(e.payload)),
@@ -38,6 +48,11 @@ const LABELS: Partial<Record<CommandKind, string>> = {
   takeoff: 'Take off accepted',
   land: 'Land accepted',
   rtl: 'Return accepted',
+  start: 'Start accepted',
+  stop: 'Stop accepted',
+  dive: 'Dive accepted',
+  surface: 'Surface accepted',
+  transition: 'Transition accepted',
   hold: 'Holding position',
   pause: 'Mission paused',
   resume: 'Mission resumed',
@@ -55,7 +70,8 @@ function scenarioBackend(): VehicleBackend {
   const alertSubs = new Set<(a: Alert[]) => void>();
   return {
     listVehicles: () => Promise.resolve([scenario.vehicle]),
-    getMission: () => Promise.resolve(scenario.mission),
+    getMission: () => Promise.resolve(scenario.mission ?? null),
+    getDiveLog: () => Promise.resolve(scenario.diveLog ?? null),
     listAlerts: () => Promise.resolve(alerts),
     onTelemetry: (cb) => {
       cb(scenario.telemetry);

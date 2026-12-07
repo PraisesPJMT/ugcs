@@ -1,7 +1,7 @@
 import { Spine, SpineItem } from '@/ui/instruments';
 import { Button, ProgressBar, StatusBadge } from '@/ui/primitives';
 import { cx } from '@/ui/cx';
-import type { Mission, Telemetry } from '@/services/types';
+import type { Mission, Telemetry, VehicleInfo } from '@/services/types';
 import { clock, dist } from './format';
 import { routeDistances, spineRows } from './model';
 import styles from './Operate.module.css';
@@ -17,6 +17,7 @@ const SYNC: Record<
 };
 
 export interface MissionSpinePanelProps {
+  vehicle: VehicleInfo;
   mission: Mission;
   telemetry: Telemetry;
   onPause: () => void;
@@ -26,13 +27,14 @@ export interface MissionSpinePanelProps {
 
 /** Mission spine (OPS-10 v2): progress header, vertical sequence, actions. */
 export function MissionSpinePanel({
+  vehicle,
   mission,
   telemetry,
   onPause,
   onOpenInPlan,
   paused,
 }: MissionSpinePanelProps) {
-  const { rows, more } = spineRows(mission, telemetry);
+  const { rows, more } = spineRows(vehicle, mission, telemetry);
   const remaining = [...routeDistances(mission, telemetry).values()].pop() ?? 0;
   const flown =
     mission.totalDistM > 0
@@ -64,13 +66,13 @@ export function MissionSpinePanel({
         <Spine label="Mission sequence">
           {rows.map((r, i) => (
             <SpineItem
-              key={r.seq}
+              key={r.key}
               state={r.state}
               number={r.number}
               title={r.title}
               detail={r.detail}
               facts={r.facts}
-              first={i === 0 && r.seq === 1}
+              first={i === 0 && r.key === '1'}
               last={i === rows.length - 1 && !more}
             />
           ))}
