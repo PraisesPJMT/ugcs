@@ -50,3 +50,35 @@ describe('Operate model by profile', () => {
     expect(tiles.find((t) => t.id === 'lift-battery')?.level).toBe('caution');
   });
 });
+
+describe('Operate states', () => {
+  it('link lost: last known item active, expected failsafe next', () => {
+    const s = loadScenario('rotorcraft', 'link-lost');
+    if (!s.mission) throw new Error('mission expected');
+    const { rows } = spineRows(s.vehicle, s.mission, s.telemetry);
+    expect(rows.map((r) => r.number)).toEqual(['05', '06', '07', 'RTL', '—']);
+    expect(rows[2]?.detail).toBe('last known · 14 s ago');
+    expect(rows[3]?.detail).toBe('Expected failsafe after 6 s');
+    expect(vitals(s.vehicle, s.telemetry, s.alerts).every((t) => t.stale || t.id === 'link')).toBe(
+      true,
+    );
+  });
+
+  it('failsafe: RTL is active, the mission item is skipped, targets read RTL', () => {
+    const s = loadScenario('rotorcraft', 'failsafe');
+    if (!s.mission) throw new Error('mission expected');
+    const { rows } = spineRows(s.vehicle, s.mission, s.telemetry);
+    expect(rows.find((r) => r.state === 'active')?.number).toBe('RTL');
+    expect(rows.at(-1)?.detail).toBe('skipped · mission paused');
+    expect(verticalRibbon(s.vehicle, s.telemetry)?.targetLabel).toBe('RTL');
+    const battery = vitals(s.vehicle, s.telemetry, s.alerts)[0];
+    expect(battery).toMatchObject({
+      label: 'Battery · critical',
+      value: '19.8',
+      level: 'critical',
+    });
+    expect(flightData(s.vehicle, s.telemetry, s.mission).some((f) => f.label === 'RTL ETA')).toBe(
+      true,
+    );
+  });
+});

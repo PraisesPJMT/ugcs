@@ -20,6 +20,10 @@ export interface AlertBarProps {
   onGoToOperate?: () => void;
   /** Critical only: flash the edge (≤ 2 Hz, reduced-motion aware). */
   flash?: boolean;
+  /** Right-aligned context, e.g. "Since 08:41:20" or "Action: RTL". */
+  meta?: string | undefined;
+  /** Recovery actions replacing Acknowledge (link lost: Reconnect, Link settings). */
+  actions?: { label: string; onClick: () => void }[] | undefined;
 }
 
 /**
@@ -33,6 +37,8 @@ export function AlertBar({
   onAcknowledge,
   onGoToOperate,
   flash,
+  meta,
+  actions,
 }: AlertBarProps) {
   const critical = level === 'critical';
   return (
@@ -49,7 +55,18 @@ export function AlertBar({
       {!!moreCount && (
         <span className={cx(styles.alertCount, 'ugcs-type-body-dense')}>+{moreCount} more</span>
       )}
-      {onAcknowledge && (
+      {meta && <span className={cx(styles.alertCount, 'ugcs-type-body-dense')}>{meta}</span>}
+      {actions?.map((a) => (
+        <Button
+          key={a.label}
+          variant="ghost"
+          className={cx(critical && styles.onCritical)}
+          onClick={a.onClick}
+        >
+          {a.label}
+        </Button>
+      ))}
+      {!actions && onAcknowledge && (
         <Button
           variant="ghost"
           className={cx(critical && styles.onCritical)}
@@ -58,7 +75,7 @@ export function AlertBar({
           Acknowledge
         </Button>
       )}
-      {onGoToOperate && (
+      {!actions && onGoToOperate && (
         <Button
           variant="ghost"
           className={cx(critical && styles.onCritical)}

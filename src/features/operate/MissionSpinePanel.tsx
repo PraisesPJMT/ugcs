@@ -1,5 +1,5 @@
 import { Spine, SpineItem } from '@/ui/instruments';
-import { Button, ProgressBar, StatusBadge } from '@/ui/primitives';
+import { Button, HoldButton, ProgressBar, StatusBadge } from '@/ui/primitives';
 import { cx } from '@/ui/cx';
 import type { Mission, Telemetry, VehicleInfo } from '@/services/types';
 import { clock, dist } from './format';
@@ -22,6 +22,9 @@ export interface MissionSpinePanelProps {
   telemetry: Telemetry;
   onPause: () => void;
   onOpenInPlan: () => void;
+  /** Failsafe actions (DLG-04): override by landing here, or acknowledge. */
+  onLandHere?: () => void;
+  onAcknowledgeFailsafe?: () => void;
   paused?: boolean;
 }
 
@@ -32,8 +35,11 @@ export function MissionSpinePanel({
   telemetry,
   onPause,
   onOpenInPlan,
+  onLandHere,
+  onAcknowledgeFailsafe,
   paused,
 }: MissionSpinePanelProps) {
+  const fs = telemetry.extra?.failsafe;
   const { rows, more } = spineRows(vehicle, mission, telemetry);
   const remaining = [...routeDistances(mission, telemetry).values()].pop() ?? 0;
   const flown =
@@ -47,17 +53,27 @@ export function MissionSpinePanel({
       <header className={styles.spineHeader}>
         <div className={styles.spineTitle}>
           <span className={cx(styles.muted, 'ugcs-type-title-pane-header')}>Mission</span>
-          <StatusBadge level={sync.level}>{sync.text}</StatusBadge>
+          {fs ? (
+            <StatusBadge level="critical" filled>
+              {`Failsafe · ${fs.short}`}
+            </StatusBadge>
+          ) : (
+            <StatusBadge level={sync.level}>{sync.text}</StatusBadge>
+          )}
         </div>
         <span className="ugcs-type-title-section">{mission.name}</span>
         <div className={styles.spineProgress}>
           <span className="ugcs-type-display-m">{mission.currentSeq}</span>
           <span className={cx(styles.muted, 'ugcs-type-readout-s')}>
-            / {mission.items.length} {lost ? '· last known' : 'items'}
+            / {mission.items.length} {fs ? '· paused' : lost ? '· last known' : 'items'}
           </span>
           <span className={styles.grow} />
           <span className={cx(styles.muted, 'ugcs-type-readout-s')}>
-            {dist(remaining)} · {clock(remaining / Math.max(telemetry.groundSpeed, 0.1))}
+            {fs
+              ? 'resume manually'
+              : lost
+                ? 'expected: RTL'
+                : `${dist(remaining)} · ${clock(remaining / Math.max(telemetry.groundSpeed, 0.1))}`}
           </span>
         </div>
         <ProgressBar label="Distance flown" value={flown} />
@@ -80,17 +96,28 @@ export function MissionSpinePanel({
         {more && <div className={cx(styles.more, 'ugcs-type-body-dense')}>{more}</div>}
       </div>
       <footer className={styles.spineActions}>
-        <Button
-          variant="secondary"
-          icon={paused ? 'play' : 'pause'}
-          onClick={onPause}
-          disabled={lost}
-        >
-          {paused ? 'Resume' : 'Pause'}
-        </Button>
-        <Button variant="ghost" onClick={onOpenInPlan}>
-          Open in Plan
-        </Button>
+        {fs ? (
+          <>
+            <HoldButton onConfirm={() => onLandHere?.()}>Hold to land here</HoldButton>
+            <Button variant="secondary" onClick={() => onAcknowledgeFailsafe?.()}>
+              Acknowledge
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              icon={paused ? 'play' : 'pause'}
+              onClick={onPause}
+              disabled={lost}
+            >
+              {paused ? 'Resume' : 'Pause'}
+            </Button>
+            <Button variant="ghost" onClick={onOpenInPlan}>
+              Open in Plan
+            </Button>
+          </>
+        )}
       </footer>
     </aside>
   );

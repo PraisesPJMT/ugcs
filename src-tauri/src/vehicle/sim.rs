@@ -244,6 +244,10 @@ impl VehicleAdapter for SimulatedVehicle {
         }
     }
 
+    fn reconnect(&mut self) {
+        self.set_link_lost(false);
+    }
+
     fn step(&mut self, dt: f64) {
         self.clock_ms += dt * 1000.0;
         if self.link_lost_for > 0.0 {

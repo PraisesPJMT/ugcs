@@ -71,6 +71,8 @@ export interface FlightDataField {
   id: string;
   label: string;
   value: string;
+  /** Critical while a failsafe concerns this value (e.g. HOME during RTL). */
+  level?: 'critical' | undefined;
 }
 
 export interface FlightDataProps {
@@ -99,7 +101,15 @@ export function FlightData({
         {fields.slice(0, visible).map((f) => (
           <div key={f.id} className={styles.field}>
             <dt className={cx(styles.fieldLabel, 'ugcs-type-label-micro')}>{f.label}</dt>
-            <dd className={cx(styles.fieldValue, 'ugcs-type-readout-m')}>{f.value}</dd>
+            <dd
+              className={cx(
+                styles.fieldValue,
+                f.level === 'critical' && styles.fieldCritical,
+                'ugcs-type-readout-m',
+              )}
+            >
+              {f.value}
+            </dd>
           </div>
         ))}
       </dl>

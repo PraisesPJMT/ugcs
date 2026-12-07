@@ -113,6 +113,21 @@ export interface Telemetry {
   extra?: TelemetryExtra | undefined;
 }
 
+export interface Failsafe {
+  /** Alert source that triggered it, e.g. "Battery". */
+  source: string;
+  /** "Battery critical" */
+  reason: string;
+  /** "BATT_CRT_VOLT < 20.0 V" */
+  trigger: string;
+  /** "RTL · BATT_FS_CRT_ACT = 1" */
+  action: string;
+  /** Short action shown on targets and the spine: "RTL", "LAND". */
+  short: string;
+  /** Unix ms when it triggered. */
+  startedAt: number;
+}
+
 export interface TelemetryExtra {
   /** Radio name shown in the link tile, e.g. "900 MHz". */
   linkName?: string;
@@ -139,8 +154,10 @@ export interface TelemetryExtra {
   lateralSpeed?: number;
   /** Position relative to the dive start (DVL), metres east/north. */
   local?: { x: number; y: number };
-  /** Active failsafe, if any. */
-  failsafe?: { reason: string; trigger: string; action: string; startedS: number } | null;
+  /** Active failsafe, if any (DLG-04). */
+  failsafe?: Failsafe | null;
+  /** Vehicle-side link-loss failsafe timeout, s (FS_GCS_TIMEOUT). */
+  gcsFailsafeTimeoutS?: number;
 }
 
 export type MissionItemKind =

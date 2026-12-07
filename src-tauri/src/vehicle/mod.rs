@@ -20,6 +20,8 @@ pub trait VehicleAdapter: Send {
     }
     fn alerts(&self) -> Vec<Alert>;
     fn acknowledge(&mut self, alert_id: &str);
+    /// Re-opens the link after a loss (link manager "Reconnect").
+    fn reconnect(&mut self) {}
     /// Advances simulated/estimated state by `dt` seconds.
     fn step(&mut self, dt: f64);
     fn telemetry(&self) -> Telemetry;

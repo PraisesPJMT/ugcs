@@ -50,6 +50,7 @@ pub fn run() {
             commands::vehicle::alert_acknowledge,
             commands::vehicle::vehicle_command,
             commands::vehicle::dive_log_get,
+            commands::vehicle::vehicle_reconnect,
             commands::video::video_feeds,
         ])
         .run(tauri::generate_context!())

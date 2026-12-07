@@ -43,3 +43,8 @@ pub fn vehicle_command(
 pub fn dive_log_get(svc: State<'_, VehicleService>, vehicle_id: &str) -> Result<Option<DiveLog>> {
     svc.dive_log(vehicle_id)
 }
+
+#[tauri::command]
+pub fn vehicle_reconnect(svc: State<'_, VehicleService>, vehicle_id: &str) -> Result<()> {
+    svc.reconnect(vehicle_id)
+}

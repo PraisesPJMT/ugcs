@@ -69,6 +69,8 @@ export function OperateWorkspace() {
           mission={mission}
           diveLog={diveLog}
           alerts={alerts}
+          onLandHere={run('land')}
+          onAcknowledgeAlert={(id) => void vehicleBackend().acknowledgeAlert(id)}
         />
         {diveLog && !has(vehicle, 'mission') && (
           <DiveLogPanel
@@ -88,6 +90,12 @@ export function OperateWorkspace() {
             paused={paused}
             onPause={run(paused ? 'resume' : 'pause')}
             onOpenInPlan={() => navigate('/plan')}
+            onLandHere={run('land')}
+            onAcknowledgeFailsafe={() => {
+              const fs = telemetry.extra?.failsafe;
+              const a = fs && alerts.find((x) => x.source === fs.source && x.level === 'critical');
+              if (a) void vehicleBackend().acknowledgeAlert(a.id);
+            }}
           />
         )}
       </div>

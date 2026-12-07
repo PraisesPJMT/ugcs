@@ -33,6 +33,7 @@ import { VideoTile } from '@/ui/video';
 import { feedsFor, gimbalHud, usePayloadStore } from '@/state/payload';
 import type { Alert, DiveLog, Mission, Telemetry, VehicleInfo } from '@/services/types';
 import { utc } from './format';
+import { FailsafePanel } from './FailsafePanel';
 import { LocalPositionView } from './LocalPositionView';
 import { PROFILES } from './profiles';
 import {
@@ -53,6 +54,9 @@ export interface OperateMapProps {
   mission: Mission | undefined;
   diveLog?: DiveLog | undefined;
   alerts: Alert[];
+  /** Failsafe panel actions (DLG-04); the panel shows until its alert is acknowledged. */
+  onLandHere?: () => void;
+  onAcknowledgeAlert?: (id: string) => void;
 }
 
 /** Camera footprint drawn in Figma relative to the vehicle (design px offsets). */
@@ -85,7 +89,21 @@ function footprintFor(t: Telemetry): { fc: FeatureCollection; apex: [number, num
  * Operate stage with every overlay (OPS-03 map, or OPS-04 local view when the
  * vehicle has no global position) + vitals, payload inset, PFD and flight data.
  */
-export function OperateMap({ vehicle, telemetry: t, mission, diveLog, alerts }: OperateMapProps) {
+export function OperateMap({
+  vehicle,
+  telemetry: t,
+  mission,
+  diveLog,
+  alerts,
+  onLandHere,
+  onAcknowledgeAlert,
+}: OperateMapProps) {
+  const fs = t.extra?.failsafe;
+  const fsAlert = fs
+    ? alerts.find(
+        (a) => a.vehicleId === vehicle.id && a.source === fs.source && a.level === 'critical',
+      )
+    : undefined;
   const region = useRef<HTMLDivElement>(null);
   const avail = useElementSize(region);
   const profile = PROFILES[vehicle.profile];
@@ -137,6 +155,15 @@ export function OperateMap({ vehicle, telemetry: t, mission, diveLog, alerts }: 
             timestamp={`${utc(t.time)}Z`}
           />
         </div>
+      )}
+
+      {fs && fsAlert && !fsAlert.acknowledged && (
+        <FailsafePanel
+          failsafe={fs}
+          telemetry={t}
+          onLandHere={() => onLandHere?.()}
+          onAcknowledge={() => onAcknowledgeAlert?.(fsAlert.id)}
+        />
       )}
 
       <Instruments

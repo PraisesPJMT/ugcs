@@ -92,6 +92,21 @@ export function vitals(v: VehicleInfo, t: Telemetry, alerts: Alert[]): VitalSpec
               : b.remainingS >= 1800
                 ? `${Math.round(b.remainingS / 60)} min left`
                 : `${clock(b.remainingS)} left`;
+          const fs = x.failsafe;
+          if (fs && fs.source === 'Battery' && !lost) {
+            // Battery failsafe: the voltage that tripped it leads (Figma 76:13147).
+            out.push({
+              id,
+              icon: 'battery',
+              label: 'Battery · critical',
+              meta: `${Math.round(b.pct)} % · ${fs.short}`,
+              value: b.voltage.toFixed(1),
+              unit: 'V',
+              bar: b.pct / 100,
+              level: 'critical',
+            });
+            break;
+          }
           out.push(
             frozen(
               {
@@ -340,7 +355,7 @@ export function speedRibbon(v: VehicleInfo, t: Telemetry): RibbonSpec | undefine
     min: 0,
     max: r.max,
     target: t.target.speed ?? undefined,
-    targetLabel: r.targetLabel,
+    targetLabel: x.failsafe?.short ?? r.targetLabel,
     secondary,
   };
 }
@@ -348,7 +363,12 @@ export function speedRibbon(v: VehicleInfo, t: Telemetry): RibbonSpec | undefine
 export function verticalRibbon(v: VehicleInfo, t: Telemetry): RibbonSpec | undefined {
   const r = PROFILES[v.profile].verticalRibbon;
   const x = t.extra ?? {};
-  const base = { label: r.label, min: 0, max: r.max, targetLabel: r.targetLabel };
+  const base = {
+    label: r.label,
+    min: 0,
+    max: r.max,
+    targetLabel: x.failsafe?.short ?? r.targetLabel,
+  };
   if (r.source === 'alt' && has(v, 'altitude') && t.altRel !== null) {
     return {
       ...base,
@@ -421,6 +441,7 @@ export function flightData(
           id,
           label: 'HOME',
           value: `${dist(t.home.distM)} · ${Math.round(t.home.bearing)}°`,
+          level: x.failsafe?.short === 'RTL' ? 'critical' : undefined,
         });
         break;
       case 'dive-start':
@@ -461,7 +482,13 @@ export function flightData(
           out.push({ id, label: 'PILOT GAIN', value: `${Math.round(x.pilotGainPct)} %` });
         break;
       case 'nextwp':
-        if (m && has(v, 'mission')) {
+        if (x.failsafe?.short === 'RTL') {
+          out.push({
+            id: 'rtl-eta',
+            label: 'RTL ETA',
+            value: clock(t.home.distM / Math.max(t.groundSpeed, 0.1)),
+          });
+        } else if (m && has(v, 'mission')) {
           const d = routeDistances(m, t).get(m.currentSeq);
           if (d !== undefined) out.push({ id, label: 'NEXT WP', value: dist(d) });
         }
@@ -617,6 +644,8 @@ export function spineRows(
   m: Mission,
   t: Telemetry,
 ): { rows: SpineRow[]; more: string | null } {
+  if (t.extra?.failsafe) return { rows: failsafeRows(v, m, t), more: null };
+  if (t.link.state === 'lost') return { rows: linkLostRows(v, m, t), more: null };
   const { before, after, pinLast } = PROFILES[v.profile].spine;
   const labels = PROFILES[v.profile].kindLabels ?? {};
   const d = routeDistances(m, t);
@@ -692,6 +721,104 @@ export function diveRows(log: DiveLog, t: Telemetry): SpineRow[] {
     number: '—',
     title: 'Surface',
     detail: 'Manual · hold to surface',
+  });
+  return rows;
+}
+
+/** Done items just before the current one (shown above a state-specific active row). */
+function doneBefore(v: VehicleInfo, m: Mission, n: number): SpineRow[] {
+  const labels = PROFILES[v.profile].kindLabels ?? {};
+  return m.items
+    .filter((i) => i.seq < m.currentSeq)
+    .slice(-n)
+    .map((i) => ({
+      key: String(i.seq),
+      state: 'done' as const,
+      number: String(i.seq).padStart(2, '0'),
+      title: labels[i.kind] ?? KIND_LABEL[i.kind],
+      detail:
+        i.param ??
+        (i.passedS !== undefined ? `Passed ${clock(i.passedS).padStart(5, '0')}` : 'Passed'),
+    }));
+}
+
+/**
+ * Failsafe (DLG-04, Figma 76:13147): the failsafe action is the active item,
+ * then landing, then the paused mission item.
+ */
+function failsafeRows(v: VehicleInfo, m: Mission, t: Telemetry): SpineRow[] {
+  const fs = t.extra?.failsafe;
+  const cur = m.items.find((i) => i.seq === m.currentSeq);
+  const speed = Math.max(t.groundSpeed, 0.1);
+  const rows = doneBefore(v, m, 2);
+  rows.push({
+    key: 'failsafe',
+    state: 'active',
+    number: fs?.short ?? 'RTL',
+    title: fs?.short === 'LAND' ? 'Land' : 'Return to launch',
+    detail: `${dist(t.home.distM)} · ETA ${clock(t.home.distM / speed)}`,
+    facts: [
+      { label: 'ALT', value: `${t.target.alt ?? Math.round(t.altRel ?? 0)} m` },
+      { label: 'SPD', value: `${t.target.speed ?? Math.round(t.groundSpeed)} m/s` },
+      ...(t.battery ? [{ label: 'BATT', value: `${t.battery.voltage.toFixed(1)} V` }] : []),
+    ],
+  });
+  rows.push({
+    key: 'land',
+    state: 'next',
+    number: '—',
+    title: 'Land at home',
+    detail: 'then disarm',
+  });
+  if (cur)
+    rows.push({
+      key: String(cur.seq),
+      state: 'next',
+      number: String(cur.seq).padStart(2, '0'),
+      title: KIND_LABEL[cur.kind],
+      detail: 'skipped · mission paused',
+    });
+  return rows;
+}
+
+/**
+ * Link lost (DLG-03, Figma 76:12130): the last known item is active, followed
+ * by what the vehicle is expected to do on its own (its GCS failsafe).
+ */
+function linkLostRows(v: VehicleInfo, m: Mission, t: Telemetry): SpineRow[] {
+  const cur = m.items.find((i) => i.seq === m.currentSeq);
+  const lostS = Math.round(t.link.lostForS);
+  const timeout = t.extra?.gcsFailsafeTimeoutS ?? 20;
+  const rows = doneBefore(v, m, 2);
+  if (cur)
+    rows.push({
+      key: String(cur.seq),
+      state: 'active',
+      number: String(cur.seq).padStart(2, '0'),
+      title: KIND_LABEL[cur.kind],
+      detail: `last known · ${lostS} s ago`,
+      facts: [
+        { label: 'ALT', value: `${Math.round(t.altRel ?? cur.alt ?? 0)} m` },
+        { label: 'SPD', value: `${cur.speed ?? Math.round(t.groundSpeed)} m/s` },
+        { label: 'AGE', value: `${lostS} s` },
+      ],
+    });
+  rows.push({
+    key: 'expected-rtl',
+    state: 'next',
+    number: 'RTL',
+    title: 'Return to launch',
+    detail:
+      lostS < timeout
+        ? `Expected failsafe after ${timeout - lostS} s`
+        : `Expected failsafe active · ${lostS - timeout} s`,
+  });
+  rows.push({
+    key: 'expected-land',
+    state: 'next',
+    number: '—',
+    title: 'Land at home',
+    detail: `${dist(t.home.distM)} from last position`,
   });
   return rows;
 }

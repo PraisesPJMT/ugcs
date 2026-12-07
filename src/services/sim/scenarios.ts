@@ -650,8 +650,107 @@ const BUILDERS: Record<ScenarioName, () => Scenario> = {
   rov,
 };
 
+/** Link lost 14 s ago (DLG-03, Figma 76:12130): telemetry frozen at the last sample. */
+function linkLost(s: Scenario): Scenario {
+  const lostForS = 14;
+  const t = s.telemetry;
+  return {
+    ...s,
+    telemetry: {
+      ...t,
+      link: { ...t.link, state: 'lost', lostForS, qualityPct: 0 },
+      extra: { ...t.extra, linkName: t.extra?.linkName ?? 'telemetry radio', gcsFailsafeTimeoutS: 20 },
+    },
+    alerts: [
+      alert(
+        s.vehicle.id,
+        'link',
+        'critical',
+        'Link',
+        `Telemetry link lost ${lostForS} s ago · expected vehicle failsafe: Return to launch`,
+        lostForS,
+      ),
+      ...s.alerts,
+    ],
+  };
+}
+
+/** Battery failsafe → RTL (DLG-04, Figma 76:13147). */
+function failsafe(s: Scenario): Scenario {
+  const t = s.telemetry;
+  const voltage = 19.8;
+  return {
+    ...s,
+    telemetry: {
+      ...t,
+      mode: 'RTL · Failsafe',
+      modeShort: 'RTL',
+      throttlePct: 52,
+      flightTimeS: t.flightTimeS + 23,
+      battery: t.battery ? { ...t.battery, pct: 18, voltage, remainingS: 140 } : null,
+      target: { ...t.target, speed: 10, heading: t.home.bearing },
+      extra: {
+        ...t.extra,
+        linkName: t.extra?.linkName ?? 'telemetry radio',
+        failsafe: {
+          source: 'Battery',
+          reason: 'Battery critical',
+          trigger: 'BATT_CRT_VOLT < 20.0 V',
+          action: 'RTL · BATT_FS_CRT_ACT = 1',
+          short: 'RTL',
+          startedAt: T0 - 6000,
+        },
+      },
+    },
+    alerts: [
+      alert(
+        s.vehicle.id,
+        'failsafe',
+        'critical',
+        'Battery',
+        `FAILSAFE · Battery critical (${voltage.toFixed(1)} V) · vehicle returning to launch`,
+        6,
+      ),
+      ...s.alerts.filter((a) => a.source !== 'Battery'),
+    ],
+  };
+}
+
+/** Disarmed on the ground with the pre-flight checklist open (OPS-14, Figma 102:15901). */
+function preflight(s: Scenario): Scenario {
+  const t = s.telemetry;
+  return {
+    ...s,
+    telemetry: {
+      ...t,
+      armed: false,
+      groundSpeed: 0,
+      airSpeed: null,
+      altRel: 0,
+      climbRate: 0,
+      roll: 0,
+      pitch: 0,
+      flightTimeS: 0,
+      distFlownM: 0,
+    },
+    alerts: [
+      alert(
+        s.vehicle.id,
+        'checklist',
+        'caution',
+        'Checklist',
+        'Pre-flight checklist incomplete · 5 of 14 checks remaining before arming',
+        30,
+      ),
+      ...s.alerts,
+    ],
+  };
+}
+
 export function loadScenario(name: ScenarioName, state: ScenarioState): Scenario {
   const s = (BUILDERS[name] ?? rotorcraft)();
-  void state;
+  if (state === 'link-lost') return linkLost(s);
+  if (state === 'failsafe') return failsafe(s);
+  if (state === 'preflight') return preflight(s);
   return s;
 }

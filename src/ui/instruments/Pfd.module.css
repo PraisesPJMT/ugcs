@@ -66,6 +66,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.fieldCritical {
+  color: var(--ugcs-status-critical-fg);
+}
 .stale .fieldValue {
   color: var(--ugcs-text-subtle);
 }

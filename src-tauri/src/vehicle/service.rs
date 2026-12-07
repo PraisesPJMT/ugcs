@@ -66,6 +66,10 @@ impl VehicleService {
         self.with(|vs| vs.iter_mut().for_each(|v| v.acknowledge(alert_id)));
     }
 
+    pub fn reconnect(&self, id: &str) -> Result<()> {
+        self.with_vehicle(id, |v| v.reconnect())
+    }
+
     pub fn command(&self, id: &str, cmd: CommandKind) -> Result<CommandResult> {
         self.with_vehicle(id, |v| v.command(cmd))
     }

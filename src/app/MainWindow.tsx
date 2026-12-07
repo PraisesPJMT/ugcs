@@ -77,7 +77,9 @@ function statusSegments(
   if (!t) return { left: [], right: [] };
   const lost = t.link.state === 'lost';
   const active = activeAlerts(alerts);
-  const batteryAlert = active.some((a) => a.source === 'Battery');
+  const battery = active
+    .filter((a) => a.source === 'Battery')
+    .sort((a, b) => RANK[b.level] - RANK[a.level])[0];
   const left: StatusSegment[] = [
     lost
       ? {
@@ -97,7 +99,12 @@ function statusSegments(
       key: 'power',
       label: 'Power',
       value: `${Math.round(t.battery.pct)}% · ${second}`,
-      ...(batteryAlert ? { state: 'caution' as const } : {}),
+      ...(battery
+        ? {
+            state:
+              battery.level === 'caution' || battery.level === 'advisory' ? 'caution' : 'critical',
+          }
+        : {}),
     });
   }
   if (t.gnss) {
@@ -132,6 +139,29 @@ function statusSegments(
   }
   right.push({ key: 'utc', label: 'UTC', value: utc(t.time) });
   return { left, right };
+}
+
+/**
+ * Alert-bar context: link loss offers recovery instead of acknowledge (DLG-03);
+ * a failsafe names the action the vehicle took (DLG-04).
+ */
+function alertContext(
+  a: Alert,
+  t: Telemetry | undefined,
+): { meta?: string; actions?: { label: string; onClick: () => void }[] } {
+  if (a.source === 'Link' && t?.link.state === 'lost') {
+    return {
+      meta: `Since ${utc(a.time)}`,
+      actions: [
+        { label: 'Reconnect', onClick: () => void vehicleBackend().reconnect(a.vehicleId) },
+        { label: 'Link settings', onClick: () => navigate('/settings') },
+      ],
+    };
+  }
+  const fs = t?.extra?.failsafe;
+  if (fs && a.source === fs.source && a.level === 'critical')
+    return { meta: `Action: ${fs.short}` };
+  return {};
 }
 
 function Workspace({ ws }: { ws: Workspace }): ReactNode {
@@ -222,6 +252,7 @@ export function MainWindow({ section }: { section: string }) {
             ? { onGoToOperate: () => navigate('/operate') }
             : { onGoToOperate: () => undefined })}
           flash={top.level === 'critical'}
+          {...alertContext(top, t)}
         />
       )}
       <div className={styles.main}>

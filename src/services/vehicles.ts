@@ -28,6 +28,8 @@ export interface VehicleBackend {
   onAlerts(cb: (alerts: Alert[]) => void): Promise<Unsubscribe>;
   command(vehicleId: string, command: CommandKind, arg?: string): Promise<CommandResult>;
   acknowledgeAlert(alertId: string): Promise<void>;
+  /** Re-opens the vehicle's link (link manager) after a loss. */
+  reconnect(vehicleId: string): Promise<void>;
 }
 
 const tauriBackend: VehicleBackend = {
@@ -40,6 +42,7 @@ const tauriBackend: VehicleBackend = {
   command: (vehicleId, command, arg) =>
     invoke<CommandResult>('vehicle_command', { vehicleId, command, arg }),
   acknowledgeAlert: (alertId) => invoke('alert_acknowledge', { alertId }),
+  reconnect: (vehicleId) => invoke('vehicle_reconnect', { vehicleId }),
 };
 
 const LABELS: Partial<Record<CommandKind, string>> = {
@@ -104,6 +107,7 @@ function scenarioBackend(): VehicleBackend {
           300,
         ),
       ),
+    reconnect: () => Promise.resolve(),
     acknowledgeAlert: (alertId) => {
       alerts = alerts.map((a) => (a.id === alertId ? { ...a, acknowledged: true } : a));
       alertSubs.forEach((cb) => cb(alerts));

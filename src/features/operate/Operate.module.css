@@ -196,3 +196,42 @@
   width: 100%;
   height: 100%;
 }
+
+/* Failsafe panel (DLG-04, Figma 76:13878) */
+.failsafe {
+  position: absolute;
+  z-index: 3;
+  left: 556px;
+  top: 56px;
+  width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-16);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-status-critical-fg);
+  border-top-width: 4px;
+  color: var(--ugcs-text-primary);
+  box-sizing: border-box;
+}
+.failsafeTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.failsafeIcon {
+  color: var(--ugcs-status-critical-fg);
+}
+.failsafeBody {
+  margin: 0;
+}
+.failsafeRows dd {
+  margin: 0;
+}
+.failsafeActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
