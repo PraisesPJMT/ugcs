@@ -90,3 +90,18 @@
 .bleed > * {
   min-width: 1440px;
 }
+.handleDemo {
+  position: relative;
+  width: 96px;
+  height: 64px;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+/* Operate-like stage for the resize demo: the map area panels clamp within. */
+.stage {
+  position: relative;
+  height: 560px;
+  background: var(--ugcs-map-land);
+  border: 1px solid var(--ugcs-border-hairline);
+  overflow: hidden;
+}

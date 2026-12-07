@@ -1,5 +1,7 @@
 //! SQLite storage: settings, workspace layouts, missions, logs.
 
+mod layouts;
+
 use std::path::Path;
 use std::sync::Mutex;
 

@@ -36,7 +36,12 @@ pub fn run() {
             app.manage(video::VideoService::new());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![commands::system::ping])
+        .invoke_handler(tauri::generate_handler![
+            commands::system::ping,
+            commands::layout::layout_load,
+            commands::layout::layout_save,
+            commands::layout::layout_reset,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running UGCS");
 }

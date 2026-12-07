@@ -52,6 +52,8 @@ import {
   VehicleSelector,
 } from '@/ui/shell';
 import { applyDensity, type Density } from '@/ui/tokens/theme';
+import { InstrumentGallery } from './InstrumentGallery';
+import { Section } from './Section';
 import styles from './KitchenSink.module.css';
 
 /**
@@ -88,15 +90,6 @@ export function KitchenSink() {
         </div>
       </div>
     </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className={styles.section}>
-      <h2 className="ugcs-type-title-section">{title}</h2>
-      {children}
-    </section>
   );
 }
 
@@ -891,6 +884,7 @@ function Gallery() {
           <EmergencyControl vehicle="Survey-01" linked={false} onEmergencyStop={() => undefined} />
         </div>
       </Section>
+      <InstrumentGallery />
     </>
   );
 }

@@ -1,0 +1,69 @@
+import type { ReactNode } from 'react';
+import { Icon, type IconName } from '@/ui/icons';
+import { cx } from '@/ui/cx';
+import styles from './Vitals.module.css';
+
+export type VitalLevel = 'nominal' | 'caution' | 'warning' | 'critical';
+
+export interface VitalsTileProps {
+  icon: IconName;
+  label: string;
+  /** Right-aligned secondary readout ("11:40 left", "HDOP 0.7"). */
+  meta?: string | undefined;
+  /** Formatted value; null renders an em dash. */
+  value: string | null;
+  unit?: string | undefined;
+  /** Optional level bar, 0–1. */
+  bar?: number | undefined;
+  level?: VitalLevel | undefined;
+  /** Frozen after link loss: all text text/subtle, bar border/strong. */
+  stale?: boolean | undefined;
+}
+
+/**
+ * Vitals/Tile (Figma 62:497). Capability-driven: callers render a tile only
+ * when the vehicle has that capability — never an empty slot.
+ */
+export function VitalsTile({
+  icon,
+  label,
+  meta,
+  value,
+  unit,
+  bar,
+  level = 'nominal',
+  stale,
+}: VitalsTileProps) {
+  return (
+    <div
+      className={cx(styles.tile, level !== 'nominal' && styles[level], stale && styles.stale)}
+      role="group"
+      aria-label={`${label}: ${value ?? 'no data'}${unit ? ` ${unit}` : ''}${meta ? `, ${meta}` : ''}${level !== 'nominal' ? `, ${level}` : ''}`}
+    >
+      <div className={styles.header}>
+        <Icon name={icon} size="md" />
+        <span className={cx(styles.label, 'ugcs-type-label-default')}>{label}</span>
+        {meta && <span className={cx(styles.meta, 'ugcs-type-readout-xs')}>{meta}</span>}
+      </div>
+      <div className={styles.valueRow}>
+        <span className={cx(styles.value, 'ugcs-type-display-m')}>{value ?? '—'}</span>
+        {unit && value !== null && (
+          <span className={cx(styles.unit, 'ugcs-type-label-default')}>{unit}</span>
+        )}
+      </div>
+      {bar !== undefined && (
+        <div className={styles.bar} aria-hidden>
+          <div
+            className={styles.barFill}
+            style={{ width: `${Math.max(0, Math.min(1, bar)) * 100}%` }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Vitals stack (top-left of the Operate stage). */
+export function VitalsStack({ children }: { children: ReactNode }) {
+  return <div className={styles.stack}>{children}</div>;
+}
