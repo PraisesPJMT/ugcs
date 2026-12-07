@@ -1,0 +1,36 @@
+[package]
+name = "ugcs"
+version = "0.1.0"
+description = "UGCS — Universal Ground Control Station"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "ugcs_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = []
+# GStreamer video pipelines. Needs the GStreamer 1.22+ dev packages installed.
+# Without it, VideoService runs a no-op backend so the rest of the app builds.
+gstreamer = ["dep:gstreamer", "dep:gstreamer-app"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-log = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+thiserror = "2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+gstreamer = { version = "0.24", optional = true }
+gstreamer-app = { version = "0.24", optional = true }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"

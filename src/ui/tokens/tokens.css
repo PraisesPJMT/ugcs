@@ -1,0 +1,47 @@
+/*
+ * PLACEHOLDER — replaced in Stage 2 by values generated from the Figma
+ * variables (get_variable_defs, file JxEwM6fNimpZn1kWDjSuO7). Names already
+ * follow the Figma variable paths so components never change.
+ * This is the only file in src/ allowed to contain raw colour values.
+ */
+:root {
+  --ugcs-radius: 0;
+  --ugcs-space-4: 4px;
+  --ugcs-space-8: 8px;
+  --ugcs-space-12: 12px;
+  --ugcs-space-16: 16px;
+  --ugcs-space-24: 24px;
+  --ugcs-space-32: 32px;
+  --ugcs-space-48: 48px;
+  --ugcs-space-64: 64px;
+  --ugcs-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --ugcs-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+[data-theme='light'] {
+  --ugcs-surface-primary: #ffffff;
+  --ugcs-surface-secondary: #f3f4f6;
+  --ugcs-text-primary: #111418;
+  --ugcs-text-muted: #5b6470;
+  --ugcs-border-subtle: #dde1e6;
+  --ugcs-border-strong: #8b95a1;
+  --ugcs-border-focus: #0099b8;
+  --ugcs-accent-solid: #0099b8;
+  --ugcs-video-stage: #000000;
+}
+[data-theme='dark'] {
+  --ugcs-surface-primary: #2a2d31;
+  --ugcs-surface-secondary: #33373c;
+  --ugcs-text-primary: #eceff2;
+  --ugcs-text-muted: #a3abb5;
+  --ugcs-border-subtle: #40454b;
+  --ugcs-border-strong: #6b737c;
+  --ugcs-border-focus: #2cc6e4;
+  --ugcs-accent-solid: #2cc6e4;
+  --ugcs-video-stage: #000000;
+}
+[data-density='compact'] {
+  --ugcs-control-height: 24px;
+}
+[data-density='comfortable'] {
+  --ugcs-control-height: 28px;
+}

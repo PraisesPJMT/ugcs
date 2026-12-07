@@ -1,0 +1,41 @@
+.root {
+  height: 100%;
+  padding: var(--ugcs-space-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  background: var(--ugcs-surface-primary);
+}
+.video {
+  background: var(--ugcs-video-stage);
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--ugcs-space-4) var(--ugcs-space-16);
+  margin: 0;
+  font-family: var(--ugcs-font-mono);
+  font-size: 13px;
+}
+.facts dt {
+  color: var(--ugcs-text-muted);
+}
+.facts dd {
+  margin: 0;
+}
+.button {
+  align-self: flex-start;
+  height: var(--ugcs-control-height);
+  padding: 0 var(--ugcs-space-12);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ugcs-accent-solid);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  cursor: pointer;
+}

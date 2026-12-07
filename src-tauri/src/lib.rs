@@ -1,0 +1,42 @@
+//! UGCS desktop backend.
+//!
+//! The frontend talks to this crate only through the typed commands in
+//! [`commands`] and the events emitted by [`telemetry`]. Vehicle protocols sit
+//! behind [`vehicle::VehicleAdapter`]; for now only the simulator exists.
+
+pub mod capability;
+pub mod commands;
+pub mod error;
+pub mod storage;
+pub mod telemetry;
+pub mod vehicle;
+pub mod video;
+
+use tauri::Manager;
+
+/// Starts the application.
+///
+/// # Panics
+/// If the Tauri runtime fails to start (no webview, bad config).
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .setup(|app| {
+            if cfg!(debug_assertions) {
+                app.handle().plugin(
+                    tauri_plugin_log::Builder::default()
+                        .level(log::LevelFilter::Info)
+                        .build(),
+                )?;
+            }
+            let data_dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&data_dir)?;
+            let db = storage::Storage::open(&data_dir.join("ugcs.sqlite3"))?;
+            app.manage(db);
+            app.manage(video::VideoService::new());
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![commands::system::ping])
+        .run(tauri::generate_context!())
+        .expect("error while running UGCS");
+}
