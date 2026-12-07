@@ -1,4 +1,5 @@
 import { useRoute } from './router';
+import { KitchenSink } from '@/features/kitchen-sink/KitchenSink';
 import { Placeholder } from './Placeholder';
 
 export function App() {
@@ -9,7 +10,7 @@ export function App() {
     case 'video':
       return <Placeholder title={`Video · ${route.feedId}`} id="WIN-03" video />;
     case 'kitchen-sink':
-      return <Placeholder title="Kitchen sink" id="Stage 2" />;
+      return <KitchenSink />;
     case 'main':
       return <Placeholder title={`UGCS · ${route.section}`} id="OPS-01" />;
   }

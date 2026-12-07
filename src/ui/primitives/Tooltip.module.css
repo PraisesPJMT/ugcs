@@ -1,0 +1,20 @@
+/* Figma: Tooltip 8:383 — inverse surface, optional shortcut key */
+.anchor {
+  display: inline-flex;
+}
+.tooltip {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-4) var(--ugcs-space-8);
+  background: var(--ugcs-surface-inverse);
+  color: var(--ugcs-text-inverse);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.key {
+  padding: 0 var(--ugcs-space-4);
+  border: 1px solid var(--ugcs-text-subtle);
+}

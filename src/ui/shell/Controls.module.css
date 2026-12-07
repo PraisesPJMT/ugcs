@@ -1,0 +1,83 @@
+/* Figma: Shell/Emergency control 41:1182, Shell/Vehicle control bar 41:1183 */
+.emergencyWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.emergency {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  width: 160px;
+  height: var(--ugcs-shell-statusbar);
+  margin: 0;
+  padding: 0 var(--ugcs-space-12);
+  border: 0;
+  background: var(--ugcs-status-critical-fill);
+  color: var(--ugcs-status-on-critical);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.emergency:hover {
+  background: var(--ugcs-status-critical-fg);
+}
+.emergency:disabled {
+  background: var(--ugcs-surface-subtle);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-icon-disabled);
+  cursor: default;
+}
+.emergency:disabled .emText {
+  color: var(--ugcs-text-disabled);
+}
+.emText {
+  flex: 1;
+  text-align: left;
+}
+.emergencyPopover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--ugcs-space-4));
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-12);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-status-critical-fg);
+}
+.emergencyTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  color: var(--ugcs-text-primary);
+}
+
+.controlBar {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  height: 52px;
+  padding: 0 var(--ugcs-space-16);
+  background: var(--ugcs-surface-primary);
+  border-top: 1px solid var(--ugcs-border-hairline);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  flex-shrink: 0;
+}
+.groupLabel {
+  color: var(--ugcs-text-muted);
+}
+.sep {
+  width: 1px;
+  height: 24px;
+  background: var(--ugcs-border-hairline);
+  flex-shrink: 0;
+}
+.spacer {
+  flex: 1;
+}

@@ -1,0 +1,167 @@
+/* Figma: Input 4:74, Input/Numeric 4:139, Input/Search 4:165, Dropdown 4:198 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  min-width: 0;
+}
+.label {
+  color: var(--ugcs-text-muted);
+}
+.field.disabled .label {
+  color: var(--ugcs-text-disabled);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-control-gap);
+  background: var(--ugcs-surface-subtle);
+  border: 1px solid var(--ugcs-border-control);
+  color: var(--ugcs-text-primary);
+}
+.control:hover {
+  border-color: var(--ugcs-text-muted);
+}
+.control:focus-within,
+.control.open {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: calc(-1 * var(--ugcs-stroke-focus));
+}
+.error .control {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-status-critical-fg);
+  outline-offset: calc(-1 * var(--ugcs-stroke-focus));
+}
+.disabled .control {
+  background: var(--ugcs-surface-primary);
+  border-color: var(--ugcs-border-hairline);
+  color: var(--ugcs-text-disabled);
+}
+.readOnly .control {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ugcs-text-muted);
+}
+
+.sm {
+  height: var(--ugcs-control-height-sm);
+  padding: 0 var(--ugcs-space-8);
+}
+.md {
+  height: var(--ugcs-control-height);
+  padding: 0 var(--ugcs-control-padding-x);
+}
+.lg {
+  height: var(--ugcs-control-height-lg);
+  padding: 0 var(--ugcs-space-16);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  user-select: text;
+}
+.input::placeholder {
+  color: var(--ugcs-text-subtle);
+}
+.input:focus-visible {
+  outline: none;
+}
+.numeric {
+  text-align: right;
+}
+
+.unit,
+.helperText {
+  color: var(--ugcs-text-subtle);
+}
+.helper {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-4);
+}
+.error .helperText,
+.error .helper {
+  color: var(--ugcs-status-critical-fg);
+}
+
+.stepper {
+  display: flex;
+  align-self: stretch;
+  border-left: 1px solid var(--ugcs-border-hairline);
+}
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ugcs-icon-secondary);
+  cursor: pointer;
+}
+.step:hover {
+  background: var(--ugcs-surface-hover);
+}
+.step:disabled {
+  color: var(--ugcs-icon-disabled);
+  cursor: default;
+}
+
+.icon {
+  color: var(--ugcs-icon-secondary);
+  flex-shrink: 0;
+}
+.kbd {
+  padding: 0 var(--ugcs-space-4);
+  border: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-subtle);
+  white-space: nowrap;
+}
+.clear {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ugcs-icon-secondary);
+  cursor: pointer;
+}
+
+/* Dropdown */
+.select {
+  position: relative;
+}
+.trigger {
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.trigger:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: calc(-1 * var(--ugcs-stroke-focus));
+}
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.popup {
+  position: absolute;
+  z-index: 800;
+  top: calc(100% + var(--ugcs-space-4));
+  left: 0;
+  min-width: 100%;
+}

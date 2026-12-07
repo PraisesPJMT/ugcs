@@ -7,7 +7,7 @@
   background: var(--ugcs-surface-primary);
 }
 .video {
-  background: var(--ugcs-video-stage);
+  background: var(--ugcs-surface-video-stage);
 }
 .title {
   margin: 0;
@@ -36,6 +36,6 @@
   font-size: 13px;
   color: var(--ugcs-accent-solid);
   background: var(--ugcs-surface-primary);
-  border: 1px solid var(--ugcs-border-strong);
+  border: 1px solid var(--ugcs-border-control);
   cursor: pointer;
 }

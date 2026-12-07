@@ -1,0 +1,92 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ugcs-surface-canvas);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-16);
+  padding: var(--ugcs-space-12) var(--ugcs-space-24);
+  background: var(--ugcs-surface-primary);
+  border-bottom: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.toolbar h1 {
+  margin: 0;
+  flex: 1;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-32);
+  padding: var(--ugcs-space-24);
+  background: var(--ugcs-surface-canvas);
+  color: var(--ugcs-text-primary);
+  min-width: 0;
+}
+.column + .column {
+  border-left: 1px solid var(--ugcs-border-strong);
+}
+.columnTitle {
+  margin: 0;
+  color: var(--ugcs-text-muted);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+}
+.section > h2 {
+  margin: 0;
+  padding-bottom: var(--ugcs-space-8);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.sub {
+  margin: 0;
+  color: var(--ugcs-text-muted);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+}
+.surface {
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  width: 120px;
+}
+.chip {
+  height: 32px;
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.wide {
+  width: 100%;
+}
+/* Window-width bars (title, control, status) keep their real layout and scroll. */
+.bleed {
+  overflow-x: auto;
+}
+.bleed > * {
+  min-width: 1440px;
+}

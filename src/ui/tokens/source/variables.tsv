@@ -1,0 +1,181 @@
+# Exported from Figma file JxEwM6fNimpZn1kWDjSuO7 on 2026-12-07 via the Plugin API.
+# collection<TAB>type<TAB>name<TAB>value per mode (Color: Light | Dark; Density: Compact | Comfortable)
+Primitives	C	neutral/0	#ffffff
+Primitives	C	neutral/50	#fafafa
+Primitives	C	neutral/75	#f2f2f2
+Primitives	C	neutral/100	#ededed
+Primitives	C	neutral/125	#e8e8e8
+Primitives	C	neutral/150	#e5e5e5
+Primitives	C	neutral/200	#d4d4d4
+Primitives	C	neutral/250	#a3a3a3
+Primitives	C	neutral/300	#a8a8a8
+Primitives	C	neutral/400	#8a8a8a
+Primitives	C	neutral/500	#737373
+Primitives	C	neutral/550	#5c5c5c
+Primitives	C	neutral/600	#525252
+Primitives	C	neutral/650	#4a4a4a
+Primitives	C	neutral/700	#404040
+Primitives	C	neutral/750	#262626
+Primitives	C	neutral/800	#1f1f1f
+Primitives	C	neutral/850	#171717
+Primitives	C	neutral/900	#0a0a0a
+Primitives	C	neutral/910	#0a0a0a
+Primitives	C	neutral/925	#141414
+Primitives	C	neutral/950	#050505
+Primitives	C	neutral/1000	#000000
+Primitives	C	graphite/400	#9c9ca4
+Primitives	C	graphite/550	#66666e
+Primitives	C	graphite/600	#77777f
+Primitives	C	graphite/700	#5a5a62
+Primitives	C	graphite/750	#48484f
+Primitives	C	graphite/800	#3e3e44
+Primitives	C	graphite/850	#36363b
+Primitives	C	graphite/900	#2e2e32
+Primitives	C	graphite/925	#29292d
+Primitives	C	graphite/950	#242427
+Primitives	C	cyan/300	#6fd3ef
+Primitives	C	cyan/400	#4cc6e8
+Primitives	C	cyan/500	#33a9cb
+Primitives	C	cyan/700	#00739a
+Primitives	C	cyan/800	#005f80
+Primitives	C	cyan/900	#004e69
+Primitives	C	cyan/selected-dark	#203742
+Primitives	C	cyan/selected-light	#e3eff4
+Primitives	C	cyan/selected-graphite	#284552
+Primitives	C	magenta/400	#e879f0
+Primitives	C	magenta/700	#a3209a
+Primitives	C	green/400	#3dd68c
+Primitives	C	green/700	#11804a
+Primitives	C	amber/400	#f5c518
+Primitives	C	amber/500	#f5b800
+Primitives	C	amber/800	#8a5c00
+Primitives	C	orange/400	#ff8a3d
+Primitives	C	orange/700	#c24a0a
+Primitives	C	orange/800	#b54700
+Primitives	C	red/400	#ff5a5f
+Primitives	C	red/600	#d42a30
+Primitives	C	red/700	#c4161c
+Primitives	C	sky/night	#21415c
+Primitives	C	sky/day	#7fafd8
+Primitives	C	ground/night	#4a3826
+Primitives	C	ground/day	#a9825c
+Primitives	C	series-dark/1	#338ced
+Primitives	C	series-dark/2	#e76624
+Primitives	C	series-dark/3	#00a888
+Primitives	C	series-dark/4	#d28e05
+Primitives	C	series-dark/5	#e24d8b
+Primitives	C	series-dark/6	#0aac23
+Primitives	C	series-dark/7	#9887ef
+Primitives	C	series-light/1	#257de0
+Primitives	C	series-light/2	#f47230
+Primitives	C	series-light/3	#00b894
+Primitives	C	series-light/4	#f2a600
+Primitives	C	series-light/5	#ee7fac
+Primitives	C	series-light/6	#008a17
+Primitives	C	series-light/7	#6a4ce2
+Color	C	surface/canvas	@neutral/125 | @graphite/950
+Color	C	surface/primary	@neutral/50 | @graphite/900
+Color	C	surface/subtle	@neutral/75 | @graphite/925
+Color	C	surface/inverse	@neutral/910 | @neutral/100
+Color	C	surface/hover	@neutral/75 | @graphite/850
+Color	C	surface/pressed	@neutral/125 | @graphite/750
+Color	C	surface/video-stage	@neutral/950 | @neutral/950
+Color	C	text/primary	@neutral/910 | @neutral/100
+Color	C	text/muted	@neutral/600 | @neutral/250
+Color	C	text/subtle	@neutral/500 | @graphite/400
+Color	C	text/disabled	@neutral/300 | @graphite/550
+Color	C	text/inverse	@neutral/100 | @neutral/910
+Color	C	text/on-accent	@neutral/0 | @neutral/950
+Color	C	icon/primary	@neutral/910 | @neutral/100
+Color	C	icon/secondary	@neutral/600 | @neutral/250
+Color	C	icon/disabled	@neutral/300 | @graphite/550
+Color	C	border/hairline	@neutral/150 | @graphite/800
+Color	C	border/strong	@neutral/200 | @graphite/750
+Color	C	border/control	@neutral/400 | @graphite/600
+Color	C	border/focus	@cyan/700 | @cyan/400
+Color	C	accent/solid	@cyan/700 | @cyan/400
+Color	C	accent/hover	@cyan/800 | @cyan/300
+Color	C	accent/pressed	@cyan/900 | @cyan/500
+Color	C	accent/subtle	@cyan/selected-light | @cyan/selected-graphite
+Color	C	nav/target	@magenta/700 | @magenta/400
+Color	C	status/nominal/fg	@green/700 | @green/400
+Color	C	status/nominal/fill	@green/700 | @green/400
+Color	C	status/info/fg	@neutral/600 | @neutral/250
+Color	C	status/advisory/fg	@neutral/910 | @neutral/100
+Color	C	status/caution/fg	@amber/800 | @amber/400
+Color	C	status/caution/fill	@amber/500 | @amber/400
+Color	C	status/warning/fg	@orange/800 | @orange/400
+Color	C	status/warning/fill	@orange/700 | @orange/400
+Color	C	status/critical/fg	@red/700 | @red/400
+Color	C	status/critical/fill	@red/700 | @red/600
+Color	C	status/on-nominal	@neutral/0 | @neutral/950
+Color	C	status/on-caution	@neutral/910 | @neutral/910
+Color	C	status/on-warning	@neutral/0 | @neutral/910
+Color	C	status/on-critical	@neutral/0 | @neutral/0
+Color	C	status/unknown	@neutral/500 | @neutral/400
+Color	C	instrument/sky	@sky/day | @sky/night
+Color	C	instrument/ground	@ground/day | @ground/night
+Color	C	instrument/horizon	@neutral/0 | @neutral/100
+Color	C	instrument/tape-bg	@neutral/0 | @graphite/925
+Color	C	instrument/scale	@neutral/600 | @neutral/250
+Color	C	instrument/pointer	@neutral/0 | @neutral/0
+Color	C	instrument/pointer-halo	@neutral/950 | @neutral/950
+Color	C	instrument/readout-bg	@neutral/125 | @graphite/950
+Color	C	overlay/text	@neutral/0 | @neutral/0
+Color	C	overlay/text-muted	@neutral/650 | @neutral/650
+Color	C	overlay/plate	@neutral/1000 | @neutral/1000
+Color	C	overlay/plate-strong	@neutral/1000 | @neutral/1000
+Color	C	overlay/reticle	@neutral/0 | @neutral/0
+Color	C	data/series-1	@series-light/1 | @series-dark/1
+Color	C	data/series-2	@series-light/2 | @series-dark/2
+Color	C	data/series-3	@series-light/3 | @series-dark/3
+Color	C	data/series-4	@series-light/4 | @series-dark/4
+Color	C	data/series-5	@series-light/5 | @series-dark/5
+Color	C	data/series-6	@series-light/6 | @series-dark/6
+Color	C	data/series-7	@series-light/7 | @series-dark/7
+Color	C	data/series-other	@neutral/400 | @neutral/400
+Color	C	data/grid	@neutral/150 | @graphite/800
+Color	C	data/axis	@neutral/500 | @neutral/400
+Color	C	data/stale-region	@neutral/75 | @graphite/925
+Color	C	map/path-planned	@neutral/910 | @neutral/0
+Color	C	map/path-completed	@neutral/400 | @neutral/400
+Color	C	map/geofence	@amber/800 | @amber/400
+Color	C	map/rally	@green/700 | @green/400
+Color	C	map/home	@neutral/910 | @neutral/0
+Color	C	map/land	#eeeeec | #2a2a2e
+Color	C	map/water	#d3dce1 | #22323b
+Color	C	map/park	#e1e7dc | #2c332d
+Color	C	map/road	#ffffff | #404046
+Color	C	map/road-minor	#f7f7f6 | #35353a
+Color	C	map/building	#e2e2df | #323236
+Color	C	map/contour	#e0e0dc | #333338
+Size	F	space/0	0
+Size	F	space/4	4
+Size	F	space/8	8
+Size	F	space/12	12
+Size	F	space/16	16
+Size	F	space/24	24
+Size	F	space/32	32
+Size	F	space/48	48
+Size	F	space/64	64
+Size	F	radius/none	0
+Size	F	stroke/hairline	1
+Size	F	stroke/focus	2
+Size	F	stroke/critical	1.5
+Size	F	icon/sm	12
+Size	F	icon/md	16
+Size	F	icon/lg	20
+Size	F	icon/xl	24
+Size	F	shell/titlebar	44
+Size	F	shell/rail	48
+Size	F	shell/statusbar	24
+Size	F	shell/alertbar	32
+Density	F	control/height	28 | 32
+Density	F	control/height-sm	24 | 28
+Density	F	control/height-lg	36 | 40
+Density	F	control/padding-x	12 | 16
+Density	F	control/gap	4 | 8
+Density	F	row/height	28 | 36
+Density	F	panel/header-height	28 | 32
+Density	F	panel/padding	8 | 12
+Density	F	hit/min	28 | 32

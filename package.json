@@ -15,7 +15,8 @@
     "format:check": "prettier --check . && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "tokens": "node scripts/gen-tokens.mjs && prettier --write src/ui/tokens"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

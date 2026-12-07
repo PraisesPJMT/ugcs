@@ -1,0 +1,179 @@
+/* Figma: Status badge 7:222, Mode badge 7:235, Armed indicator 7:256,
+   Connection indicator 7:289, Capability state 7:328 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--ugcs-space-4);
+  height: 20px;
+  padding: 0 var(--ugcs-space-8) 0 var(--ugcs-space-4);
+  border: 1px solid var(--ugcs-border-strong);
+  white-space: nowrap;
+}
+/* Badge label: Sans SemiBold 11/14, +1.5 % */
+.badgeText {
+  font-family: var(--ugcs-font-sans);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.015em;
+}
+
+.nominal {
+  border-color: var(--ugcs-status-nominal-fg);
+  color: var(--ugcs-status-nominal-fg);
+}
+.info {
+  color: var(--ugcs-text-muted);
+}
+.advisory {
+  color: var(--ugcs-status-advisory-fg);
+}
+.caution {
+  border-color: var(--ugcs-status-caution-fg);
+  color: var(--ugcs-status-caution-fg);
+}
+.warning {
+  border-color: var(--ugcs-status-warning-fg);
+  color: var(--ugcs-status-warning-fg);
+}
+.critical {
+  border-color: var(--ugcs-status-critical-fg);
+  color: var(--ugcs-status-critical-fg);
+}
+.unknown,
+.stale {
+  color: var(--ugcs-text-muted);
+}
+
+.filled {
+  border-color: transparent;
+}
+.filled.nominal {
+  background: var(--ugcs-status-nominal-fill);
+  color: var(--ugcs-status-on-nominal);
+}
+.filled.caution {
+  background: var(--ugcs-status-caution-fill);
+  color: var(--ugcs-status-on-caution);
+}
+.filled.warning {
+  background: var(--ugcs-status-warning-fill);
+  color: var(--ugcs-status-on-warning);
+}
+.filled.critical {
+  background: var(--ugcs-status-critical-fill);
+  color: var(--ugcs-status-on-critical);
+}
+
+/* Mode badge */
+.mode {
+  height: 22px;
+  gap: var(--ugcs-space-8);
+  padding: 0 var(--ugcs-space-8);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.engaged {
+  border-color: var(--ugcs-status-nominal-fg);
+  color: var(--ugcs-status-nominal-fg);
+}
+.commanded {
+  border-color: var(--ugcs-nav-target);
+  color: var(--ugcs-nav-target);
+}
+.pending {
+  border: 1px dashed var(--ugcs-text-muted);
+  color: var(--ugcs-text-muted);
+}
+.modeUnknown {
+  border-color: var(--ugcs-status-unknown);
+  color: var(--ugcs-status-unknown);
+}
+
+/* Armed indicator */
+.armed {
+  height: 22px;
+  padding: 0 var(--ugcs-space-8);
+}
+.disarmed {
+  color: var(--ugcs-text-muted);
+}
+.arming {
+  border: 1px dashed var(--ugcs-status-warning-fg);
+  color: var(--ugcs-status-warning-fg);
+}
+.armedOn {
+  border-color: transparent;
+  background: var(--ugcs-status-warning-fill);
+  color: var(--ugcs-status-on-warning);
+}
+.armedUnknown {
+  color: var(--ugcs-status-unknown);
+}
+
+/* Connection indicator */
+.connection {
+  height: var(--ugcs-control-height-sm);
+  gap: var(--ugcs-space-8);
+  padding: 0 var(--ugcs-space-8);
+}
+.connection.lost {
+  border-color: var(--ugcs-status-warning-fg);
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ugcs-space-4);
+  height: 13px;
+}
+.bar {
+  width: 3px;
+  background: var(--ugcs-border-strong);
+}
+.barOn {
+  background: var(--ugcs-status-nominal-fg);
+}
+.degraded .barOn {
+  background: var(--ugcs-status-caution-fg);
+}
+.link {
+  color: var(--ugcs-text-muted);
+}
+.disconnected .link {
+  color: var(--ugcs-text-subtle);
+}
+.latency {
+  color: var(--ugcs-text-primary);
+}
+.degraded .latency {
+  color: var(--ugcs-status-caution-fg);
+}
+.lost .latency {
+  color: var(--ugcs-status-warning-fg);
+}
+
+/* Capability state */
+.capDetecting {
+  border-style: dashed;
+  color: var(--ugcs-text-muted);
+}
+.capAvailable {
+  color: var(--ugcs-status-nominal-fg);
+}
+.capDegraded,
+.capMissing {
+  color: var(--ugcs-status-caution-fg);
+}
+.capStale,
+.capUnsupported {
+  color: var(--ugcs-text-subtle);
+}
+.capLost {
+  color: var(--ugcs-status-warning-fg);
+}

@@ -1,0 +1,230 @@
+/* Figma: Alert bar 8:235, Toast 8:266, Alert list item 8:335, Inline message 8:360,
+   Command status 8:382, Popover/Inline confirm 8:387, Dialog 8:464 */
+
+/* ---- Alert bar ---- */
+.alertBar {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  height: var(--ugcs-shell-alertbar);
+  padding: 0 var(--ugcs-space-12);
+  background: var(--ugcs-surface-primary);
+  border-left: 4px solid transparent;
+}
+.alertBar.caution {
+  border-left-color: var(--ugcs-status-caution-fill);
+}
+.alertBar.warning {
+  border-left-color: var(--ugcs-status-warning-fill);
+}
+.alertBar.critical {
+  background: var(--ugcs-status-critical-fill);
+  border-left-color: var(--ugcs-status-critical-fill);
+  color: var(--ugcs-status-on-critical);
+}
+.alertLevel.caution {
+  color: var(--ugcs-status-caution-fg);
+}
+.alertLevel.warning {
+  color: var(--ugcs-status-warning-fg);
+}
+.alertMessage {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ugcs-text-primary);
+}
+.alertCount {
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.alertBar.critical .alertMessage,
+.alertBar.critical .alertCount,
+.alertBar.critical .onCritical {
+  color: var(--ugcs-status-on-critical);
+}
+.alertBar.critical .onCritical:hover {
+  background: var(--ugcs-status-critical-fg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .alertBar.flash {
+    animation: flash 1s steps(1) infinite;
+  } /* 1 Hz ≤ 2 Hz */
+}
+@keyframes flash {
+  50% {
+    border-left-color: var(--ugcs-status-on-critical);
+  }
+}
+
+/* ---- Toast ---- */
+.toastStack {
+  position: fixed;
+  right: var(--ugcs-space-16);
+  bottom: calc(var(--ugcs-shell-statusbar) + var(--ugcs-space-16));
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+  width: 320px;
+  padding: var(--ugcs-space-12);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.textCol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  min-width: 0;
+}
+.title {
+  color: var(--ugcs-text-primary);
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
+.close {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ugcs-icon-secondary);
+  cursor: pointer;
+}
+
+/* ---- Alert list item ---- */
+.alertItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-8) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.alertItem .time {
+  color: var(--ugcs-text-subtle);
+  white-space: nowrap;
+}
+.acknowledged .title {
+  color: var(--ugcs-text-muted);
+}
+
+/* ---- Inline message ---- */
+.inline {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-8) var(--ugcs-space-12);
+  border-left: 2px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.inline.caution {
+  border-left-color: var(--ugcs-status-caution-fill);
+}
+.inline.warning {
+  border-left-color: var(--ugcs-status-warning-fill);
+}
+.inline.critical {
+  border-left-color: var(--ugcs-status-critical-fill);
+}
+
+/* ---- Command status ---- */
+.command {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  color: var(--ugcs-text-muted);
+}
+.command.accepted {
+  color: var(--ugcs-status-nominal-fg);
+}
+.command.rejected {
+  color: var(--ugcs-status-critical-fg);
+}
+.command.timedOut {
+  color: var(--ugcs-status-warning-fg);
+}
+
+/* ---- Popover / inline confirm ---- */
+.popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  width: 282px;
+  padding: var(--ugcs-space-12);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ugcs-space-8);
+}
+
+/* ---- Dialog ---- */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: 440px;
+  max-width: calc(100vw - 2 * var(--ugcs-space-32));
+  padding: 0;
+  margin: auto;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.dialog::backdrop {
+  background: transparent; /* D-71: no scrim */
+}
+.dialog.critical {
+  border-color: var(--ugcs-status-critical-fg);
+}
+.dialogHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+}
+.dialogHeader h2 {
+  flex: 1;
+  margin: 0;
+}
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-4) var(--ugcs-space-16);
+}
+.dialogBody p {
+  margin: 0;
+}
+.dialogFooter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16);
+}
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}

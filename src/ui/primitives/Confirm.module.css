@@ -1,0 +1,97 @@
+/* Figma: Button/Critical command 3:161 and Control/Slide to confirm 3:178 */
+.hold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: var(--ugcs-control-gap);
+  height: var(--ugcs-hit-min);
+  padding: 0 var(--ugcs-control-padding-x);
+  margin: 0;
+  border: 1.5px solid var(--ugcs-status-critical-fg);
+  background: transparent;
+  color: var(--ugcs-status-critical-fg);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: none;
+}
+.hold > * {
+  position: relative;
+}
+.progress {
+  position: absolute !important;
+  inset: 0 auto 0 0;
+  width: calc(var(--progress, 0) * 100%);
+  background: var(--ugcs-accent-subtle);
+}
+.ring {
+  flex-shrink: 0;
+}
+.confirmed {
+  border-color: transparent;
+  background: var(--ugcs-status-critical-fill);
+  color: var(--ugcs-status-on-critical);
+}
+.hold:disabled {
+  border: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-disabled);
+  cursor: default;
+}
+/* Sans SemiBold 12/16 */
+.label {
+  font-family: var(--ugcs-font-sans);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.slide {
+  position: relative;
+  width: 280px;
+  height: 36px;
+  flex-shrink: 0;
+  background: var(--ugcs-surface-subtle);
+  border: 1.5px solid var(--ugcs-status-critical-fg);
+  color: var(--ugcs-status-critical-fg);
+  touch-action: none;
+  user-select: none;
+}
+.slide:focus-visible {
+  outline-offset: 1px;
+}
+.track {
+  position: absolute;
+  inset: -1.5px auto -1.5px -1.5px;
+  background: var(--ugcs-accent-subtle);
+}
+.slideLabel {
+  position: absolute;
+  top: 8.5px;
+  left: 60px;
+  right: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+.thumb {
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 28px;
+  background: var(--ugcs-status-critical-fill);
+  color: var(--ugcs-status-on-critical);
+  cursor: grab;
+}
+.slide.sent {
+  background: var(--ugcs-status-critical-fill);
+  color: var(--ugcs-status-on-critical);
+}
+.slide.sent .thumb {
+  background: var(--ugcs-status-on-critical);
+  color: var(--ugcs-status-critical-fill);
+  cursor: default;
+}
