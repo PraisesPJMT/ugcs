@@ -58,12 +58,7 @@ export function ControlPanel({ camera: c, telemetry: t, feeds, onDockToggle }: C
       <div className={styles.panelBody}>
         {tab === 'camera' && (
           <>
-            <Pane
-              title="Camera"
-              meta={`${c.name} · ${c.model} · ${c.protocol}`}
-              onDetach={() => undefined}
-              onMore={() => undefined}
-            >
+            <Pane title="Camera" meta={`${c.name} · ${c.model} · ${c.protocol}`}>
               <div className={styles.cameraBody}>
                 <SegmentedControl
                   aria-label="Camera mode"
@@ -87,32 +82,44 @@ export function ControlPanel({ camera: c, telemetry: t, feeds, onDockToggle }: C
                   />
                 </div>
                 <div className={styles.pair}>
-                  <Dropdown
-                    label="Exposure"
-                    value={c.exposure}
-                    options={opts([c.exposure])}
-                    onChange={() => undefined}
-                  />
-                  <Dropdown
-                    label="White balance"
-                    value={c.whiteBalance}
-                    options={opts([c.whiteBalance])}
-                    onChange={() => undefined}
-                  />
+                  <div id="camera-exposure">
+                    <Dropdown
+                      label="Exposure"
+                      value={c.exposure}
+                      options={opts(c.options.exposure)}
+                      disabled={lost}
+                      onChange={(value) => send({ kind: 'setting', key: 'exposure', value })}
+                    />
+                  </div>
+                  <div id="camera-whiteBalance">
+                    <Dropdown
+                      label="White balance"
+                      value={c.whiteBalance}
+                      options={opts(c.options.whiteBalance)}
+                      disabled={lost}
+                      onChange={(value) => send({ kind: 'setting', key: 'whiteBalance', value })}
+                    />
+                  </div>
                 </div>
                 <div className={styles.pair}>
-                  <Dropdown
-                    label="Resolution"
-                    value={c.resolution}
-                    options={opts([c.resolution])}
-                    onChange={() => undefined}
-                  />
-                  <Dropdown
-                    label="Focus"
-                    value={c.focus}
-                    options={opts([c.focus])}
-                    onChange={() => undefined}
-                  />
+                  <div id="camera-resolution">
+                    <Dropdown
+                      label="Resolution"
+                      value={c.resolution}
+                      options={opts(c.options.resolution)}
+                      disabled={lost}
+                      onChange={(value) => send({ kind: 'setting', key: 'resolution', value })}
+                    />
+                  </div>
+                  <div id="camera-focus">
+                    <Dropdown
+                      label="Focus"
+                      value={c.focus}
+                      options={opts(c.options.focus)}
+                      disabled={lost}
+                      onChange={(value) => send({ kind: 'setting', key: 'focus', value })}
+                    />
+                  </div>
                 </div>
                 <KeyValueList
                   rows={[

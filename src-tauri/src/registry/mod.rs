@@ -245,6 +245,28 @@ impl RegistryService {
         }
     }
 
+    /// Opens (connected) or closes (standby) a link; closed links carry no traffic.
+    pub fn set_link_connected(&self, link_id: &str, on: bool) -> Vec<LinkInfo> {
+        let mut links = lock(&self.links);
+        if let Some(l) = links.iter_mut().find(|l| l.id == link_id) {
+            if on {
+                l.status = LinkStatus::Connected;
+            } else {
+                l.status = LinkStatus::Standby;
+                l.latency_ms = None;
+                l.msg_per_s = None;
+                l.vehicles = 0;
+            }
+        }
+        links.clone()
+    }
+
+    pub fn remove_link(&self, link_id: &str) -> Vec<LinkInfo> {
+        let mut links = lock(&self.links);
+        links.retain(|l| l.id != link_id);
+        links.clone()
+    }
+
     pub fn save_link(&self, c: &LinkConfig) -> Vec<LinkInfo> {
         let mut links = lock(&self.links);
         if let Some(id) = &c.id {
@@ -346,6 +368,17 @@ mod tests {
         assert_eq!(links.last().unwrap().address, "udp://0.0.0.0:14552");
         assert!(!r.test_link(&udp(14550)).ok);
         assert!(r.test_link(&udp(14553)).ok);
+    }
+
+    #[test]
+    fn disconnect_and_remove_links() {
+        let r = RegistryService::default();
+        let links = r.set_link_connected("udp-14550", false);
+        let l = links.iter().find(|l| l.id == "udp-14550").unwrap();
+        assert_eq!(l.status, LinkStatus::Standby);
+        assert!(l.msg_per_s.is_none());
+        let n = links.len();
+        assert_eq!(r.remove_link("udp-14550").len(), n - 1);
     }
 
     #[test]

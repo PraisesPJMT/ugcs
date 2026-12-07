@@ -349,6 +349,8 @@ export interface CameraState {
   whiteBalance: string;
   resolution: string;
   focus: string;
+  /** Values the camera accepts for each setting (CameraSetting). */
+  options: Record<CameraSetting, string[]>;
   storage: { label: string; freeGb: number; totalGb: number };
   recording: {
     clip: number;
@@ -378,13 +380,18 @@ export interface CameraState {
   nextAutoStill: string | null;
 }
 
+export type CameraSetting = 'exposure' | 'whiteBalance' | 'resolution' | 'focus';
+
 export type CameraCommand =
   | { kind: 'record-start' }
   | { kind: 'record-stop' }
   | { kind: 'capture-still' }
   | { kind: 'zoom'; value: number }
   | { kind: 'gimbal'; tilt: number; pan: number; roll: number }
-  | { kind: 'mode'; mode: CameraState['mode'] };
+  | { kind: 'mode'; mode: CameraState['mode'] }
+  | { kind: 'setting'; key: CameraSetting; value: string }
+  /** One-shot autofocus on the centre of the frame. */
+  | { kind: 'autofocus' };
 
 /* ---------------------------------------------------------------- Planning */
 

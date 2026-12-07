@@ -24,6 +24,7 @@ import {
   changedSeqs,
   duplicateItem,
   headerSummary,
+  moveItem,
   newWaypoint,
   planRows,
   planVitals,
@@ -188,6 +189,36 @@ export function PlanWorkspace({
                   edit(r.items);
                   setSelected(r.seq);
                 }}
+                onInsertAfter={() => {
+                  const next = draft.items.find((x) => x.seq === item.seq + 1);
+                  const at: [number, number] =
+                    item.lon !== undefined && item.lat !== undefined
+                      ? next?.lon !== undefined && next.lat !== undefined
+                        ? [(item.lon + next.lon) / 2, (item.lat + next.lat) / 2]
+                        : [item.lon + 0.0005, item.lat]
+                      : draft.home;
+                  const r = newWaypoint(draft.items, item.seq, at);
+                  edit(r.items);
+                  setSelected(r.seq);
+                }}
+                onMoveUp={
+                  item.seq > 1
+                    ? () => {
+                        const r = moveItem(draft.items, item.seq, -1);
+                        edit(r.items);
+                        setSelected(r.seq);
+                      }
+                    : undefined
+                }
+                onMoveDown={
+                  item.seq < draft.items.length
+                    ? () => {
+                        const r = moveItem(draft.items, item.seq, 1);
+                        edit(r.items);
+                        setSelected(r.seq);
+                      }
+                    : undefined
+                }
                 onDelete={() => {
                   edit(removeItem(draft.items, item.seq));
                   setSelected(Math.min(item.seq, draft.items.length - 1) || null);

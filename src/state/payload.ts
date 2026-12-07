@@ -23,11 +23,16 @@ interface PayloadState {
   setFeeds: (f: VideoFeed[]) => void;
   setUndocked: (id: string, undocked: boolean) => void;
   setCamera: (c: CameraState) => void;
+  /** The map is open in its own window (mini-map shows a placeholder). */
+  mapWindowOpen: boolean;
+  setMapWindowOpen: (open: boolean) => void;
 }
 
 export const usePayloadStore = create<PayloadState>()((set) => ({
   feeds: {},
   cameras: {},
+  mapWindowOpen: false,
+  setMapWindowOpen: (mapWindowOpen) => set({ mapWindowOpen }),
   setCamera: (c) => set((s) => ({ cameras: { ...s.cameras, [c.vehicleId]: c } })),
   setFeeds: (f) => set({ feeds: Object.fromEntries(f.map((x) => [x.id, x])) }),
   setUndocked: (id, undocked) =>

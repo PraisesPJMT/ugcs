@@ -6,6 +6,7 @@ import { VideoWindow } from '@/features/payload/VideoWindow';
 import { HoldDurationContext } from '@/ui/primitives';
 import { useSettingsStore } from '@/state/settings';
 import { MainWindow } from './MainWindow';
+import { MapWindow } from '@/features/map/MapWindow';
 import { startSettings } from './settingsFlow';
 
 function Routed() {
@@ -17,6 +18,8 @@ function Routed() {
       return <VideoWindow key={route.feedId} feedId={route.feedId} />;
     case 'kitchen-sink':
       return <KitchenSink />;
+    case 'map':
+      return <MapWindow />;
     case 'main':
       return <MainWindow section={route.section} sub={route.sub} detail={route.detail} />;
   }

@@ -47,6 +47,16 @@ export function duplicateItem(items: MissionItem[], seq: number) {
   return insertAfter(items, seq, src);
 }
 
+/** Moves an item one place up (-1) or down (+1); returns the items and its new seq. */
+export function moveItem(items: MissionItem[], seq: number, by: -1 | 1) {
+  const k = items.findIndex((i) => i.seq === seq);
+  const j = k + by;
+  if (k < 0 || j < 0 || j >= items.length) return { items, seq };
+  const next = [...items];
+  [next[k], next[j]] = [next[j] as MissionItem, next[k] as MissionItem];
+  return { items: renumber(next), seq: j + 1 };
+}
+
 /** A new waypoint at a map position, inheriting altitude and speed from the item before. */
 export function newWaypoint(items: MissionItem[], after: number, lngLat: [number, number]) {
   const prev = [...items].reverse().find((i) => i.seq <= after && isPos(i));

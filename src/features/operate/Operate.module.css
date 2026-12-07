@@ -303,3 +303,25 @@
 .checklistList {
   padding-top: 0;
 }
+
+/* Map layers popover, under the map toolbar. */
+.layers {
+  right: 62px;
+  top: 56px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12);
+  min-width: 200px;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  box-sizing: border-box;
+}
+.overflowMenu {
+  position: absolute;
+  z-index: 4;
+  right: var(--ugcs-space-8);
+  bottom: 54px; /* just above the vehicle control bar, under its "More commands" button */
+  width: 240px;
+}

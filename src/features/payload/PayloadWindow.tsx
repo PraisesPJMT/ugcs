@@ -9,6 +9,7 @@ import { startDataFlow } from '@/app/dataFlow';
 import { ctrlShift } from '@/app/hotkeys';
 import { vehicleBackend } from '@/services/vehicles';
 import { videoBackend } from '@/services/video';
+import { focusWindow, windowControls } from '@/services/window';
 import { activeAlerts, useAlertsStore } from '@/state/alerts';
 import { useLayoutStore } from '@/state/layout';
 import { useMissionStore } from '@/state/mission';
@@ -44,7 +45,11 @@ export function PayloadWindow() {
   const [dragging, setDragging] = useState<number | null>(null);
 
   const feeds = Object.values(allFeeds).filter((f) => f.vehicleId === vehicle?.id);
-  const feed = feeds.find((f) => f.id === camera?.feedId) ?? feeds[0];
+  const [pickedFeed, setPickedFeed] = useState<string | null>(null);
+  const feed =
+    feeds.find((f) => f.id === pickedFeed) ??
+    feeds.find((f) => f.id === camera?.feedId) ??
+    feeds[0];
 
   useEffect(() => {
     void startDataFlow('payload');
@@ -102,7 +107,8 @@ export function PayloadWindow() {
       <TitleBar
         vehicle={
           vehicle ? (
-            <VehicleChip v={vehicle} t={t} open={false} onToggle={() => undefined} />
+            // The vehicle is chosen in the main window: the chip brings it forward.
+            <VehicleChip v={vehicle} t={t} open={false} onToggle={() => void focusWindow('main')} />
           ) : undefined
         }
         tabs={
@@ -112,7 +118,7 @@ export function PayloadWindow() {
             value="payload"
             onChange={() => undefined}
             tabs={[{ value: 'payload', label: 'Payload', icon: 'map', closable: true }]}
-            onClose={() => undefined}
+            onClose={() => void windowControls.close()}
           />
         }
         link={t ? <LinkStatus t={t} /> : undefined}
@@ -135,6 +141,7 @@ export function PayloadWindow() {
                 onDockBack={() => dockBack(feed.id)}
                 onBringToFront={() => void videoBackend().focus(feed.id)}
                 windowInfo={windowInfo(videoWindows[feed.id]?.bounds)}
+                onFeed={setPickedFeed}
               />
             </Panel>
             <Separator

@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MapMouseEvent } from 'maplibre-gl';
-import { Button, InlineConfirm, KeyValueList, Menu, Toast, ToastStack } from '@/ui/primitives';
+import {
+  Button,
+  InlineConfirm,
+  KeyValueList,
+  Menu,
+  Toast,
+  ToastStack,
+  type MenuItemDef,
+} from '@/ui/primitives';
 import { MapMarker, WaypointGlyph, distanceM, useMap } from '@/ui/map';
 import { cx } from '@/ui/cx';
 import { useAlertsStore } from '@/state/alerts';
@@ -49,6 +57,57 @@ export function ModeSelector({ vehicle, telemetry, onSelect, onClose }: ModeSele
         onSelect={(id) => {
           onSelect(id);
           onClose();
+        }}
+        onClose={onClose}
+      />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------ More commands menu */
+
+export type OverflowAction = 'mode' | 'map' | 'payload' | 'vehicle' | 'configure' | 'events';
+
+/** "More commands" on the vehicle control bar: secondary actions, anchored above its right end. */
+export function OverflowMenu({
+  vehicle,
+  onSelect,
+  onClose,
+}: {
+  vehicle: VehicleInfo;
+  onSelect: (a: OverflowAction) => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onDoc = (e: PointerEvent) => {
+      const el = e.target as HTMLElement;
+      if (!ref.current?.contains(el) && !el.closest('[aria-label="More commands"]')) onClose();
+    };
+    document.addEventListener('pointerdown', onDoc);
+    return () => document.removeEventListener('pointerdown', onDoc);
+  }, [onClose]);
+  const items: MenuItemDef<OverflowAction>[] = [
+    ...(vehicle.modes?.length
+      ? [{ value: 'mode' as const, label: 'Change mode…', shortcut: 'M' }]
+      : []),
+    { value: 'map', label: 'Detach map', shortcut: 'Ctrl Shift M' },
+    ...(vehicle.capabilities.includes('camera')
+      ? [{ value: 'payload' as const, label: 'Payload window' }]
+      : []),
+    { value: 'vehicle', label: 'Vehicle details', divider: true },
+    { value: 'configure', label: 'Configure' },
+    { value: 'events', label: 'Event log' },
+  ];
+  return (
+    <div ref={ref} className={styles.overflowMenu}>
+      <Menu
+        role="menu"
+        aria-label={`More commands for ${vehicle.name}`}
+        items={items}
+        onSelect={(a) => {
+          onClose();
+          onSelect(a);
         }}
         onClose={onClose}
       />

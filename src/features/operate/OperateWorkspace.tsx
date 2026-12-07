@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { VehicleControlBar, type VehicleCommand } from '@/ui/shell';
 import { vehicleBackend } from '@/services/vehicles';
+import { focusWindow, mapWindow } from '@/services/window';
 import type { CommandKind, CommandResult } from '@/services/types';
 import { navigate } from '@/app/router';
 import { ctrlShift, isTyping, plain, requestMap } from '@/app/hotkeys';
@@ -14,7 +15,7 @@ import { MissionSpinePanel } from './MissionSpinePanel';
 import { ChecklistPanel } from './ChecklistPanel';
 import { activate, markDone, readyToArm, skipCheck } from './checklist';
 import { PROFILES } from './profiles';
-import { ModeSelector } from './Overlays';
+import { ModeSelector, OverflowMenu, type OverflowAction } from './Overlays';
 
 /** Point commands confirmed with a toast (the command status shows the rest). */
 const TOASTS: Partial<Record<CommandKind, string>> = {
@@ -46,6 +47,7 @@ export function OperateWorkspace() {
   const [status, setStatus] = useState<CommandResult | null>(null);
   const [paused, setPaused] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const pushToast = useAlertsStore((st) => st.pushToast);
   const linkUp = telemetry?.link.state !== 'lost';
   const canHold = !!vehicle && has(vehicle, 'cmd.hold');
@@ -120,6 +122,21 @@ export function OperateWorkspace() {
           onClose={() => setModeOpen(false)}
         />
       )}
+      {moreOpen && (
+        <OverflowMenu
+          vehicle={vehicle}
+          onSelect={(a: OverflowAction) => {
+            if (a === 'mode') setModeOpen(true);
+            else if (a === 'map') void mapWindow.open();
+            else if (a === 'payload')
+              void focusWindow('payload').then((ok) => ok || navigate('/payload'));
+            else if (a === 'vehicle') navigate('/vehicles');
+            else if (a === 'configure') navigate('/configure');
+            else navigate('/diagnostics/events');
+          }}
+          onClose={() => setMoreOpen(false)}
+        />
+      )}
       <div className={styles.regions}>
         <OperateMap
           vehicle={vehicle}
@@ -185,7 +202,7 @@ export function OperateWorkspace() {
         mode={lost ? 'MODE —' : telemetry.mode}
         modeState={lost ? 'unknown' : 'engaged'}
         onModeMenu={vehicle.modes?.length ? () => setModeOpen((o) => !o) : undefined}
-        onOverflow={() => undefined}
+        onOverflow={() => setMoreOpen((o) => !o)}
         armed={lost ? 'unknown' : telemetry.armed ? 'armed' : 'disarmed'}
         armCommand={
           has(vehicle, 'cmd.arm')

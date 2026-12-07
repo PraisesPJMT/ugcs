@@ -47,7 +47,7 @@ export function cancelSwitch() {
 /** Window close: asks first while any vehicle is armed (DLG-08). */
 export function requestQuit() {
   if (armedIds().length) useInteractionStore.getState().set({ quitRequested: true });
-  else void windowControls.close();
+  else void windowControls.quit();
 }
 
 /** Opens a section of the main window (used by dialogs: "Open event log"). */

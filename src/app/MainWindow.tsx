@@ -19,7 +19,7 @@ import { PluginsWorkspace } from '@/features/plugins/PluginsWorkspace';
 import { SettingsWorkspace } from '@/features/settings/SettingsWorkspace';
 import { SECTION_TITLE, configSection } from '@/features/configure/model';
 import { ShortcutReference } from '@/features/shortcuts';
-import { isTyping } from './hotkeys';
+import { ctrlShift, isTyping } from './hotkeys';
 import { utc } from '@/features/operate/format';
 import { vehicleBackend } from '@/services/vehicles';
 import type { Alert, Telemetry } from '@/services/types';
@@ -34,7 +34,7 @@ import { useSettingsStore } from '@/state/settings';
 import { useTelemetryStore } from '@/state/telemetry';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { navigate as go } from './router';
-import { focusWindow } from '@/services/window';
+import { focusWindow, mapWindow, onCloseRequested } from '@/services/window';
 import { startDataFlow } from './dataFlow';
 import { GlobalDialogs } from '@/features/dialogs/GlobalDialogs';
 import { requestQuit, requestSelect } from '@/features/dialogs/actions';
@@ -210,6 +210,17 @@ export function MainWindow({
   const showWelcome = useSettingsStore((s) => s.settings.general.showWelcome);
   const welcome = noVehicle && showWelcome && ws === 'operate';
 
+  // Alt+F4 / taskbar close: quit, or DLG-08 first while vehicles are armed.
+  useEffect(() => {
+    let off: (() => void) | undefined;
+    let live = true;
+    void onCloseRequested(requestQuit).then((u) => (live ? (off = u) : u()));
+    return () => {
+      live = false;
+      off?.();
+    };
+  }, []);
+
   // Leaving Plan with unsaved edits asks first (DLG-05).
   const unsaved = useMissionStore((s) => (vehicle ? hasUnsavedPlan(s, vehicle.id) : false));
   useEffect(() => {
@@ -242,6 +253,11 @@ export function MainWindow({
     const onKey = (e: KeyboardEvent) => {
       const k = keys.current;
       const ctrl = e.ctrlKey || e.metaKey;
+      if (ctrlShift(e, 'KeyM')) {
+        e.preventDefault();
+        void mapWindow.open();
+        return;
+      }
       if (ctrl && !e.shiftKey && !e.altKey) {
         const n = Number(e.key);
         const target =

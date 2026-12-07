@@ -248,3 +248,17 @@
   right: var(--ugcs-space-12);
   white-space: nowrap;
 }
+/* Mini-map while the map is detached to its own window. */
+.miniMapOut {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ugcs-space-12);
+  height: 100%;
+  padding: var(--ugcs-space-12);
+  box-sizing: border-box;
+}
+.miniMapActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+}

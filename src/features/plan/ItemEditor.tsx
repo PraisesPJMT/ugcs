@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Dropdown, IconButton, InlineConfirm, NumericField, Toggle } from '@/ui/primitives';
+import { Button, Dropdown, InlineConfirm, MoreMenu, NumericField, Toggle } from '@/ui/primitives';
 import { cx } from '@/ui/cx';
 import type { MissionItem, MissionItemKind } from '@/services/types';
 import { ALT_RANGE, itemTitle } from './model';
@@ -27,14 +27,29 @@ export interface ItemEditorProps {
   onChange: (patch: Partial<MissionItem>) => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  /** Inserts a waypoint after this item (Item options menu). */
+  onInsertAfter: () => void;
+  /** Moves the item; omitted at that end of the list. */
+  onMoveUp?: (() => void) | undefined;
+  onMoveDown?: (() => void) | undefined;
 }
+
+type ItemAction = 'insert' | 'duplicate' | 'up' | 'down' | 'delete';
 
 /**
  * Item editor (MIS-03 v2, Figma 78:3847), floating on the map. Fields follow
  * the command: position and altitude for navigation items, hold/radius where
  * the command takes them, speed override behind a toggle.
  */
-export function ItemEditor({ item: i, onChange, onDuplicate, onDelete }: ItemEditorProps) {
+export function ItemEditor({
+  item: i,
+  onChange,
+  onDuplicate,
+  onDelete,
+  onInsertAfter,
+  onMoveUp,
+  onMoveDown,
+}: ItemEditorProps) {
   const [confirm, setConfirm] = useState(false);
   const positional = i.lat !== undefined && i.lon !== undefined;
   const flies = positional && i.kind !== 'land';
@@ -46,7 +61,23 @@ export function ItemEditor({ item: i, onChange, onDuplicate, onDelete }: ItemEdi
         </span>
         <span className={cx(styles.subtle, 'ugcs-type-body-dense')}>MIS-03</span>
         <span className={styles.grow} />
-        <IconButton icon="more" label="Item options" size="sm" />
+        <MoreMenu<ItemAction>
+          label="Item options"
+          items={[
+            { value: 'insert', label: 'Insert waypoint after' },
+            { value: 'duplicate', label: 'Duplicate' },
+            { value: 'up', label: 'Move up', disabled: !onMoveUp, divider: true },
+            { value: 'down', label: 'Move down', disabled: !onMoveDown },
+            { value: 'delete', label: 'Delete item…', divider: true },
+          ]}
+          onSelect={(a) => {
+            if (a === 'insert') onInsertAfter();
+            else if (a === 'duplicate') onDuplicate();
+            else if (a === 'up') onMoveUp?.();
+            else if (a === 'down') onMoveDown?.();
+            else setConfirm(true);
+          }}
+        />
       </header>
       <div className={styles.editorBody}>
         <Dropdown

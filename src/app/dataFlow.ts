@@ -1,5 +1,6 @@
 import { vehicleBackend } from '@/services/vehicles';
 import { videoBackend } from '@/services/video';
+import { mapWindow } from '@/services/window';
 import { missionBackend } from '@/services/missions';
 import { registryBackend } from '@/services/registry';
 import { configBackend } from '@/services/config';
@@ -74,6 +75,8 @@ export async function startDataFlow(workspace = 'operate'): Promise<void> {
     const d = await missions.getDraft(v.id).catch(() => null);
     if (d) useMissionStore.getState().setDraft(d);
   }
+  // Every window follows whether the map is detached (mini-map placeholder).
+  await mapWindow.onChange((open) => usePayloadStore.getState().setMapWindowOpen(open));
   const video = videoBackend();
   const payload = usePayloadStore.getState();
   await video.onFeeds((f) => usePayloadStore.getState().setFeeds(f));

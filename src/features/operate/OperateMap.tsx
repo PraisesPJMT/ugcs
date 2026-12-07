@@ -23,8 +23,9 @@ import {
   WaypointGlyph,
   useMap,
 } from '@/ui/map';
-import { Button, IconButton } from '@/ui/primitives';
+import { Button, Checkbox, IconButton } from '@/ui/primitives';
 import { cx } from '@/ui/cx';
+import { mapWindow } from '@/services/window';
 import { defaultLayoutFor, useLayoutStore } from '@/state/layout';
 import { VideoTile } from '@/ui/video';
 import { feedsFor, gimbalHud, usePayloadStore } from '@/state/payload';
@@ -210,11 +211,24 @@ function MapStage({
 }) {
   const ll = ([lon, lat]: [number, number]) => `${lat.toFixed(7)},${lon.toFixed(7)}`;
   const [follow, setFollow] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [layers, setLayers] = useState({ route: true, fence: true, footprint: true });
   const lost = t.link.state === 'lost';
-  const paths = useMemo(() => (mission ? missionPaths(mission) : undefined), [mission]);
-  const fence = useMemo(() => (mission ? geofence(mission) : undefined), [mission]);
-  const camera =
-    has(vehicle, 'camera') && PROFILES[vehicle.profile].footprint ? footprintFor(t) : null;
+  const paths = useMemo(
+    () => (mission && layers.route ? missionPaths(mission) : undefined),
+    [mission, layers.route],
+  );
+  const fence = useMemo(
+    () => (mission && layers.fence ? geofence(mission) : undefined),
+    [mission, layers.fence],
+  );
+  const hasFootprint = has(vehicle, 'camera') && !!PROFILES[vehicle.profile].footprint;
+  const camera = hasFootprint && layers.footprint ? footprintFor(t) : null;
+  const layerRows = [
+    ...(mission ? [{ key: 'route' as const, label: 'Mission route' }] : []),
+    ...(mission?.geofence ? [{ key: 'fence' as const, label: 'Geofence' }] : []),
+    ...(hasFootprint ? [{ key: 'footprint' as const, label: 'Camera footprint' }] : []),
+  ];
   return (
     <>
       <MapView
@@ -230,6 +244,7 @@ function MapStage({
           </MapMarker>
         )}
         {mission &&
+          layers.route &&
           waypointMarkers(mission).map((w) => (
             <MapMarker key={w.seq} lngLat={w.lngLat}>
               <WaypointGlyph type={w.type} label={w.label} />
@@ -262,7 +277,10 @@ function MapStage({
           onSetHome={(p) => onCommand('set-home', ll(p))}
         />
         <div className={cx(styles.overlay, styles.controls)}>
-          <MapControlGroup onCentre={() => setFollow(true)} />
+          <MapControlGroup
+            onCentre={() => setFollow(true)}
+            onLayers={layerRows.length ? () => setLayersOpen((o) => !o) : undefined}
+          />
         </div>
         <div className={cx(styles.overlay, styles.scale)}>
           <ScaleBar />
@@ -279,9 +297,37 @@ function MapStage({
         >
           Follow vehicle
         </Button>
-        <IconButton variant="secondary" size="sm" icon="layers" label="Map layers" />
-        <IconButton variant="secondary" size="sm" icon="detach" label="Detach map" />
+        {layerRows.length > 0 && (
+          <IconButton
+            variant="secondary"
+            size="sm"
+            icon="layers"
+            label="Map layers"
+            aria-expanded={layersOpen}
+            onClick={() => setLayersOpen((o) => !o)}
+          />
+        )}
+        <IconButton
+          variant="secondary"
+          size="sm"
+          icon="detach"
+          label="Detach map (Ctrl+Shift+M)"
+          onClick={() => void mapWindow.open()}
+        />
       </div>
+
+      {layersOpen && (
+        <LayersPopover onClose={() => setLayersOpen(false)}>
+          {layerRows.map((r) => (
+            <Checkbox
+              key={r.key}
+              label={r.label}
+              checked={layers[r.key]}
+              onChange={(on) => setLayers((l) => ({ ...l, [r.key]: on }))}
+            />
+          ))}
+        </LayersPopover>
+      )}
 
       <div className={cx(styles.overlay, styles.coords)}>
         <CoordinateReadout lat={t.lat} lon={t.lon} amsl={t.altAmsl} />
@@ -290,6 +336,39 @@ function MapStage({
         <Attribution />
       </div>
     </>
+  );
+}
+
+/** Map layers (Map controls → Layers): what the Operate map draws. */
+function LayersPopover({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onDoc = (e: PointerEvent) => {
+      const el = e.target as HTMLElement;
+      if (
+        !ref.current?.contains(el) &&
+        !el.closest('[aria-label="Map layers"],[aria-label="Layers"]')
+      )
+        onClose();
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('pointerdown', onDoc);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDoc);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-label="Layers shown"
+      className={cx(styles.overlay, styles.layers)}
+    >
+      <span className={cx(styles.subtle, 'ugcs-type-label-micro')}>LAYERS</span>
+      {children}
+    </div>
   );
 }
 

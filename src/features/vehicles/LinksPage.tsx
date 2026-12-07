@@ -1,9 +1,19 @@
 import { VitalsTile } from '@/ui/instruments';
-import { Button, IconButton, InlineMessage, StatusBadge, Toggle } from '@/ui/primitives';
+import { useState } from 'react';
+import {
+  Button,
+  Dialog,
+  IconButton,
+  InlineMessage,
+  MoreMenu,
+  StatusBadge,
+  Toggle,
+} from '@/ui/primitives';
 import { Icon, type IconName } from '@/ui/icons';
 import { cx } from '@/ui/cx';
 import { registryBackend } from '@/services/registry';
 import type { LinkInfo } from '@/services/types';
+import { useTelemetryStore } from '@/state/telemetry';
 import { useVehiclesStore } from '@/state/vehicles';
 import { linkStats, linkTraffic } from './model';
 import styles from './Vehicles.module.css';
@@ -25,8 +35,23 @@ function LinkStatus({ l }: { l: LinkInfo }) {
  * traffic, status and auto-connect. New link and the gear open the link
  * editor (VEH-03).
  */
+const apply = (p: Promise<LinkInfo[]>) =>
+  void p.then((next) => useVehiclesStore.getState().setLinks(next));
+
+/** Armed vehicles last heard on a link. */
+function armedOn(linkId: string): string[] {
+  const { records } = useVehiclesStore.getState();
+  const fleet = useTelemetryStore.getState().byVehicle;
+  return records.filter((r) => r.linkId === linkId && fleet[r.vehicleId]?.armed).map((r) => r.name);
+}
+
 export function LinksPage({ onEdit }: { onEdit: (link: LinkInfo | null) => void }) {
   const links = useVehiclesStore((s) => s.links);
+  const [closing, setClosing] = useState<{
+    link: LinkInfo;
+    action: 'disconnect' | 'delete';
+    armed: string[];
+  } | null>(null);
   const discovery = useVehiclesStore((s) => s.discovery);
   const components = discovery.reduce((n, s) => n + s.components.length, 0);
   const st = linkStats(links, discovery.length, components);
@@ -138,7 +163,25 @@ export function LinksPage({ onEdit }: { onEdit: (link: LinkInfo | null) => void 
                 label={`Edit ${l.name}`}
                 onClick={() => onEdit(l)}
               />
-              <IconButton icon="more" size="sm" label={`${l.name} options`} />
+              <MoreMenu
+                label={`${l.name} options`}
+                items={[
+                  { value: 'edit', label: 'Edit…' },
+                  l.status === 'standby'
+                    ? { value: 'connect', label: 'Connect now' }
+                    : { value: 'disconnect', label: 'Disconnect' },
+                  { value: 'delete', label: 'Delete link…', divider: true },
+                ]}
+                onSelect={(a) => {
+                  if (a === 'edit') return onEdit(l);
+                  if (a === 'connect') return apply(registryBackend().setLinkConnected(l.id, true));
+                  // Closing a link that carries an armed vehicle asks first.
+                  const armed = armedOn(l.id);
+                  if (a === 'disconnect' && !armed.length)
+                    return apply(registryBackend().setLinkConnected(l.id, false));
+                  setClosing({ link: l, action: a === 'delete' ? 'delete' : 'disconnect', armed });
+                }}
+              />
             </span>
           </div>
         ))}
@@ -148,6 +191,32 @@ export function LinksPage({ onEdit }: { onEdit: (link: LinkInfo | null) => void 
         Links stay open when you switch vehicles. Closing a link with an armed vehicle needs
         confirmation.
       </InlineMessage>
+      {closing && (
+        <Dialog
+          open
+          title={`${closing.action === 'delete' ? 'Delete' : 'Disconnect'} ${closing.link.name}?`}
+          icon={closing.armed.length ? 'triangle-alert' : 'plug'}
+          tone={closing.armed.length ? 'warning' : undefined}
+          width={480}
+          onClose={() => setClosing(null)}
+          confirmLabel={closing.action === 'delete' ? 'Delete link' : 'Disconnect'}
+          onConfirm={() => {
+            const { link, action } = closing;
+            setClosing(null);
+            apply(
+              action === 'delete'
+                ? registryBackend().removeLink(link.id)
+                : registryBackend().setLinkConnected(link.id, false),
+            );
+          }}
+        >
+          {closing.armed.length
+            ? `${closing.armed.join(', ')} ${closing.armed.length > 1 ? 'are' : 'is'} armed and reporting on this link. UGCS stops receiving its telemetry; the vehicle follows its GCS-loss failsafe.`
+            : closing.action === 'delete'
+              ? 'The link is removed from this computer. Vehicles on it stop reporting until another link hears them.'
+              : 'UGCS stops listening on this link until you connect it again.'}
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { VitalsTile } from '@/ui/instruments';
 import {
   Button,
   CapabilityState,
-  IconButton,
+  MoreMenu,
   InlineMessage,
   KeyValueList,
   Table,
@@ -13,10 +13,19 @@ import {
 import { Icon, type IconName } from '@/ui/icons';
 import { cx } from '@/ui/cx';
 import { registryBackend } from '@/services/registry';
+import { focusWindow } from '@/services/window';
+import { navigate } from '@/app/router';
 import type { DeviceInfo } from '@/services/types';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { DEVICE_TYPE, deviceStats, devicesFor } from './model';
 import styles from './Vehicles.module.css';
+
+/** Re-opens a device's stream; the store follows the device read back. */
+function reconnect(id: string) {
+  return registryBackend()
+    .reconnectDevice(id)
+    .then((d) => useVehiclesStore.getState().putDevice(d));
+}
 
 const NOT_YET = 'Direct devices are added from their source settings, which are not available yet';
 
@@ -74,7 +83,24 @@ export function DevicesPage() {
       key: 'more',
       header: '',
       width: 48,
-      render: (d) => <IconButton icon="more" size="sm" label={`${d.name} options`} />,
+      render: (d) => (
+        <MoreMenu
+          label={`${d.name} options`}
+          items={[
+            { value: 'details', label: 'Show details' },
+            { value: 'reconnect', label: 'Reconnect', disabled: d.state === 'available' },
+            ...(d.type === 'camera' && d.vehicleId
+              ? [{ value: 'payload', label: 'Open in Payload window' }]
+              : []),
+          ]}
+          onSelect={(a) => {
+            if (a === 'details') setPicked(d.id);
+            if (a === 'reconnect') reconnect(d.id);
+            if (a === 'payload')
+              void focusWindow('payload').then((ok) => ok || navigate('/payload'));
+          }}
+        />
+      ),
     },
   ];
 
@@ -182,10 +208,7 @@ function DeviceInspector({ device }: { device: DeviceInfo }) {
           disabled={busy || device.state === 'available'}
           onClick={() => {
             setBusy(true);
-            void registryBackend()
-              .reconnectDevice(device.id)
-              .then((d) => useVehiclesStore.getState().putDevice(d))
-              .finally(() => setBusy(false));
+            void reconnect(device.id).finally(() => setBusy(false));
           }}
         >
           {busy ? 'Reconnecting…' : 'Reconnect'}

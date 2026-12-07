@@ -186,7 +186,7 @@ function QuitDialog() {
       footer={
         <>
           <Button onClick={close}>Stay</Button>
-          <HoldButton onConfirm={() => void windowControls.close()}>Hold to quit</HoldButton>
+          <HoldButton onConfirm={() => void windowControls.quit()}>Hold to quit</HoldButton>
         </>
       }
     >

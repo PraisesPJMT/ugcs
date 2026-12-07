@@ -9,8 +9,9 @@ import { cx } from '@/ui/cx';
 import { footprintFor } from '@/features/operate/model';
 import { utc } from '@/features/operate/format';
 import { videoBackend } from '@/services/video';
+import { focusWindow, mapWindow } from '@/services/window';
 import type { CameraCommand, CameraState, Telemetry, VehicleInfo } from '@/services/types';
-import type { VideoFeed } from '@/state/payload';
+import { usePayloadStore, type VideoFeed } from '@/state/payload';
 import { cameraHud, feedMeta, payloadVitals, recordingElapsed } from './model';
 import styles from './Payload.module.css';
 
@@ -27,6 +28,21 @@ export interface PayloadStageProps {
   onBringToFront?: (() => void) | undefined;
   /** "Display 2 · 1440 × 900" for the docked-out placeholder. */
   windowInfo?: string | undefined;
+  /** Feed picker in the feed toolbar. */
+  onFeed?: ((id: string) => void) | undefined;
+}
+
+/**
+ * Camera bar "Exposure" / "Settings": jump to the setting in the payload
+ * window's camera panel (in the video window, bring the payload window up).
+ */
+function revealSetting(id: string) {
+  const el = document.querySelector<HTMLElement>(`#camera-${id} button`);
+  if (el) {
+    el.scrollIntoView({ block: 'nearest' });
+    el.focus();
+    el.click();
+  } else void focusWindow('payload');
 }
 
 const signedDeg = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(1)}°`;
@@ -49,7 +65,9 @@ export function PayloadStage({
   onDockBack,
   onBringToFront,
   windowInfo,
+  onFeed,
 }: PayloadStageProps) {
+  const mapOut = usePayloadStore((st) => st.mapWindowOpen);
   const stage = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<VideoLayout>('single');
   const [locked, setLocked] = useState(false);
@@ -104,7 +122,7 @@ export function PayloadStage({
           <FeedToolbar
             feeds={feeds.map((f) => ({ id: f.id, name: f.name, meta: feedMeta(f) }))}
             feedId={feed.id}
-            onFeed={() => undefined}
+            onFeed={(id) => onFeed?.(id)}
             layout={layout}
             onLayout={setLayout}
             onDockOut={host === 'payload' ? onDockOut : undefined}
@@ -182,10 +200,25 @@ export function PayloadStage({
           className={styles.miniMap}
           title="Mini-map"
           meta="PAY-14 · camera footprint"
-          onDetach={() => undefined}
-          onMore={() => undefined}
+          {...(mapOut ? {} : { onDetach: () => void mapWindow.open() })}
         >
-          <MiniMap telemetry={t} vehicle={vehicle} />
+          {mapOut ? (
+            <div className={styles.miniMapOut}>
+              <span className={cx(styles.muted, 'ugcs-type-body-dense')}>
+                The map is in its own window.
+              </span>
+              <span className={styles.miniMapActions}>
+                <Button size="sm" icon="detach" onClick={() => void mapWindow.close()}>
+                  Dock back
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => void mapWindow.open()}>
+                  Bring to front
+                </Button>
+              </span>
+            </div>
+          ) : (
+            <MiniMap telemetry={t} vehicle={vehicle} />
+          )}
         </Pane>
       )}
 
@@ -203,9 +236,9 @@ export function PayloadStage({
               opticalMax: c.zoom.opticalMax,
               onChange: (value) => send({ kind: 'zoom', value }),
             }}
-            onFocus={() => undefined}
-            onExposure={() => undefined}
-            onSettings={() => undefined}
+            onFocus={() => send({ kind: 'autofocus' })}
+            onExposure={() => revealSetting('exposure')}
+            onSettings={() => revealSetting('resolution')}
             disabled={lost}
           />
         </div>

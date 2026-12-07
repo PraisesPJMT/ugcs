@@ -5,12 +5,14 @@ import { useSyncExternalStore } from 'react';
  *   main window     → #/ (and #/plan, #/vehicles, …)
  *   payload window  → #/payload
  *   video windows   → #/video/<feedId>   (Tauri label `video-<feedId>`)
+ *   map window      → #/map              (Tauri label `map`)
  */
 export type Route =
   | { kind: 'main'; section: string; sub?: string; detail?: string }
   | { kind: 'payload' }
   | { kind: 'video'; feedId: string }
-  | { kind: 'kitchen-sink' };
+  | { kind: 'kitchen-sink' }
+  | { kind: 'map' };
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -18,6 +20,7 @@ export function parseRoute(hash: string): Route {
   if (head === 'payload') return { kind: 'payload' };
   if (head === 'video' && arg) return { kind: 'video', feedId: decodeURIComponent(arg) };
   if (head === 'kitchen-sink') return { kind: 'kitchen-sink' };
+  if (head === 'map') return { kind: 'map' };
   if (!arg) return { kind: 'main', section: head ?? 'operate' };
   return extra
     ? {

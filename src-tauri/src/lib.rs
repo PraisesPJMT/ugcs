@@ -26,6 +26,7 @@ use tauri::Manager;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .on_window_event(commands::windows::on_window_event)
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(
@@ -73,6 +74,8 @@ pub fn run() {
             commands::registry::registry_link_auto_connect,
             commands::registry::registry_link_test,
             commands::registry::registry_link_save,
+            commands::registry::registry_link_connect,
+            commands::registry::registry_link_remove,
             commands::registry::registry_discovery,
             commands::registry::registry_discovery_ignore,
             commands::registry::registry_devices,
@@ -96,6 +99,9 @@ pub fn run() {
             commands::settings::settings_set,
             commands::settings::system_info,
             commands::settings::diagnostics_record,
+            commands::windows::app_quit,
+            commands::windows::map_window_open,
+            commands::windows::map_window_close,
             commands::video::video_feeds,
             commands::video::video_undock,
             commands::video::video_dock,

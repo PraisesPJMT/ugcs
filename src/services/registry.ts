@@ -30,6 +30,9 @@ export interface RegistryBackend {
   testLink(config: LinkConfig): Promise<LinkTestResult>;
   /** Creates or updates a link and connects it when auto-connect is on. */
   saveLink(config: LinkConfig): Promise<LinkInfo[]>;
+  /** Opens (connected) or closes (standby) a link now. */
+  setLinkConnected(linkId: string, on: boolean): Promise<LinkInfo[]>;
+  removeLink(linkId: string): Promise<LinkInfo[]>;
   listDevices(): Promise<DeviceInfo[]>;
   /** Re-opens the device's stream or connection; returns the device afterwards. */
   reconnectDevice(id: string): Promise<DeviceInfo>;
@@ -43,6 +46,8 @@ const tauriRegistry: RegistryBackend = {
   ignoreSystem: (id) => invoke<DiscoveredSystem[]>('registry_discovery_ignore', { id }),
   testLink: (config) => invoke<LinkTestResult>('registry_link_test', { config }),
   saveLink: (config) => invoke<LinkInfo[]>('registry_link_save', { config }),
+  setLinkConnected: (linkId, on) => invoke<LinkInfo[]>('registry_link_connect', { linkId, on }),
+  removeLink: (linkId) => invoke<LinkInfo[]>('registry_link_remove', { linkId }),
   listDevices: () => invoke<DeviceInfo[]>('registry_devices'),
   reconnectDevice: (id) => invoke<DeviceInfo>('registry_device_reconnect', { id }),
 };
@@ -88,6 +93,13 @@ export function linkFromConfig(c: LinkConfig, id: string): LinkInfo {
     idleS: null,
     autoConnect: c.autoConnect,
   };
+}
+
+/** A link opened or closed now: closed links carry no traffic. */
+export function connectLink(l: LinkInfo, on: boolean): LinkInfo {
+  return on
+    ? { ...l, status: 'connected' }
+    : { ...l, status: 'standby', latencyMs: null, msgPerS: null, vehicles: 0 };
 }
 
 export function upsertLink(links: LinkInfo[], c: LinkConfig): LinkInfo[] {
@@ -141,6 +153,14 @@ function webRegistry(): RegistryBackend {
       new Promise((resolve) => window.setTimeout(() => resolve(testResult(config, links)), 400)),
     saveLink: (config) => {
       links = upsertLink(links, config);
+      return Promise.resolve(links);
+    },
+    setLinkConnected: (linkId, on) => {
+      links = links.map((l) => (l.id === linkId ? connectLink(l, on) : l));
+      return Promise.resolve(links);
+    },
+    removeLink: (linkId) => {
+      links = links.filter((l) => l.id !== linkId);
       return Promise.resolve(links);
     },
     listDevices: () => Promise.resolve(devices),

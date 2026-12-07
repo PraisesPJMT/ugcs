@@ -118,3 +118,7 @@
   padding-top: var(--ugcs-space-12);
   border-top: 1px solid var(--ugcs-border-hairline);
 }
+.problem {
+  margin: 0;
+  color: var(--ugcs-status-warning-fg);
+}

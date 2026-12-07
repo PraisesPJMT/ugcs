@@ -9,3 +9,4 @@ pub mod settings;
 pub mod system;
 pub mod vehicle;
 pub mod video;
+pub mod windows;

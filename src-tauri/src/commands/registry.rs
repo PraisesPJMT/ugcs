@@ -74,3 +74,17 @@ pub fn registry_device_reconnect(reg: State<'_, RegistryService>, id: &str) -> R
     reg.reconnect_device(id)
         .ok_or_else(|| Error::Other(format!("unknown device {id}")))
 }
+
+#[tauri::command]
+pub fn registry_link_connect(
+    reg: State<'_, RegistryService>,
+    link_id: &str,
+    on: bool,
+) -> Vec<LinkInfo> {
+    reg.set_link_connected(link_id, on)
+}
+
+#[tauri::command]
+pub fn registry_link_remove(reg: State<'_, RegistryService>, link_id: &str) -> Vec<LinkInfo> {
+    reg.remove_link(link_id)
+}

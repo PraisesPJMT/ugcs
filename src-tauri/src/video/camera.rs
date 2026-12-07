@@ -85,6 +85,8 @@ pub struct CameraState {
     pub white_balance: String,
     pub resolution: String,
     pub focus: String,
+    /// Values the camera accepts for each setting.
+    pub options: CameraOptions,
     pub storage: CameraStorage,
     pub recording: Option<Recording>,
     pub gimbal: GimbalState,
@@ -98,6 +100,39 @@ pub struct CameraState {
     pub next_auto_still: Option<String>,
 }
 
+/// Values the camera accepts per setting (mirrors `CAMERA_OPTIONS` in TS).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CameraOptions {
+    pub exposure: Vec<String>,
+    pub white_balance: Vec<String>,
+    pub resolution: Vec<String>,
+    pub focus: Vec<String>,
+}
+
+fn strings(v: &[&str]) -> Vec<String> {
+    v.iter().map(|s| (*s).to_owned()).collect()
+}
+
+impl CameraOptions {
+    /// The simulated Sony FCB.
+    #[must_use]
+    pub fn simulated() -> Self {
+        Self {
+            exposure: strings(&[
+                "Auto · EV 0.0",
+                "Auto · EV +0.7",
+                "Auto · EV −0.7",
+                "Shutter priority",
+                "Manual",
+            ]),
+            white_balance: strings(&["Auto", "Daylight", "Cloudy", "Tungsten", "Fluorescent"]),
+            resolution: strings(&["3840 × 2160 · 30", "1920 × 1080 · 60", "1920 × 1080 · 30"]),
+            focus: strings(&["Continuous AF", "One-shot AF", "Manual", "Infinity"]),
+        }
+    }
+}
+
 /// Commands from the camera bar, camera panel and gimbal pad.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
@@ -105,9 +140,24 @@ pub enum CameraCommand {
     RecordStart,
     RecordStop,
     CaptureStill,
-    Zoom { value: f64 },
-    Gimbal { tilt: f64, pan: f64, roll: f64 },
-    Mode { mode: String },
+    Zoom {
+        value: f64,
+    },
+    Gimbal {
+        tilt: f64,
+        pan: f64,
+        roll: f64,
+    },
+    Mode {
+        mode: String,
+    },
+    /// Exposure, white balance, resolution or focus; `key` is the camelCase name.
+    Setting {
+        key: String,
+        value: String,
+    },
+    /// One-shot autofocus on the centre of the frame.
+    Autofocus,
 }
 
 const MIN: f64 = 60_000.0;
@@ -139,6 +189,7 @@ impl CameraState {
             white_balance: "Auto".into(),
             resolution: "3840 × 2160 · 30".into(),
             focus: "Continuous AF".into(),
+            options: CameraOptions::simulated(),
             storage: CameraStorage {
                 label: "Vehicle SD".into(),
                 free_gb: 41.2,
@@ -230,6 +281,19 @@ impl CameraState {
                 self.gimbal.cmd_roll = roll.clamp(-10.0, 10.0);
             }
             CameraCommand::Mode { mode } => self.mode = mode,
+            CameraCommand::Setting { key, value } => {
+                let (field, allowed) = match key.as_str() {
+                    "exposure" => (&mut self.exposure, &self.options.exposure),
+                    "whiteBalance" => (&mut self.white_balance, &self.options.white_balance),
+                    "resolution" => (&mut self.resolution, &self.options.resolution),
+                    "focus" => (&mut self.focus, &self.options.focus),
+                    _ => return,
+                };
+                if allowed.contains(&value) {
+                    *field = value;
+                }
+            }
+            CameraCommand::Autofocus => self.focus = "One-shot AF".into(),
         }
     }
 }
@@ -237,6 +301,29 @@ impl CameraState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn settings_accept_only_listed_values() {
+        let mut c = CameraState::simulated("v", 0.0);
+        c.apply(
+            CameraCommand::Setting {
+                key: "whiteBalance".into(),
+                value: "Cloudy".into(),
+            },
+            0.0,
+        );
+        assert_eq!(c.white_balance, "Cloudy");
+        c.apply(
+            CameraCommand::Setting {
+                key: "whiteBalance".into(),
+                value: "Purple".into(),
+            },
+            0.0,
+        );
+        assert_eq!(c.white_balance, "Cloudy");
+        c.apply(CameraCommand::Autofocus, 0.0);
+        assert_eq!(c.focus, "One-shot AF");
+    }
 
     #[test]
     fn stopping_a_recording_logs_the_clip() {

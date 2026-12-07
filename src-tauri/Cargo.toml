@@ -13,7 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 default = []
 # GStreamer video pipelines. Needs the GStreamer 1.22+ dev packages installed.
 # Without it, VideoService runs a no-op backend so the rest of the app builds.
-gstreamer = ["dep:gstreamer", "dep:gstreamer-app"]
+gstreamer = ["dep:gstreamer"]
 
 [build-dependencies]
 tauri-build = { version = "2.8.0", features = [] }
@@ -27,7 +27,6 @@ log = "0.4"
 thiserror = "2"
 rusqlite = { version = "0.37", features = ["bundled"] }
 gstreamer = { version = "0.24", optional = true }
-gstreamer-app = { version = "0.24", optional = true }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

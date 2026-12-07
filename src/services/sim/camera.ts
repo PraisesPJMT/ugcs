@@ -22,6 +22,7 @@ export function simulatedCamera(vehicleId: string, now: number): CameraState {
     whiteBalance: 'Auto',
     resolution: '3840 × 2160 · 30',
     focus: 'Continuous AF',
+    options: CAMERA_OPTIONS,
     storage: { label: 'Vehicle SD', freeGb: 41.2, totalGb: 64 },
     recording: {
       clip: 2,
@@ -58,8 +59,20 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const p2 = (n: number) => String(n).padStart(2, '0');
 
 /** Same rules as `CameraState::apply` in Rust. */
+/** Settings the simulated Sony FCB accepts (mirrored in src-tauri/src/video/camera.rs). */
+export const CAMERA_OPTIONS: CameraState['options'] = {
+  exposure: ['Auto · EV 0.0', 'Auto · EV +0.7', 'Auto · EV −0.7', 'Shutter priority', 'Manual'],
+  whiteBalance: ['Auto', 'Daylight', 'Cloudy', 'Tungsten', 'Fluorescent'],
+  resolution: ['3840 × 2160 · 30', '1920 × 1080 · 60', '1920 × 1080 · 30'],
+  focus: ['Continuous AF', 'One-shot AF', 'Manual', 'Infinity'],
+};
+
 export function applyCameraCommand(c: CameraState, cmd: CameraCommand, now: number): CameraState {
   switch (cmd.kind) {
+    case 'setting':
+      return c.options[cmd.key].includes(cmd.value) ? { ...c, [cmd.key]: cmd.value } : c;
+    case 'autofocus':
+      return { ...c, focus: 'One-shot AF' };
     case 'record-start':
       if (c.recording) return c;
       return {

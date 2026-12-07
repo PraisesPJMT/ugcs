@@ -13,3 +13,4 @@ export * from './Tooltip';
 export * from './DataDisplay';
 export * from './Keys';
 export { HoldDurationContext, HOLD_MS } from './useHold';
+export * from './MoreMenu';

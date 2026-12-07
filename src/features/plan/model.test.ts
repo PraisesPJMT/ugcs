@@ -8,6 +8,7 @@ import {
   changedSeqs,
   duplicateItem,
   minClearance,
+  moveItem,
   newWaypoint,
   planRows,
   removeItem,
@@ -41,6 +42,16 @@ describe('plan model', () => {
     expect(dup.items[2]).toMatchObject({ ...d.items[1], seq: 3 });
     expect(removeItem(d.items, 1)[0]?.seq).toBe(1);
     expect(updateItem(d.items, 5, { alt: 70, seq: 99 })[4]).toMatchObject({ seq: 5, alt: 70 });
+  });
+
+  it('moves items up and down, keeping the ends fixed', () => {
+    const d = survey();
+    const down = moveItem(d.items, 2, 1);
+    expect(down.seq).toBe(3);
+    expect(down.items[2]).toMatchObject({ ...d.items[1], seq: 3 });
+    expect(down.items[1]).toMatchObject({ ...d.items[2], seq: 2 });
+    expect(moveItem(d.items, 1, -1).items).toBe(d.items);
+    expect(moveItem(d.items, d.items.length, 1).items).toBe(d.items);
   });
 
   it('flags the hill under item 9 as the minimum terrain clearance', () => {

@@ -20,6 +20,7 @@ export function shortcutGroups(v: VehicleInfo | null): ShortcutGroup[] {
   const operate: ShortcutRow[] = [
     { label: 'Follow vehicle', keys: ['F'] },
     { label: 'Centre on home', keys: ['H'] },
+    { label: 'Detach map', keys: ['Ctrl', 'Shift', 'M'] },
   ];
   if (v?.modes?.length) operate.push({ label: 'Mode selector', keys: ['M'] });
   if (has(v, 'cmd.goto')) operate.push({ label: 'Guided go-to', keys: ['G'] });

@@ -3,8 +3,8 @@ import { Spine, SpineItem, VitalsTile } from '@/ui/instruments';
 import {
   Button,
   Dropdown,
-  IconButton,
   KeyValueList,
+  MoreMenu,
   SearchField,
   SegmentedControl,
   StatusBadge,
@@ -14,6 +14,8 @@ import {
 } from '@/ui/primitives';
 import { Icon } from '@/ui/icons';
 import { cx } from '@/ui/cx';
+import { downloadText, pickTextFile } from '@/services/files';
+import { fromWaypoints, toWaypoints } from '@/services/missionFiles';
 import { missionBackend } from '@/services/missions';
 import { requestSelect } from '@/features/dialogs/actions';
 import type { LibraryEntry, VehicleCategory } from '@/services/types';
@@ -31,7 +33,36 @@ const CATEGORY_LABEL: Partial<Record<VehicleCategory, string>> = {
   rov: 'ROV',
 };
 
-const NOT_YET = 'Mission files (.plan, .waypoints) arrive with import/export';
+const NOT_YET = 'Creating missions from scratch arrives with the mission editor templates';
+
+type RowAction = 'open' | 'upload' | 'export';
+
+/**
+ * Imports a .waypoints file into the selected vehicle's plan draft (the
+ * vehicle copy stays as uploaded, so Plan shows every item as changed).
+ * Returns a problem to show, or null once Plan has opened.
+ */
+async function importMission(onOpenInPlan: () => void): Promise<string | null> {
+  const file = await pickTextFile('.waypoints,.txt');
+  if (!file) return null;
+  const { selectedId } = useVehiclesStore.getState();
+  const draft = selectedId ? useMissionStore.getState().drafts[selectedId] : undefined;
+  if (!draft) return 'Select a vehicle that runs missions before importing.';
+  try {
+    const m = fromWaypoints(file.text);
+    if (!m.items.length) return `${file.name} has no mission items UGCS can show.`;
+    useMissionStore.getState().setDraft({
+      ...draft,
+      name: file.name.replace(/\.[^.]+$/, ''),
+      items: m.items,
+      home: m.home ?? draft.home,
+    });
+    onOpenInPlan();
+    return null;
+  } catch (e) {
+    return `Import failed: ${e instanceof Error ? e.message : String(e)}`;
+  }
+}
 
 function StatusCell({ s }: { s: LibraryEntry['status'] }) {
   switch (s.kind) {
@@ -62,6 +93,7 @@ export function MissionLibrary({ onOpenInPlan }: { onOpenInPlan: () => void }) {
     sort: 'modified',
   });
   const [selected, setSelected] = useState<string | undefined>();
+  const [problem, setProblem] = useState<string | null>(null);
   const vehicles = useVehiclesStore((s) => s.vehicles);
   const transfers = useMissionStore((s) => s.transfers);
   const drafts = useMissionStore((s) => s.drafts);
@@ -88,6 +120,22 @@ export function MissionLibrary({ onOpenInPlan }: { onOpenInPlan: () => void }) {
       : undefined;
   const target = vehicleOf(entry);
   const transfer = target ? transfers[target.id] : undefined;
+
+  const upload = (e: LibraryEntry) => {
+    const v = vehicleOf(e);
+    const d = v && drafts[v.id];
+    if (v && d) void missionBackend().upload(v.id, d.items);
+  };
+  const onRow = (e: LibraryEntry, a: RowAction) => {
+    const v = vehicleOf(e);
+    if (!v) return;
+    if (a === 'open') requestSelect(v.id, onOpenInPlan);
+    else if (a === 'upload') upload(e);
+    else {
+      const d = drafts[v.id];
+      if (d) downloadText(`${e.name}.waypoints`, toWaypoints(d.items, d.home, d.homeAmsl));
+    }
+  };
 
   const columns: Column<LibraryEntry>[] = [
     {
@@ -131,7 +179,32 @@ export function MissionLibrary({ onOpenInPlan }: { onOpenInPlan: () => void }) {
       key: 'more',
       header: '',
       width: 56,
-      render: (e) => <IconButton icon="more" size="sm" label={`${e.name} options`} />,
+      render: (e) => {
+        const v = vehicleOf(e);
+        const why = 'Only missions on a connected vehicle';
+        return (
+          <MoreMenu<RowAction>
+            label={`${e.name} options`}
+            items={[
+              { value: 'open', label: 'Open in Plan', disabled: !v, reason: v ? undefined : why },
+              {
+                value: 'upload',
+                label: 'Upload',
+                disabled: e.status.kind !== 'modified' || !v,
+                reason: e.status.kind === 'modified' ? undefined : 'Vehicle copy is in sync',
+              },
+              {
+                value: 'export',
+                label: 'Export .waypoints',
+                disabled: !v || !drafts[v.id],
+                reason: v ? undefined : why,
+                divider: true,
+              },
+            ]}
+            onSelect={(a) => onRow(e, a)}
+          />
+        );
+      },
     },
   ];
 
@@ -145,12 +218,19 @@ export function MissionLibrary({ onOpenInPlan }: { onOpenInPlan: () => void }) {
               Saved missions, templates and the missions currently loaded on vehicles. Plans are
               stored in the local database and can be exported as .plan or .waypoints.
             </p>
+            {problem && (
+              <p role="alert" className={cx(styles.problem, 'ugcs-type-body-dense')}>
+                {problem}
+              </p>
+            )}
           </div>
-          <Tooltip label={NOT_YET}>
-            <Button icon="download" disabled>
-              Import…
-            </Button>
-          </Tooltip>
+          <Button
+            icon="download"
+            title="Import a .waypoints file into the selected vehicle's plan"
+            onClick={() => void importMission(onOpenInPlan).then(setProblem)}
+          >
+            Import…
+          </Button>
           <Tooltip label={NOT_YET}>
             <Button variant="primary" icon="plus" disabled>
               New mission
@@ -293,10 +373,7 @@ export function MissionLibrary({ onOpenInPlan }: { onOpenInPlan: () => void }) {
               disabled={
                 entry.status.kind !== 'modified' || !target || transfer?.state === 'running'
               }
-              onClick={() => {
-                const d = target && drafts[target.id];
-                if (target && d) void missionBackend().upload(target.id, d.items);
-              }}
+              onClick={() => upload(entry)}
             >
               {transfer?.state === 'running'
                 ? `Uploading ${transfer.done} / ${transfer.total}`
