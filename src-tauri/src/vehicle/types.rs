@@ -1,0 +1,296 @@
+//! Wire types shared with the frontend (`src/services/types.ts`), camelCase JSON.
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum VehicleCategory {
+    Multirotor,
+    Helicopter,
+    FixedWing,
+    Vtol,
+    UgvWheeled,
+    UgvTracked,
+    SurfaceVessel,
+    Rov,
+    Submarine,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum VehicleProfile {
+    Rotorcraft,
+    FixedWing,
+    Vtol,
+    Ugv,
+    Surface,
+    Rov,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VehicleInfo {
+    pub id: String,
+    pub name: String,
+    pub category: VehicleCategory,
+    pub profile: VehicleProfile,
+    pub description: String,
+    pub firmware: String,
+    /// Capability ids, e.g. "attitude", "cmd.takeoff" (see `capability`).
+    pub capabilities: Vec<&'static str>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum LinkStateKind {
+    Connected,
+    Degraded,
+    Lost,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Link {
+    pub state: LinkStateKind,
+    pub transport: String,
+    pub latency_ms: u32,
+    pub rssi_dbm: f64,
+    pub loss_pct: f64,
+    pub quality_pct: u32,
+    pub lost_for_s: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Battery {
+    pub pct: f64,
+    pub voltage: f64,
+    pub remaining_s: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Gnss {
+    pub fix: String,
+    pub sats: u32,
+    pub hdop: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Wind {
+    pub speed: f64,
+    pub gust: f64,
+    pub dir: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Target {
+    pub speed: Option<f64>,
+    pub alt: Option<f64>,
+    pub heading: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Home {
+    pub dist_m: f64,
+    pub bearing: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum VtolRegime {
+    Hover,
+    Transition,
+    Forward,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Telemetry {
+    pub vehicle_id: String,
+    pub time: f64,
+    pub link: Link,
+    pub armed: bool,
+    pub mode: String,
+    pub mode_short: String,
+    pub lat: f64,
+    pub lon: f64,
+    pub alt_amsl: f64,
+    pub alt_rel: Option<f64>,
+    pub depth: Option<f64>,
+    pub heading: f64,
+    pub roll: Option<f64>,
+    pub pitch: Option<f64>,
+    pub ground_speed: f64,
+    pub air_speed: Option<f64>,
+    pub climb_rate: Option<f64>,
+    pub course_over_ground: Option<f64>,
+    pub throttle_pct: f64,
+    pub battery: Option<Battery>,
+    pub gnss: Option<Gnss>,
+    pub wind: Option<Wind>,
+    pub target: Target,
+    pub home: Home,
+    pub dist_flown_m: f64,
+    pub flight_time_s: f64,
+    pub vtol_regime: Option<VtolRegime>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MissionItemKind {
+    Takeoff,
+    Waypoint,
+    Land,
+    Rtl,
+    Loiter,
+    Roi,
+    ChangeSpeed,
+    CameraTrigger,
+    Surface,
+    Dive,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MissionItem {
+    pub seq: u32,
+    pub kind: MissionItemKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lat: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lon: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alt: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub speed: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hold_s: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub passed_s: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub param: Option<String>,
+}
+
+impl MissionItem {
+    #[must_use]
+    pub fn new(seq: u32, kind: MissionItemKind) -> Self {
+        Self {
+            seq,
+            kind,
+            lat: None,
+            lon: None,
+            alt: None,
+            speed: None,
+            hold_s: None,
+            passed_s: None,
+            param: None,
+        }
+    }
+    #[must_use]
+    pub fn at(mut self, (lon, lat): (f64, f64)) -> Self {
+        self.lat = Some(lat);
+        self.lon = Some(lon);
+        self
+    }
+    #[must_use]
+    pub fn alt(mut self, alt: f64) -> Self {
+        self.alt = Some(alt);
+        self
+    }
+    #[must_use]
+    pub fn speed(mut self, s: f64) -> Self {
+        self.speed = Some(s);
+        self
+    }
+    #[must_use]
+    pub fn param(mut self, p: &str) -> Self {
+        self.param = Some(p.to_owned());
+        self
+    }
+    pub fn position(&self) -> Option<(f64, f64)> {
+        Some((self.lon?, self.lat?))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MissionSync {
+    InSync,
+    Modified,
+    Uploading,
+    NoLink,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Mission {
+    pub id: String,
+    pub name: String,
+    pub items: Vec<MissionItem>,
+    pub geofence: Option<Vec<(f64, f64)>>,
+    pub home: (f64, f64),
+    pub current_seq: u32,
+    pub sync: MissionSync,
+    pub total_dist_m: f64,
+    pub remaining_s: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AlertLevel {
+    Advisory,
+    Caution,
+    Warning,
+    Critical,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Alert {
+    pub id: String,
+    pub vehicle_id: String,
+    pub level: AlertLevel,
+    pub message: String,
+    pub source: String,
+    pub time: f64,
+    pub acknowledged: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CommandKind {
+    Arm,
+    Disarm,
+    Takeoff,
+    Land,
+    Rtl,
+    Hold,
+    Goto,
+    Pause,
+    Resume,
+    SetMode,
+    Surface,
+    Stop,
+    EmergencyStop,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CommandState {
+    Sending,
+    Accepted,
+    Rejected,
+    TimedOut,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CommandResult {
+    pub command: CommandKind,
+    pub state: CommandState,
+    pub text: String,
+}

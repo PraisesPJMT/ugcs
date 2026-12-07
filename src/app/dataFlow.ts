@@ -1,0 +1,26 @@
+import { vehicleBackend } from '@/services/vehicles';
+import { useAlertsStore } from '@/state/alerts';
+import { useLayoutStore } from '@/state/layout';
+import { useMissionStore } from '@/state/mission';
+import { useTelemetryStore } from '@/state/telemetry';
+import { useVehiclesStore } from '@/state/vehicles';
+
+let started = false;
+
+/** Wires the backend's commands/events into the domain stores (once per window). */
+export async function startDataFlow(): Promise<void> {
+  if (started) return;
+  started = true;
+  const b = vehicleBackend();
+  await b.onTelemetry((t) => useTelemetryStore.getState().push(t));
+  await b.onAlerts((a) => useAlertsStore.getState().setAlerts(a));
+  const vehicles = await b.listVehicles();
+  useVehiclesStore.getState().setVehicles(vehicles);
+  useAlertsStore.getState().setAlerts(await b.listAlerts());
+  for (const v of vehicles) {
+    const m = await b.getMission(v.id);
+    if (m) useMissionStore.getState().setMission(v.id, m);
+  }
+  const first = vehicles[0];
+  if (first) await useLayoutStore.getState().load('operate', first.profile);
+}

@@ -1,0 +1,264 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { FeatureCollection } from 'geojson';
+import { FlightData, PfdCluster, StatePlate, VitalsStack, VitalsTile } from '@/ui/instruments';
+import {
+  FLIGHT_DATA,
+  ResizablePanel,
+  flightDataConstrain,
+  flightDataReadout,
+  pfdReadout,
+  pfdScaleFrom,
+  pfdSizeFor,
+  useElementSize,
+} from '@/ui/layout';
+import {
+  Attribution,
+  CoordinateReadout,
+  FootprintDot,
+  HomeGlyph,
+  MapControlGroup,
+  MapMarker,
+  MapView,
+  ScaleBar,
+  VehicleMarker,
+  WaypointGlyph,
+  lngLatToPx,
+  pxToLngLat,
+  useMap,
+} from '@/ui/map';
+import { Button, IconButton } from '@/ui/primitives';
+import { cx } from '@/ui/cx';
+import { useLayoutStore } from '@/state/layout';
+import type { Alert, Mission, Telemetry, VehicleInfo } from '@/services/types';
+import {
+  flightData,
+  geofence,
+  has,
+  missionPaths,
+  speedRibbon,
+  verticalRibbon,
+  vitals,
+  waypointMarkers,
+} from './model';
+import styles from './Operate.module.css';
+
+export interface OperateMapProps {
+  vehicle: VehicleInfo;
+  telemetry: Telemetry;
+  mission: Mission | undefined;
+  alerts: Alert[];
+}
+
+/** Camera footprint drawn in Figma relative to the vehicle (design px offsets). */
+const FOOTPRINT_PX: [number, number][] = [
+  [-3, -8],
+  [81, -8],
+  [39, 70],
+];
+
+function footprintFor(t: Telemetry): { fc: FeatureCollection; apex: [number, number] } {
+  const [vx, vy] = lngLatToPx(t.lon, t.lat);
+  const pts = FOOTPRINT_PX.map(([dx, dy]) => pxToLngLat(vx + dx, vy + dy));
+  const apex = pts[2] ?? pxToLngLat(vx, vy);
+  return {
+    fc: {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'LineString', coordinates: [...pts, pts[0] ?? apex] },
+        },
+      ],
+    },
+    apex,
+  };
+}
+
+/** Map stage with every Operate overlay (OPS-03 + vitals + PFD + flight data). */
+export function OperateMap({ vehicle, telemetry: t, mission, alerts }: OperateMapProps) {
+  const region = useRef<HTMLDivElement>(null);
+  const avail = useElementSize(region);
+  const [follow, setFollow] = useState(false);
+  const lost = t.link.state === 'lost';
+
+  const paths = useMemo(() => (mission ? missionPaths(mission) : undefined), [mission]);
+  const fence = useMemo(() => (mission ? geofence(mission) : undefined), [mission]);
+  const camera = has(vehicle, 'camera') ? footprintFor(t) : null;
+  const tiles = vitals(vehicle, t, alerts);
+  const speed = speedRibbon(vehicle, t);
+  const vertical = verticalRibbon(vehicle, t);
+
+  return (
+    <div ref={region} className={styles.mapRegion}>
+      <MapView
+        className={styles.map}
+        label="Operate map"
+        paths={paths}
+        geofence={fence}
+        footprint={camera?.fc}
+      >
+        {mission && (
+          <MapMarker lngLat={mission.home}>
+            <HomeGlyph />
+          </MapMarker>
+        )}
+        {mission &&
+          waypointMarkers(mission).map((w) => (
+            <MapMarker key={w.seq} lngLat={w.lngLat}>
+              <WaypointGlyph type={w.type} label={w.label} />
+            </MapMarker>
+          ))}
+        {camera && (
+          <MapMarker lngLat={camera.apex}>
+            <FootprintDot />
+          </MapMarker>
+        )}
+        <MapMarker lngLat={[t.lon, t.lat]} anchor="top-left" offset={[-20, -20]}>
+          <VehicleMarker
+            heading={t.heading}
+            state={lost ? 'lost' : 'active'}
+            label={lost ? `${vehicle.name} · lost ${Math.round(t.link.lostForS)} s` : vehicle.name}
+          />
+        </MapMarker>
+        <FollowVehicle on={follow} lngLat={[t.lon, t.lat]} />
+        <div className={cx(styles.overlay, styles.controls)}>
+          <MapControlGroup onCentre={() => setFollow(true)} />
+        </div>
+        <div className={cx(styles.overlay, styles.scale)}>
+          <ScaleBar />
+        </div>
+      </MapView>
+
+      {tiles.length > 0 && (
+        <div className={cx(styles.overlay, styles.vitals)}>
+          <VitalsStack>
+            {tiles.map(({ id, ...tile }) => (
+              <VitalsTile key={id} {...tile} />
+            ))}
+          </VitalsStack>
+        </div>
+      )}
+
+      <div className={cx(styles.overlay, styles.toolbar)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="crosshair"
+          aria-pressed={follow}
+          onClick={() => setFollow((f) => !f)}
+        >
+          Follow vehicle
+        </Button>
+        <IconButton variant="secondary" size="sm" icon="layers" label="Map layers" />
+        <IconButton variant="secondary" size="sm" icon="detach" label="Detach map" />
+      </div>
+
+      <div className={cx(styles.overlay, styles.coords)}>
+        <CoordinateReadout lat={t.lat} lon={t.lon} amsl={t.altAmsl} />
+      </div>
+      <div className={cx(styles.overlay, styles.attribution)}>
+        <Attribution />
+      </div>
+
+      <Instruments
+        vehicle={vehicle}
+        telemetry={t}
+        mission={mission}
+        avail={avail}
+        speed={speed}
+        vertical={vertical}
+      />
+    </div>
+  );
+}
+
+function FollowVehicle({ on, lngLat }: { on: boolean; lngLat: [number, number] }) {
+  const map = useMap();
+  const [lon, lat] = lngLat;
+  useEffect(() => {
+    if (on && map) map.easeTo({ center: [lon, lat], duration: 0 });
+  }, [on, map, lon, lat]);
+  return null;
+}
+
+interface InstrumentsProps {
+  vehicle: VehicleInfo;
+  telemetry: Telemetry;
+  mission: Mission | undefined;
+  avail: { w: number; h: number };
+  speed: ReturnType<typeof speedRibbon>;
+  vertical: ReturnType<typeof verticalRibbon>;
+}
+
+/** PFD + Flight data, docked bottom-left, resizable (D-82). */
+function Instruments({ vehicle, telemetry: t, mission, avail, speed, vertical }: InstrumentsProps) {
+  const { pfdScale, flightData: fdSize, setPfdScale, setFlightData } = useLayoutStore();
+  const lost = t.link.state === 'lost';
+  const pfd = pfdSizeFor(pfdScale);
+  const fd = { w: fdSize.w, h: fdSize.h ?? pfd.h };
+  // Panels clamp clear of the vitals stack, the map controls and each other.
+  const pfdAvail = { w: avail.w - 16 - 8 - FLIGHT_DATA.minW - 16 - 50, h: avail.h - 16 - 16 - 380 };
+  const showPfd = has(vehicle, 'attitude') || has(vehicle, 'heading');
+  const left = showPfd ? 16 + pfd.w + 8 : 16;
+  return (
+    <>
+      {showPfd && (
+        <ResizablePanel
+          label="PFD"
+          className={styles.panel}
+          size={pfd}
+          defaultSize={pfdSizeFor(1)}
+          constrain={(s, axis) => pfdSizeFor(pfdScaleFrom(s, axis, pfdAvail))}
+          readout={pfdReadout}
+          onCommit={(s) => setPfdScale(pfdScaleFrom(s, 'x'))}
+          style={{ left: 16, bottom: 16 }}
+        >
+          {(s) => (
+            <PfdCluster
+              scale={s.w / 620}
+              speed={speed}
+              vertical={vertical}
+              attitude={
+                has(vehicle, 'attitude') && t.roll !== null && t.pitch !== null
+                  ? { roll: t.roll, pitch: t.pitch }
+                  : undefined
+              }
+              heading={t.heading}
+              commandedHeading={t.target.heading ?? undefined}
+              courseOverGround={t.courseOverGround ?? undefined}
+              stale={lost}
+              overlay={
+                lost ? (
+                  <StatePlate
+                    title="LINK LOST"
+                    body={`Last data ${Math.round(t.link.lostForS)} s ago · instruments frozen`}
+                  />
+                ) : null
+              }
+            />
+          )}
+        </ResizablePanel>
+      )}
+      <ResizablePanel
+        label="Flight data"
+        className={styles.panel}
+        size={fd}
+        defaultSize={{ w: FLIGHT_DATA.defaultW, h: pfd.h }}
+        constrain={(s) => flightDataConstrain(s, avail.h, avail.w - left - 16 - 50)}
+        readout={flightDataReadout}
+        onCommit={(s) => setFlightData({ w: s.w, h: s.h === pfd.h ? null : s.h })}
+        style={{ left, bottom: 16 }}
+      >
+        {(s) => (
+          <FlightData
+            fields={flightData(vehicle, t, mission)}
+            width={s.w}
+            height={s.h}
+            stale={lost}
+          />
+        )}
+      </ResizablePanel>
+    </>
+  );
+}

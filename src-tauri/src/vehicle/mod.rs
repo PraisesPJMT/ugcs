@@ -1,8 +1,23 @@
 //! Vehicle adapters. `SimulatedVehicle` drives every screen until the
-//! ArduPilot/PX4 adapters exist.
+//! ArduPilot/PX4 adapters exist; `VehicleService` owns them and the tick loop.
+
+pub mod geo;
+pub mod service;
+pub mod sim;
+pub mod types;
+
+use types::{Alert, CommandKind, CommandResult, Mission, Telemetry, VehicleInfo};
 
 /// A connection to one vehicle, whatever its protocol.
-pub trait VehicleAdapter: Send + Sync {
+pub trait VehicleAdapter: Send {
     /// Stable identifier used across windows and storage.
     fn id(&self) -> &str;
+    fn info(&self) -> VehicleInfo;
+    fn mission(&self) -> Option<Mission>;
+    fn alerts(&self) -> Vec<Alert>;
+    fn acknowledge(&mut self, alert_id: &str);
+    /// Advances simulated/estimated state by `dt` seconds.
+    fn step(&mut self, dt: f64);
+    fn telemetry(&self) -> Telemetry;
+    fn command(&mut self, cmd: CommandKind) -> CommandResult;
 }

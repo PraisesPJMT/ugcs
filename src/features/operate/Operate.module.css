@@ -1,0 +1,113 @@
+/* OPS-01 v2 Operate workspace (Figma 63:10211). */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.regions {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.mapRegion {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.map {
+  position: absolute;
+  inset: 0;
+}
+/* Overlays sit above the map canvas; the free area between them stays pannable. */
+.overlay {
+  position: absolute;
+  z-index: 1;
+}
+.vitals {
+  left: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+}
+.toolbar {
+  right: 62px; /* left of the control group: 16 + 34 + 12 (Figma 63:10991) */
+  top: var(--ugcs-space-16);
+  display: flex;
+  gap: var(--ugcs-space-8);
+}
+.controls {
+  right: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+}
+.scale {
+  right: var(--ugcs-space-16);
+  bottom: 72px;
+}
+.coords {
+  right: var(--ugcs-space-16);
+  bottom: 44px;
+}
+.attribution {
+  right: var(--ugcs-space-16);
+  bottom: 12px;
+}
+.panel {
+  z-index: 2;
+}
+
+/* Mission spine (OPS-10 v2) */
+.spinePanel {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  flex-shrink: 0;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-primary);
+  min-height: 0;
+}
+.spineHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.spineTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ugcs-space-8);
+  height: 20px;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.spineProgress {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ugcs-space-8);
+  height: 32px;
+}
+.grow {
+  flex: 1;
+}
+.spineList {
+  padding: var(--ugcs-space-8) 0 var(--ugcs-space-8) var(--ugcs-space-16);
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.more {
+  padding: var(--ugcs-space-4) 0 var(--ugcs-space-4) 36px;
+  color: var(--ugcs-text-muted);
+}
+.spineActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.spineActions > * {
+  flex: 1;
+}

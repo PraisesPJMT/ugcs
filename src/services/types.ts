@@ -1,0 +1,178 @@
+/**
+ * Domain types shared with the Rust backend (src-tauri/src/vehicle/types.rs).
+ * Rust is the source of truth; keep these in step (serde camelCase).
+ */
+
+export type VehicleCategory =
+  | 'multirotor'
+  | 'helicopter'
+  | 'fixed-wing'
+  | 'vtol'
+  | 'ugv-wheeled'
+  | 'ugv-tracked'
+  | 'surface-vessel'
+  | 'rov'
+  | 'submarine';
+
+/** Layout/workspace profile: drives which layout is persisted (D-82). */
+export type VehicleProfile = 'rotorcraft' | 'fixed-wing' | 'vtol' | 'ugv' | 'surface' | 'rov';
+
+/** Capabilities a vehicle reports; panels declare what they need. */
+export type Capability =
+  | 'attitude'
+  | 'heading'
+  | 'groundspeed'
+  | 'airspeed'
+  | 'altitude'
+  | 'depth'
+  | 'battery'
+  | 'fuel'
+  | 'gnss'
+  | 'link'
+  | 'wind'
+  | 'current'
+  | 'mission'
+  | 'camera'
+  | 'gimbal'
+  | 'vtol-transition'
+  | 'cmd.arm'
+  | 'cmd.takeoff'
+  | 'cmd.land'
+  | 'cmd.rtl'
+  | 'cmd.hold'
+  | 'cmd.goto'
+  | 'cmd.surface'
+  | 'cmd.stop';
+
+export interface VehicleInfo {
+  id: string;
+  name: string;
+  category: VehicleCategory;
+  profile: VehicleProfile;
+  /** "Multirotor · ArduPilot" */
+  description: string;
+  firmware: string;
+  capabilities: Capability[];
+}
+
+export type LinkStateKind = 'connected' | 'degraded' | 'lost';
+
+export interface Telemetry {
+  vehicleId: string;
+  /** Unix ms of the newest sample. */
+  time: number;
+  link: {
+    state: LinkStateKind;
+    transport: string;
+    latencyMs: number;
+    rssiDbm: number;
+    lossPct: number;
+    qualityPct: number;
+    /** Seconds since the last message (0 while connected). */
+    lostForS: number;
+  };
+  armed: boolean;
+  /** Display mode, e.g. "AUTO · Mission"; short form "AUTO" in the status bar. */
+  mode: string;
+  modeShort: string;
+  lat: number;
+  lon: number;
+  altAmsl: number;
+  /** Altitude above home (air) — or null for surface/ground. */
+  altRel: number | null;
+  /** Depth below surface (ROV). */
+  depth: number | null;
+  heading: number;
+  roll: number | null;
+  pitch: number | null;
+  groundSpeed: number;
+  airSpeed: number | null;
+  climbRate: number | null;
+  courseOverGround: number | null;
+  throttlePct: number;
+  battery: { pct: number; voltage: number; remainingS: number } | null;
+  gnss: { fix: string; sats: number; hdop: number } | null;
+  wind: { speed: number; gust: number; dir: number } | null;
+  /** Commanded values (magenta). */
+  target: { speed: number | null; alt: number | null; heading: number | null };
+  home: { distM: number; bearing: number };
+  distFlownM: number;
+  flightTimeS: number;
+  vtolRegime: 'hover' | 'transition' | 'forward' | null;
+}
+
+export type MissionItemKind =
+  | 'takeoff'
+  | 'waypoint'
+  | 'land'
+  | 'rtl'
+  | 'loiter'
+  | 'roi'
+  | 'change-speed'
+  | 'camera-trigger'
+  | 'surface'
+  | 'dive';
+
+export interface MissionItem {
+  seq: number;
+  kind: MissionItemKind;
+  /** Positional items only. */
+  lat?: number;
+  lon?: number;
+  alt?: number;
+  speed?: number;
+  holdS?: number;
+  /** Flight time (s) at which the vehicle passed this item. */
+  passedS?: number;
+  /** e.g. "Distance 20 m" for a camera trigger. */
+  param?: string;
+}
+
+export interface Mission {
+  id: string;
+  name: string;
+  items: MissionItem[];
+  geofence: [number, number][] | null;
+  home: [number, number];
+  /** Vehicle-reported current item (1-based seq). */
+  currentSeq: number;
+  /** "in-sync" when the vehicle's copy matches the GCS copy. */
+  sync: 'in-sync' | 'modified' | 'uploading' | 'no-link';
+  totalDistM: number;
+  /** Planned remaining time, seconds. */
+  remainingS: number;
+}
+
+export type AlertLevel = 'advisory' | 'caution' | 'warning' | 'critical';
+
+export interface Alert {
+  id: string;
+  vehicleId: string;
+  level: AlertLevel;
+  message: string;
+  /** Source subsystem: "Battery", "Link", "Weather"... */
+  source: string;
+  time: number;
+  acknowledged: boolean;
+}
+
+export type CommandKind =
+  | 'arm'
+  | 'disarm'
+  | 'takeoff'
+  | 'land'
+  | 'rtl'
+  | 'hold'
+  | 'goto'
+  | 'pause'
+  | 'resume'
+  | 'set-mode'
+  | 'surface'
+  | 'stop'
+  | 'emergency-stop';
+
+export interface CommandResult {
+  command: CommandKind;
+  state: 'sending' | 'accepted' | 'rejected' | 'timedOut';
+  text: string;
+}

@@ -1,0 +1,40 @@
+//! Vehicle commands: list, mission, alerts, command dispatch.
+// Tauri injects `State` by value.
+#![allow(clippy::needless_pass_by_value)]
+
+use tauri::State;
+
+use crate::error::Result;
+use crate::vehicle::service::VehicleService;
+use crate::vehicle::types::{Alert, CommandKind, CommandResult, Mission, VehicleInfo};
+
+#[tauri::command]
+pub fn vehicles_list(svc: State<'_, VehicleService>) -> Vec<VehicleInfo> {
+    svc.list()
+}
+
+#[tauri::command]
+pub fn mission_get(svc: State<'_, VehicleService>, vehicle_id: &str) -> Result<Option<Mission>> {
+    svc.mission(vehicle_id)
+}
+
+#[tauri::command]
+pub fn alerts_list(svc: State<'_, VehicleService>) -> Vec<Alert> {
+    svc.alerts()
+}
+
+#[tauri::command]
+pub fn alert_acknowledge(svc: State<'_, VehicleService>, alert_id: &str) {
+    svc.acknowledge(alert_id);
+}
+
+#[tauri::command]
+pub fn vehicle_command(
+    svc: State<'_, VehicleService>,
+    vehicle_id: &str,
+    command: CommandKind,
+    arg: Option<String>,
+) -> Result<CommandResult> {
+    let _ = arg;
+    svc.command(vehicle_id, command)
+}

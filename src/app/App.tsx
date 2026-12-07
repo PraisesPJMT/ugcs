@@ -1,6 +1,7 @@
 import { useRoute } from './router';
 import { KitchenSink } from '@/features/kitchen-sink/KitchenSink';
 import { Placeholder } from './Placeholder';
+import { MainWindow } from './MainWindow';
 
 export function App() {
   const route = useRoute();
@@ -12,6 +13,6 @@ export function App() {
     case 'kitchen-sink':
       return <KitchenSink />;
     case 'main':
-      return <Placeholder title={`UGCS · ${route.section}`} id="OPS-01" />;
+      return <MainWindow section={route.section} />;
   }
 }

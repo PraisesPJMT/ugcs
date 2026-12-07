@@ -1,3 +1,4 @@
 //! Thin `#[tauri::command]` handlers. Logic lives in the domain modules.
 pub mod layout;
 pub mod system;
+pub mod vehicle;

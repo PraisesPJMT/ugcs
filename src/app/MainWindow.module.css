@@ -1,0 +1,30 @@
+/* Primary window: title bar · alert bar · rail + workspace · status row. */
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 1366px;
+  min-height: 768px;
+  overflow: hidden;
+  background: var(--ugcs-surface-canvas);
+  color: var(--ugcs-text-primary);
+}
+.main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.statusRow {
+  display: flex;
+  flex-shrink: 0;
+}
+.statusRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.placeholder {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  color: var(--ugcs-text-muted);
+}

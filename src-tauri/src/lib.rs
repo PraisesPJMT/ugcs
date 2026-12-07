@@ -34,6 +34,9 @@ pub fn run() {
             let db = storage::Storage::open(&data_dir.join("ugcs.sqlite3"))?;
             app.manage(db);
             app.manage(video::VideoService::new());
+            let vehicles = vehicle::service::VehicleService::new();
+            vehicles.start(app.handle().clone());
+            app.manage(vehicles);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -41,6 +44,11 @@ pub fn run() {
             commands::layout::layout_load,
             commands::layout::layout_save,
             commands::layout::layout_reset,
+            commands::vehicle::vehicles_list,
+            commands::vehicle::mission_get,
+            commands::vehicle::alerts_list,
+            commands::vehicle::alert_acknowledge,
+            commands::vehicle::vehicle_command,
         ])
         .run(tauri::generate_context!())
         .expect("error while running UGCS");

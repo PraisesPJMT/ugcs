@@ -1,6 +1,13 @@
 import { create } from 'zustand';
+import type { Telemetry } from '@/services/types';
 
-/** Telemetry domain store. Shape is filled in when the telemetry feature is built. */
-export type TelemetryState = Record<string, never>;
+/** Latest sample per vehicle (10–50 Hz). Link-lost freezes values as Stale. */
+interface TelemetryState {
+  byVehicle: Record<string, Telemetry>;
+  push: (t: Telemetry) => void;
+}
 
-export const useTelemetryStore = create<TelemetryState>()(() => ({}));
+export const useTelemetryStore = create<TelemetryState>()((set) => ({
+  byVehicle: {},
+  push: (t) => set((s) => ({ byVehicle: { ...s.byVehicle, [t.vehicleId]: t } })),
+}));

@@ -9,7 +9,7 @@
 .item {
   display: flex;
   gap: var(--ugcs-space-12);
-  padding-right: var(--ugcs-space-12);
+  padding: 0 var(--ugcs-space-12) 0 0;
   min-height: 52px;
   background: transparent;
   border: 0;
@@ -86,7 +86,7 @@
 }
 .titleRow {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--ugcs-space-8);
   min-width: 0;
 }

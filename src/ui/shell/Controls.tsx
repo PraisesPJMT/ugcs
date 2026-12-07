@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../cx';
 import { Icon } from '../icons';
+import type { IconName } from '../icons';
 import { Button } from '../primitives/Button';
 import { CommandStatus, type CommandState } from '../primitives/Feedback';
 import { HoldButton } from '../primitives/HoldButton';
@@ -95,6 +96,8 @@ export interface VehicleCommand {
   label: string;
   critical?: boolean;
   disabled?: boolean;
+  /** Leading icon for non-critical commands (Hold → pause, Goto → crosshair). */
+  icon?: IconName | undefined;
   onRun: () => void;
 }
 
@@ -134,7 +137,12 @@ export function VehicleControlBar({
         {c.label}
       </HoldButton>
     ) : (
-      <Button key={c.id} disabled={c.disabled} onClick={c.onRun}>
+      <Button
+        key={c.id}
+        disabled={c.disabled}
+        onClick={c.onRun}
+        {...(c.icon ? { icon: c.icon } : {})}
+      >
         {c.label}
       </Button>
     );
@@ -144,7 +152,12 @@ export function VehicleControlBar({
         <span className={cx(styles.groupLabel, 'ugcs-type-label-instrument')}>Mode</span>
         <ModeBadge mode={mode} state={modeState} />
         {onModeMenu && (
-          <IconButton icon="sliders" label="Change mode" variant="secondary" onClick={onModeMenu} />
+          <IconButton
+            icon="chevron-down"
+            label="Change mode"
+            variant="secondary"
+            onClick={onModeMenu}
+          />
         )}
       </div>
       <span className={styles.sep} />
