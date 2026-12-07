@@ -3,6 +3,7 @@ pub mod config;
 pub mod diagnostics;
 pub mod layout;
 pub mod plan;
+pub mod plugins;
 pub mod registry;
 pub mod system;
 pub mod vehicle;

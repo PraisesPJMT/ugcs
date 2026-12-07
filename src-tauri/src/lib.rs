@@ -10,6 +10,7 @@ pub mod config;
 pub mod diagnostics;
 pub mod error;
 pub mod plan;
+pub mod plugins;
 pub mod registry;
 pub mod storage;
 pub mod telemetry;
@@ -45,6 +46,7 @@ pub fn run() {
             app.manage(registry::RegistryService::default());
             app.manage(config::ConfigService::default());
             app.manage(diagnostics::DiagnosticsService::default());
+            app.manage(plugins::PluginsService::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -86,6 +88,10 @@ pub fn run() {
             commands::config::config_reboot,
             commands::diagnostics::diagnostics_snapshot,
             commands::diagnostics::diagnostics_log,
+            commands::plugins::plugins_list,
+            commands::plugins::plugins_set_enabled,
+            commands::plugins::plugins_install_update,
+            commands::plugins::plugins_uninstall,
             commands::video::video_feeds,
             commands::video::video_undock,
             commands::video::video_dock,

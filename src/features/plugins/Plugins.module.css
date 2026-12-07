@@ -1,0 +1,211 @@
+/* Plugins: PLG-01 + PLG-03 (108:405), PLG-02 (108:1204). */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ugcs-surface-canvas);
+}
+.flush {
+  margin: 0;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.grow {
+  flex: 1;
+}
+.accentGhost {
+  color: var(--ugcs-accent-solid);
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  flex: 1;
+  min-width: 0;
+  padding: var(--ugcs-space-24) var(--ugcs-space-32);
+  overflow-y: auto;
+}
+.pageHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+}
+.pageText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  flex: 1;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ugcs-space-8);
+  align-items: start;
+}
+.table {
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-8) 0;
+}
+.nameText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* Figma: 2 px between text lines */
+  white-space: nowrap;
+}
+/* Pending version change: commanded magenta, opens the update review. */
+.updateLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ugcs-nav-target);
+  font: inherit;
+  cursor: pointer;
+}
+.updateLink:hover {
+  text-decoration: underline;
+}
+.updateLink:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+}
+
+/* Plugin detail (PLG-03): 380 px. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+}
+.detailHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-16) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.detailTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.detailVitals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16);
+}
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: 0 var(--ugcs-space-16) var(--ugcs-space-16);
+}
+.perms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.perm {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-8) 0;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.confirm {
+  padding: 0 var(--ugcs-space-16) var(--ugcs-space-12);
+}
+.detailActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.detailActions > * {
+  flex: 1;
+}
+
+/* Update wizard (PLG-02): 960 px, steps 280 | permissions. */
+.dialog {
+  width: 960px;
+  max-width: calc(100vw - var(--ugcs-space-64));
+  padding: 0;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.dialog::backdrop {
+  background: transparent;
+}
+.dialogHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-24) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.dialogBody {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+}
+.dialogSteps {
+  padding: var(--ugcs-space-12) 0 var(--ugcs-space-12) var(--ugcs-space-16);
+  border-right: 1px solid var(--ugcs-border-hairline);
+}
+.dialogMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-24);
+}
+.asks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ask {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-12) 0;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.ask > :first-child {
+  flex: 1;
+}
+/* A permission new in this version: commanded edge. */
+.askNew {
+  padding-left: var(--ugcs-space-12);
+  border-left: 2px solid var(--ugcs-nav-target);
+  border-bottom-color: var(--ugcs-nav-target);
+}
+.askText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+}
+.askTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ugcs-space-8);
+}
+.isNew {
+  color: var(--ugcs-nav-target);
+}
+.dialogFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-24);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}

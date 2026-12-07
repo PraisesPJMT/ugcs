@@ -728,3 +728,60 @@ export interface LogEvent {
   result?: string | undefined;
   trail?: CommandTrailStep[] | undefined;
 }
+
+/* ----------------------------------------------------------------- Plugins */
+
+export interface PluginPermission {
+  id: string;
+  /** "Servo output 9–10", "Send vehicle commands". */
+  label: string;
+  /** Shown in the install dialog: "Start and stop the sampler pump (DO_SET_SERVO 11)." */
+  description: string;
+  /** High-risk permissions (vehicle commands) are badged caution. */
+  risk: 'high' | 'low';
+  /** Badge word in plugin detail: "Command", "UI", "Read", "Files", "Network". */
+  kind: string;
+}
+
+export type PluginState = 'available' | 'update' | 'degraded' | 'unsigned';
+
+/** An installed plugin (PLG-01/03). */
+export interface PluginInfo {
+  id: string;
+  name: string;
+  icon: string;
+  publisher: string;
+  /** Legal name shown in detail: "Acme Payloads Ltd". */
+  publisherName: string;
+  signed: boolean;
+  /** "Valid · key 7F3A…" */
+  signature: string;
+  /** "Payload driver · panel" */
+  adds: string;
+  /** Detail: "Payload panel, 2 commands". */
+  addsDetail: string;
+  version: string;
+  /** Short permission summary for the table: "servo out · payload panel". */
+  permissionSummary: string;
+  granted: PluginPermission[];
+  state: PluginState;
+  enabled: boolean;
+  vehicles: string[];
+  /** Fault text when degraded. */
+  fault?: string | undefined;
+  /** Sandbox usage. */
+  uptimeS: number;
+  cpuPct: number;
+  cpuLimitPct: number;
+  memoryMb: number;
+  memoryLimitMb: number;
+  update?:
+    | {
+        version: string;
+        /** Everything the new version asks for; `isNew` marks additions. */
+        permissions: (PluginPermission & { isNew: boolean })[];
+        verified: string;
+        compatibility: string;
+      }
+    | undefined;
+}
