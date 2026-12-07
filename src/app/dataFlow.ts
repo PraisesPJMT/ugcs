@@ -32,6 +32,28 @@ export async function startDataFlow(workspace = 'operate'): Promise<void> {
     vs.setDiscovery(await r.listDiscovery());
     vs.setDevices(await r.listDevices());
     await configBackend().onCalibration((p) => useConfigStore.getState().setCalibration(p));
+    // Parameters up front: failsafe state is needed outside Configure (DLG-08).
+    for (const v of vehicles) {
+      const cb = configBackend();
+      const [params, draft, setup] = await Promise.all([
+        cb.getParams(v.id),
+        cb.getDraft(v.id),
+        cb.getSetup(v.id),
+      ]);
+      useConfigStore.getState().setLoaded(v.id, params, draft, setup, performance.now());
+    }
+    // DLG-06 "Retry when disarmed": write the pending draft once the vehicle disarms.
+    useTelemetryStore.subscribe((now, before) => {
+      const cfg = useConfigStore.getState();
+      for (const [id, on] of Object.entries(cfg.retryOnDisarm)) {
+        if (!on || !before.byVehicle[id]?.armed || now.byVehicle[id]?.armed !== false) continue;
+        cfg.setRetryOnDisarm(id, false);
+        const draft = cfg.draft[id] ?? {};
+        void configBackend()
+          .writeParams(id, draft)
+          .then(({ params }) => useConfigStore.getState().setParams(id, params, performance.now()));
+      }
+    });
   }
   for (const v of vehicles) {
     const m = await b.getMission(v.id);

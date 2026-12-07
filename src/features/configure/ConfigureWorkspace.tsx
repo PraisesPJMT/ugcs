@@ -3,7 +3,9 @@ import { SectionList } from '@/ui/shell';
 import { StatePanel } from '@/ui/primitives';
 import { navigate } from '@/app/router';
 import { configBackend } from '@/services/config';
-import type { ConfigSection } from '@/services/types';
+import { diagnosticsBackend } from '@/services/diagnostics';
+import { WriteFailedDialog } from '@/features/dialogs/WriteFailedDialog';
+import type { ConfigSection, ParamWriteResult } from '@/services/types';
 import { useConfigStore } from '@/state/config';
 import { useMissionStore } from '@/state/mission';
 import { useTelemetryStore } from '@/state/telemetry';
@@ -53,6 +55,7 @@ export function ConfigureWorkspace({ sub, group }: { sub: string | undefined; gr
   const fence = useMissionStore((s) => (id ? s.byVehicle[id]?.geofence : undefined));
   const refreshedAt = useConfigStore((s) => (id ? (s.refreshedAt[id] ?? 0) : 0));
   const now = useNow();
+  const [failed, setFailed] = useState<ParamWriteResult[] | null>(null);
 
   const open = (s: ConfigSection) => navigate(s === 'overview' ? '/configure' : `/configure/${s}`);
   const nav = (
@@ -119,12 +122,39 @@ export function ConfigureWorkspace({ sub, group }: { sub: string | undefined; gr
             saveDraft(vehicle.id);
           }}
           onWrite={async () => {
-            const written = await configBackend().writeParams(vehicle.id, draft);
+            const { params: written, results } = await configBackend().writeParams(vehicle.id, draft);
             useConfigStore.getState().setParams(vehicle.id, written, performance.now());
             saveDraft(vehicle.id);
+            const rejected = results.filter((r) => !r.ok);
+            if (!rejected.length) return;
+            setFailed(results);
+            void diagnosticsBackend().record({
+              id: `param-write-${performance.now()}`,
+              vehicleId: vehicle.id,
+              time: Date.now(),
+              level: 'warning',
+              source: 'Parameter write',
+              text: `${vehicle.name} rejected ${rejected.map((r) => r.name).join(', ')} · ${rejected[0]?.reason ?? ''}`,
+            });
           }}
           onRefresh={refresh}
         />
+        {failed && (
+          <WriteFailedDialog
+            vehicleName={vehicle.name}
+            results={failed}
+            armed={armed}
+            onClose={() => setFailed(null)}
+            onOpenLog={() => {
+              setFailed(null);
+              navigate('/diagnostics/events');
+            }}
+            onRetryWhenDisarmed={() => {
+              useConfigStore.getState().setRetryOnDisarm(vehicle.id, true);
+              setFailed(null);
+            }}
+          />
+        )}
       </div>
     );
   }

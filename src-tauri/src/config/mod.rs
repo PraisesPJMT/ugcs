@@ -188,6 +188,46 @@ pub fn calibrated(mut s: VehicleSetup) -> VehicleSetup {
     s
 }
 
+/// Outcome of one `PARAM_SET` (CFG-02 write, DLG-06).
+#[derive(Debug, Clone, Serialize)]
+pub struct WriteResult {
+    pub name: String,
+    pub value: f64,
+    pub ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code: Option<&'static str>,
+}
+
+/// Parameters the simulated autopilot refuses while armed: failsafe actions
+/// and the frame (mirrors `lockedWhileArmed` in `src/services/config.ts`).
+#[must_use]
+pub fn locked_while_armed(name: &str) -> bool {
+    name.ends_with("_ACT")
+        || (name.starts_with("FS_") && name.ends_with("_ENABLE"))
+        || name == "FENCE_ACTION"
+        || name.starts_with("FRAME_")
+}
+
+/// Per-parameter results of writing `values`.
+#[must_use]
+pub fn write_results(values: &BTreeMap<String, f64>, armed: bool) -> Vec<WriteResult> {
+    values
+        .iter()
+        .map(|(name, value)| {
+            let locked = armed && locked_while_armed(name);
+            WriteResult {
+                name: name.clone(),
+                value: *value,
+                ok: !locked,
+                reason: locked.then_some("value locked while armed"),
+                code: locked.then_some("MAV_PARAM_ERROR_READ_ONLY (3)"),
+            }
+        })
+        .collect()
+}
+
 /// Applies written values to the parameter list.
 pub fn apply(params: &mut [Param], values: &BTreeMap<String, f64>) {
     for p in params.iter_mut() {

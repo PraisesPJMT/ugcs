@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SectionList } from '@/ui/shell';
+import { requestSelect } from '@/features/dialogs/actions';
 import { navigate } from '@/app/router';
 import type { DiscoveredSystem, LinkInfo } from '@/services/types';
 import { useVehiclesStore } from '@/state/vehicles';
@@ -19,7 +20,6 @@ import styles from './Vehicles.module.css';
  */
 export function VehiclesWorkspace({ sub }: { sub: string | undefined }) {
   const section = vehiclesSection(sub);
-  const select = useVehiclesStore((s) => s.select);
   const discovery = useVehiclesStore((s) => s.discovery);
   // Link editor (VEH-03): null = new link; undefined = closed.
   const [editing, setEditing] = useState<LinkInfo | null | undefined>(undefined);
@@ -50,10 +50,7 @@ export function VehiclesWorkspace({ sub }: { sub: string | undefined }) {
         <>
           {section === 'roster' ? (
             <FleetRoster
-              onOpen={(id) => {
-                select(id);
-                navigate('/operate');
-              }}
+              onOpen={(id) => requestSelect(id, () => navigate('/operate'))}
               onConnect={() => navigate('/vehicles/links')}
               onAddVehicle={unidentified ? () => setIdentifying(unidentified) : undefined}
             />

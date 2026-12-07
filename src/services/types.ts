@@ -806,3 +806,14 @@ export interface SystemInfo {
   /** Connected game controller, or null. */
   controller: string | null;
 }
+
+/** Outcome of one PARAM_SET (CFG-02 write, DLG-06). */
+export interface ParamWriteResult {
+  name: string;
+  value: number;
+  ok: boolean;
+  /** "value locked while armed" */
+  reason?: string | undefined;
+  /** "MAV_PARAM_ERROR_READ_ONLY (3)" */
+  code?: string | undefined;
+}

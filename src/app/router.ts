@@ -39,6 +39,17 @@ export function useRoute(): Route {
   return parseRoute(hash);
 }
 
-export function navigate(path: string): void {
-  window.location.hash = path.startsWith('/') ? path : `/${path}`;
+/** Returns false to stop a navigation (it then asks the operator and retries with `force`). */
+type NavigationGuard = (path: string) => boolean;
+let guard: NavigationGuard | null = null;
+
+/** Plan installs a guard while it has unsaved changes (DLG-05). */
+export function setNavigationGuard(g: NavigationGuard | null): void {
+  guard = g;
+}
+
+export function navigate(path: string, opts: { force?: boolean } = {}): void {
+  const target = path.startsWith('/') ? path : `/${path}`;
+  if (!opts.force && guard && !guard(target)) return;
+  window.location.hash = target;
 }

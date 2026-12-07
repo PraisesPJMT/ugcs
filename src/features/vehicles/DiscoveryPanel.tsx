@@ -3,6 +3,7 @@ import { Button, StatusBadge } from '@/ui/primitives';
 import { Icon } from '@/ui/icons';
 import { cx } from '@/ui/cx';
 import { registryBackend } from '@/services/registry';
+import { requestSelect } from '@/features/dialogs/actions';
 import type { DiscoveredSystem } from '@/services/types';
 import { useTelemetryStore } from '@/state/telemetry';
 import { useVehiclesStore } from '@/state/vehicles';
@@ -29,7 +30,6 @@ export function DiscoveryPanel({
   const systems = useVehiclesStore((s) => s.discovery);
   const links = useVehiclesStore((s) => s.links);
   const selectedId = useVehiclesStore((s) => s.selectedId);
-  const select = useVehiclesStore((s) => s.select);
   const components = systems.reduce((n, s) => n + s.components.length, 0);
   const listening = links.filter((l) => l.status !== 'standby').length;
   // Freshest heartbeat across the fleet: seconds since the last message.
@@ -73,7 +73,7 @@ export function DiscoveryPanel({
               ))}
               {s.status === 'known' && !active && s.vehicleId && (
                 <div className={styles.systemActions}>
-                  <Button size="sm" onClick={() => s.vehicleId && select(s.vehicleId)}>
+                  <Button size="sm" onClick={() => s.vehicleId && requestSelect(s.vehicleId)}>
                     Make active
                   </Button>
                 </div>

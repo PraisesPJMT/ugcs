@@ -59,6 +59,8 @@ test('roster: Open makes the vehicle active in Operate; offline vehicles connect
     .getByRole('row', { name: /Rover-03/ })
     .getByRole('button', { name: 'Open' })
     .click();
+  // Survey-01 is armed: switching away asks first (DLG-07).
+  await page.getByRole('button', { name: 'Switch to Rover-03' }).click();
   await expect(page).toHaveURL(/#\/operate$/);
   await expect(page.getByRole('button', { name: /Rover-03/ }).first()).toBeVisible();
 
@@ -114,7 +116,10 @@ test('discovery: Make active switches vehicle; Ignore removes the unknown system
     .getByRole('region', { name: 'Ranger-FW' })
     .getByRole('button', { name: 'Make active' })
     .click();
-  await expect(panel.getByRole('region', { name: 'Ranger-FW' }).getByText('Active')).toBeVisible();
+  await page.getByRole('button', { name: 'Switch to Ranger-FW' }).click();
+  await expect(
+    panel.getByRole('region', { name: 'Ranger-FW' }).getByText('Active', { exact: true }),
+  ).toBeVisible();
   await panel.getByRole('button', { name: 'Ignore' }).click();
   await expect(panel.getByText('Unknown system')).toBeHidden();
   // With no unidentified system left, Add vehicle on the roster is unavailable.

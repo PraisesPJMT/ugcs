@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cx } from '../cx';
-import { Icon } from '../icons';
+import { Icon, type IconName } from '../icons';
 import { Button } from './Button';
 import { HoldButton } from './HoldButton';
 import { StatusGlyph, type StatusLevel } from './StatusGlyph';
@@ -283,7 +283,23 @@ export interface DialogProps {
   width?: number;
   /** Render inline instead of as a modal (kitchen sink, docs). */
   inline?: boolean;
+  /** Leading header icon, tinted by `tone` (dialog sheet 109:6786). */
+  icon?: IconName | undefined;
+  /** Screen code shown at the right of the header ("DLG-05"). */
+  code?: string | undefined;
+  /** 3 px top rule and icon in status colour. */
+  tone?: 'caution' | 'warning' | 'critical' | undefined;
+  /** Replaces the default footer buttons. */
+  footer?: ReactNode;
+  /** Header close button (default on). Esc always closes. */
+  closeButton?: boolean;
 }
+
+const TONE_RULE = {
+  caution: styles.ruleCaution,
+  warning: styles.ruleWarning,
+  critical: styles.ruleCritical,
+};
 
 /**
  * Figma: Dialog 8:464. Standard confirm for significant actions; Critical uses
@@ -302,6 +318,11 @@ export function Dialog({
   confirmDisabled,
   width,
   inline,
+  icon,
+  code,
+  tone,
+  footer,
+  closeButton = true,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -316,7 +337,7 @@ export function Dialog({
     <dialog
       ref={ref}
       open={inline ? true : undefined}
-      className={cx(styles.dialog, critical && styles.critical)}
+      className={cx(styles.dialog, critical && styles.critical, tone && TONE_RULE[tone])}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
@@ -329,12 +350,16 @@ export function Dialog({
     >
       <header className={styles.dialogHeader}>
         {critical && <StatusGlyph level="critical" />}
+        {icon && <Icon name={icon} className={cx(styles.dialogIcon, tone && styles[tone])} />}
         <h2 id={titleId} className="ugcs-type-title-section">
           {title}
         </h2>
-        <button type="button" className={styles.close} aria-label="Close" onClick={onClose}>
-          <Icon name="x" />
-        </button>
+        {code && <span className={cx(styles.muted, 'ugcs-type-readout-xs')}>{code}</span>}
+        {closeButton && (
+          <button type="button" className={styles.close} aria-label="Close" onClick={onClose}>
+            <Icon name="x" />
+          </button>
+        )}
       </header>
       <div className={styles.dialogBody}>
         <div className={cx(styles.muted, 'ugcs-type-body-default')}>{children}</div>
@@ -349,7 +374,9 @@ export function Dialog({
           </ul>
         )}
       </div>
-      <footer className={styles.dialogFooter}>
+      <footer className={cx(styles.dialogFooter, footer !== undefined && styles.dialogFooterRule)}>
+        {footer ?? (
+          <>
         <Button onClick={onCancel ?? onClose}>{cancelLabel}</Button>
         {critical ? (
           <HoldButton onConfirm={() => onConfirm?.()}>{critical.holdLabel}</HoldButton>
@@ -359,6 +386,8 @@ export function Dialog({
               {confirmLabel}
             </Button>
           )
+        )}
+          </>
         )}
       </footer>
     </dialog>

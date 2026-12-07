@@ -12,6 +12,9 @@ interface ConfigState {
   /** Epoch ms (performance clock) of the last read from the vehicle. */
   refreshedAt: ByVehicle<number>;
   calibration: ByVehicle<CalibrationProgress | undefined>;
+  /** Write the pending draft as soon as the vehicle disarms (DLG-06). */
+  retryOnDisarm: ByVehicle<boolean>;
+  setRetryOnDisarm: (vehicleId: string, on: boolean) => void;
   setLoaded: (
     vehicleId: string,
     params: Param[] | null,
@@ -38,6 +41,9 @@ export const useConfigStore = create<ConfigState>()((set, get) => ({
   setup: {},
   refreshedAt: {},
   calibration: {},
+  retryOnDisarm: {},
+  setRetryOnDisarm: (vehicleId, on) =>
+    set((s) => ({ retryOnDisarm: { ...s.retryOnDisarm, [vehicleId]: on } })),
   setLoaded: (vehicleId, params, draft, setup, at) =>
     set((s) => ({
       params: { ...s.params, [vehicleId]: params },

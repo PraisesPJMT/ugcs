@@ -6,6 +6,7 @@ import { cx } from '@/ui/cx';
 import { configBackend } from '@/services/config';
 import type { CalibrationProgress, VehicleCategory, VehicleSetup } from '@/services/types';
 import { useConfigStore } from '@/state/config';
+import { useInteractionStore } from '@/state/interaction';
 import styles from './Configure.module.css';
 
 const ROTATE = 2;
@@ -152,10 +153,9 @@ export function CalibrationDialog({
       setBusy(false);
     }
     if (step === 5) {
-      setBusy(true);
-      await b.reboot(vehicleId);
+      // The reboot itself runs in DLG-09 (sent → heartbeat → reconnect & verify).
       useConfigStore.getState().clearCalibration(vehicleId);
-      setBusy(false);
+      useInteractionStore.getState().set({ rebooting: vehicleId });
       onClose();
       return;
     }

@@ -32,6 +32,11 @@ import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { navigate as go } from './router';
 import { focusWindow } from '@/services/window';
 import { startDataFlow } from './dataFlow';
+import { GlobalDialogs } from '@/features/dialogs/GlobalDialogs';
+import { requestQuit, requestSelect } from '@/features/dialogs/actions';
+import { hasUnsavedPlan } from '@/state/mission';
+import { useInteractionStore } from '@/state/interaction';
+import { setNavigationGuard } from './router';
 import styles from './MainWindow.module.css';
 
 export type Workspace =
@@ -187,6 +192,18 @@ export function MainWindow({
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
+  // Leaving Plan with unsaved edits asks first (DLG-05).
+  const unsaved = useMissionStore((s) => (vehicle ? hasUnsavedPlan(s, vehicle.id) : false));
+  useEffect(() => {
+    if (ws !== 'plan' || !unsaved) return undefined;
+    setNavigationGuard((path) => {
+      if (path.startsWith('/plan')) return true;
+      useInteractionStore.getState().set({ leavingTo: path });
+      return false;
+    });
+    return () => setNavigationGuard(null);
+  }, [ws, unsaved]);
+
   const toggleCentre = () => {
     if (ws !== 'operate') {
       navigate('/operate');
@@ -223,7 +240,7 @@ export function MainWindow({
           const i = k.vehicles.findIndex((v) => v.id === k.vehicle?.id);
           const next = k.vehicles[(i + 1) % k.vehicles.length];
           if (k.t?.armed && k.t.link.state !== 'lost') setSwitcherOpen(true);
-          else if (next) select(next.id);
+          else if (next) requestSelect(next.id);
         }
         return;
       }
@@ -314,6 +331,7 @@ export function MainWindow({
         armed={t ? <ArmedStatus t={t} /> : undefined}
         alertCount={active.length}
         onAlertCentre={toggleCentre}
+        onClose={requestQuit}
       />
       {top && (
         <AlertBar
@@ -365,6 +383,7 @@ export function MainWindow({
           vehicles={vehicles}
           telemetry={fleetT}
           selectedId={vehicle?.id ?? null}
+          // The switcher confirms switching away from an armed vehicle itself (GLB-08).
           onSelect={select}
           onOpenRoster={() => {
             setSwitcherOpen(false);
@@ -383,6 +402,7 @@ export function MainWindow({
           }
         />
       </div>
+      <GlobalDialogs />
     </div>
   );
 }

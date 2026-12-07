@@ -74,7 +74,11 @@ test('armed: failsafe fields are read-only and writes need hold-to-confirm', asy
   await page.mouse.down();
   await page.waitForTimeout(1700);
   await page.mouse.up();
-  await expect(pending.getByText('No pending changes')).toBeVisible();
+  // Failsafe actions are locked while armed: that one is rejected and stays pending (DLG-06).
+  const failed = page.getByRole('dialog', { name: 'Parameter write failed' });
+  await expect(failed.getByText(/rejected 1 of 3/)).toBeVisible();
+  await failed.getByRole('button', { name: 'Retry when disarmed' }).click();
+  await expect(pending.getByText('BATT_FS_CRT_ACT')).toBeVisible();
   await expect(page.getByRole('row', { name: /BATT_CAPACITY/ }).getByText('5200')).toBeVisible();
 });
 

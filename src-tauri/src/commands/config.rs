@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 
 use tauri::{AppHandle, State};
 
-use crate::config::{CONFIGURABLE, ConfigService, Param, VehicleSetup, seed_draft};
+use crate::config::{
+    CONFIGURABLE, ConfigService, Param, VehicleSetup, WriteResult, seed_draft, write_results,
+};
 use crate::error::{Error, Result};
 use crate::storage::Storage;
 use crate::vehicle::service::VehicleService;
@@ -41,15 +43,33 @@ pub fn config_draft_save(
     db.param_draft_save(vehicle_id, &draft)
 }
 
+/// Parameters read back plus the result of each write.
+#[derive(serde::Serialize)]
+pub struct WriteOutcome {
+    params: Vec<Param>,
+    results: Vec<WriteResult>,
+}
+
 #[tauri::command]
 pub fn config_params_write(
     cfg: State<'_, ConfigService>,
+    vehicles: State<'_, VehicleService>,
     vehicle_id: &str,
     values: BTreeMap<String, f64>,
-) -> Vec<Param> {
+) -> WriteOutcome {
     // Each PARAM_SET is acknowledged in turn; the simulator answers at once.
     std::thread::sleep(std::time::Duration::from_millis(300));
-    cfg.write(vehicle_id, &values)
+    let armed = vehicles.telemetry(vehicle_id).is_ok_and(|t| t.armed);
+    let results = write_results(&values, armed);
+    let accepted: BTreeMap<String, f64> = results
+        .iter()
+        .filter(|r| r.ok)
+        .map(|r| (r.name.clone(), r.value))
+        .collect();
+    WriteOutcome {
+        params: cfg.write(vehicle_id, &accepted),
+        results,
+    }
 }
 
 #[tauri::command]

@@ -18,6 +18,8 @@ interface MissionState {
   diveLogs: Record<string, DiveLog>;
   checklists: Record<string, Checklist>;
   drafts: Record<string, MissionDraft>;
+  /** Last saved copy of each draft; a draft that differs has unsaved edits (DLG-05). */
+  saved: Record<string, MissionDraft>;
   transfers: Record<string, MissionTransfer>;
   setMission: (vehicleId: string, m: Mission) => void;
   setDiveLog: (vehicleId: string, d: DiveLog) => void;
@@ -34,11 +36,13 @@ export const useMissionStore = create<MissionState>()((set) => ({
   diveLogs: {},
   checklists: {},
   drafts: {},
+  saved: {},
   transfers: {},
   setMission: (vehicleId, m) => set((s) => ({ byVehicle: { ...s.byVehicle, [vehicleId]: m } })),
   setDiveLog: (vehicleId, d) => set((s) => ({ diveLogs: { ...s.diveLogs, [vehicleId]: d } })),
   setChecklist: (vehicleId, c) => set((s) => ({ checklists: { ...s.checklists, [vehicleId]: c } })),
-  setDraft: (d) => set((s) => ({ drafts: { ...s.drafts, [d.vehicleId]: d } })),
+  setDraft: (d) =>
+    set((s) => ({ drafts: { ...s.drafts, [d.vehicleId]: d }, saved: { ...s.saved, [d.vehicleId]: d } })),
   editDraft: (vehicleId, items) =>
     set((s) => {
       const d = s.drafts[vehicleId];
@@ -53,3 +57,7 @@ export const useMissionStore = create<MissionState>()((set) => ({
       return { transfers };
     }),
 }));
+
+/** Plan edits not yet saved for a vehicle (edited since the last Save or load). */
+export const hasUnsavedPlan = (s: { drafts: Record<string, MissionDraft>; saved: Record<string, MissionDraft> }, id: string) =>
+  !!s.drafts[id] && s.drafts[id] !== s.saved[id];

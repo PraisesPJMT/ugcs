@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { CalibrationProgress, Param, VehicleSetup } from './types';
+import type { CalibrationProgress, Param, ParamWriteResult, Telemetry, VehicleSetup } from './types';
 import { calibratedSetup, simulatedDraft, simulatedParams, simulatedSetup } from './sim/config';
 import { type Unsubscribe } from './vehicles';
 import { isTauri } from './window';
@@ -15,8 +15,11 @@ export interface ConfigBackend {
   /** Pending edits saved in the GCS (name → value). */
   getDraft(vehicleId: string): Promise<Record<string, number>>;
   saveDraft(vehicleId: string, draft: Record<string, number>): Promise<void>;
-  /** Writes values to the vehicle; returns the parameters read back. */
-  writeParams(vehicleId: string, values: Record<string, number>): Promise<Param[]>;
+  /** Writes values to the vehicle; returns the parameters read back and each result. */
+  writeParams(
+    vehicleId: string,
+    values: Record<string, number>,
+  ): Promise<{ params: Param[]; results: ParamWriteResult[] }>;
   getSetup(vehicleId: string): Promise<VehicleSetup | null>;
   /** Starts compass sampling; progress arrives on `onCalibration`. */
   startCalibration(vehicleId: string): Promise<void>;
@@ -31,7 +34,8 @@ const tauriConfig: ConfigBackend = {
   getParams: (vehicleId) => invoke<Param[] | null>('config_params', { vehicleId }),
   getDraft: (vehicleId) => invoke<Record<string, number>>('config_draft_get', { vehicleId }),
   saveDraft: (vehicleId, draft) => invoke('config_draft_save', { vehicleId, draft }),
-  writeParams: (vehicleId, values) => invoke<Param[]>('config_params_write', { vehicleId, values }),
+  writeParams: (vehicleId, values) =>
+    invoke<{ params: Param[]; results: ParamWriteResult[] }>('config_params_write', { vehicleId, values }),
   getSetup: (vehicleId) => invoke<VehicleSetup | null>('config_setup', { vehicleId }),
   startCalibration: (vehicleId) => invoke('config_calibration_start', { vehicleId }),
   cancelCalibration: (vehicleId) => invoke('config_calibration_cancel', { vehicleId }),
@@ -42,6 +46,19 @@ const tauriConfig: ConfigBackend = {
 };
 
 const NOW = Date.UTC(2026, 11, 7, 8, 41, 6);
+
+/**
+ * ArduPilot refuses some parameters while armed in this simulator: failsafe
+ * actions and the frame. Mirrored in `src-tauri/src/config/`.
+ */
+export const lockedWhileArmed = (name: string) =>
+  /_ACT$|^FS_\w+_ENABLE$|^FENCE_ACTION$|^FRAME_/.test(name);
+
+let telemetry: (id: string) => Telemetry | undefined = () => undefined;
+/** Web build: the simulated vehicle backend reports armed state here. */
+export function setConfigTelemetry(fn: (id: string) => Telemetry | undefined) {
+  telemetry = fn;
+}
 /** The simulator configures the reference rotorcraft only. */
 const CONFIGURABLE = 'survey-01';
 /** Sampling pace per compass, fraction per 100 ms tick. */
@@ -68,11 +85,22 @@ function webConfig(): ConfigBackend {
       draft = d;
       return Promise.resolve();
     },
-    writeParams: (_id, values) => {
-      params = params.map((p) =>
-        p.name in values ? { ...p, value: values[p.name] ?? p.value } : p,
+    writeParams: (id, values) => {
+      const armed = telemetry(id)?.armed ?? false;
+      const results: ParamWriteResult[] = Object.entries(values).map(([name, value]) =>
+        armed && lockedWhileArmed(name)
+          ? {
+              name,
+              value,
+              ok: false,
+              reason: 'value locked while armed',
+              code: 'MAV_PARAM_ERROR_READ_ONLY (3)',
+            }
+          : { name, value, ok: true },
       );
-      return later(params);
+      const ok = new Map(results.filter((r) => r.ok).map((r) => [r.name, r.value]));
+      params = params.map((p) => (ok.has(p.name) ? { ...p, value: ok.get(p.name) ?? p.value } : p));
+      return later({ params, results });
     },
     getSetup: (id) => Promise.resolve(id === CONFIGURABLE ? setup : null),
     startCalibration: (vehicleId) => {

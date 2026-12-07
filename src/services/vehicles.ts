@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { isTauri } from './window';
 import { recordLogEvents, setTelemetrySource } from './diagnostics';
+import { setConfigTelemetry } from './config';
 import { commandEvents } from './sim/diagnostics';
 import {
   loadScenario,
@@ -96,6 +97,7 @@ function scenarioBackend(): VehicleBackend {
   ].slice(0, FLEET.length);
   const byId = (id: string) => fleet.find((f) => f.vehicle.id === id);
   setTelemetrySource((id) => byId(id)?.telemetry);
+  setConfigTelemetry((id) => byId(id)?.telemetry);
   let alerts = scenario.alerts;
   const alertSubs = new Set<(a: Alert[]) => void>();
   return {

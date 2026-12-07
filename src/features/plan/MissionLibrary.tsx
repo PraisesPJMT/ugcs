@@ -15,6 +15,7 @@ import {
 import { Icon } from '@/ui/icons';
 import { cx } from '@/ui/cx';
 import { missionBackend } from '@/services/missions';
+import { requestSelect } from '@/features/dialogs/actions';
 import type { LibraryEntry, VehicleCategory } from '@/services/types';
 import { useMissionStore } from '@/state/mission';
 import { useVehiclesStore } from '@/state/vehicles';
@@ -64,7 +65,6 @@ export function MissionLibrary({ onOpenInPlan }: { onOpenInPlan: () => void }) {
   const vehicles = useVehiclesStore((s) => s.vehicles);
   const transfers = useMissionStore((s) => s.transfers);
   const drafts = useMissionStore((s) => s.drafts);
-  const select = useVehiclesStore((s) => s.select);
 
   // Reload when a transfer finishes (status column changes).
   const finished = Object.values(transfers).filter((t) => t.state === 'done').length;
@@ -308,9 +308,7 @@ export function MissionLibrary({ onOpenInPlan }: { onOpenInPlan: () => void }) {
               disabled={!target}
               title={target ? undefined : 'Only missions on a connected vehicle open in Plan'}
               onClick={() => {
-                if (!target) return;
-                select(target.id);
-                onOpenInPlan();
+                if (target) requestSelect(target.id, onOpenInPlan);
               }}
             >
               Open in Plan

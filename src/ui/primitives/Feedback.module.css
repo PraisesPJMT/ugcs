@@ -189,6 +189,34 @@
 .dialog.critical {
   border-color: var(--ugcs-status-critical-fg);
 }
+/* Dialog sheet (109:6786): 3 px status rule on top; flat otherwise. */
+.ruleCaution {
+  border-top: 3px solid var(--ugcs-status-caution-fill);
+}
+.ruleWarning {
+  border-top: 3px solid var(--ugcs-status-warning-fill);
+}
+.ruleCritical {
+  border-top: 3px solid var(--ugcs-status-critical-fill);
+}
+.dialogIcon {
+  flex-shrink: 0;
+  color: var(--ugcs-text-primary);
+}
+.dialogIcon.caution {
+  color: var(--ugcs-status-caution-fg);
+}
+.dialogIcon.warning {
+  color: var(--ugcs-status-warning-fg);
+}
+.dialogIcon.critical {
+  color: var(--ugcs-status-critical-fg);
+}
+/* Custom footers sit under a hairline (dialog sheet). */
+.dialogFooterRule {
+  border-top: 1px solid var(--ugcs-border-hairline);
+  margin-top: var(--ugcs-space-12);
+}
 .dialogHeader {
   display: flex;
   align-items: center;

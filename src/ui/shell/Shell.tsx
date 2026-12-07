@@ -78,6 +78,8 @@ export interface TitleBarProps {
   armed?: ReactNode;
   alertCount?: number;
   onAlertCentre?: () => void;
+  /** Close request (the main window asks first while vehicles are armed). */
+  onClose?: () => void;
 }
 
 /**
@@ -93,6 +95,7 @@ export function TitleBar({
   armed,
   alertCount = 0,
   onAlertCentre,
+  onClose,
 }: TitleBarProps) {
   return (
     <header className={styles.titleBar} data-tauri-drag-region>
@@ -115,13 +118,19 @@ export function TitleBar({
         onClick={onAlertCentre}
       />
       <span className={styles.separator} />
-      <WindowControls />
+      <WindowControls {...(onClose ? { onClose } : {})} />
     </header>
   );
 }
 
 /** Minimise · maximise · close (frameless windows draw their own). */
-export function WindowControls({ closeLabel = 'Close window' }: { closeLabel?: string }) {
+export function WindowControls({
+  closeLabel = 'Close window',
+  onClose,
+}: {
+  closeLabel?: string;
+  onClose?: () => void;
+}) {
   return (
     <div className={styles.windowControls}>
       <button
@@ -144,7 +153,7 @@ export function WindowControls({ closeLabel = 'Close window' }: { closeLabel?: s
         type="button"
         className={cx(styles.windowButton, styles.close)}
         aria-label={closeLabel}
-        onClick={() => void windowControls.close()}
+        onClick={() => (onClose ? onClose() : void windowControls.close())}
       >
         <Icon name="x" style={{ width: 14, height: 14 }} />
       </button>
