@@ -14,6 +14,24 @@
   border: 1px solid var(--ugcs-border-strong);
   color: var(--ugcs-text-primary);
 }
+/* Clickable tile (opens its detail popover, GLB-15). */
+.interactive {
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.interactive:hover {
+  background: var(--ugcs-surface-hover);
+}
+.interactive:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
+.open {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
 .caution {
   border-color: var(--ugcs-status-caution-fill);
 }

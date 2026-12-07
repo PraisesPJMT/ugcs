@@ -44,3 +44,33 @@
   border: 0;
   background: var(--ugcs-border-hairline);
 }
+
+/* Grouped menus with a filter field (Figma: Mode selector OPS-09 76:14978) */
+.group {
+  padding: var(--ugcs-space-8) 0 var(--ugcs-space-4) var(--ugcs-space-12);
+  color: var(--ugcs-text-muted);
+  cursor: default;
+}
+.reason {
+  padding: var(--ugcs-space-4) var(--ugcs-space-12) var(--ugcs-space-8);
+  color: var(--ugcs-text-subtle);
+  cursor: default;
+}
+.searchMenu {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ugcs-space-4) 0;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.search {
+  padding: var(--ugcs-space-4) var(--ugcs-space-8);
+}
+.search > * {
+  width: 100%;
+}
+.searchMenu .menu {
+  padding: 0;
+  border: 0;
+  outline: none;
+}

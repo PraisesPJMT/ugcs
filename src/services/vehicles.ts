@@ -100,12 +100,15 @@ function scenarioBackend(): VehicleBackend {
       alertSubs.add(cb);
       return Promise.resolve(() => alertSubs.delete(cb));
     },
-    command: (_vehicleId, command) =>
+    command: (_vehicleId, command, arg) =>
       new Promise((resolve) =>
-        window.setTimeout(
-          () => resolve({ command, state: 'accepted', text: LABELS[command] ?? 'Accepted' }),
-          300,
-        ),
+        window.setTimeout(() => {
+          const text =
+            command === 'set-mode' && arg
+              ? `Mode ${arg.split(' · ')[1] ?? arg} accepted`
+              : (LABELS[command] ?? 'Accepted');
+          resolve({ command, state: 'accepted', text });
+        }, 300),
       ),
     reconnect: () => Promise.resolve(),
     acknowledgeAlert: (alertId) => {

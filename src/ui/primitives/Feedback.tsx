@@ -122,9 +122,16 @@ export function Toast({ level, title, body, onDismiss, timeoutMs = 6000 }: Toast
   );
 }
 
-export function ToastStack({ children }: { children: ReactNode }) {
+export function ToastStack({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  /** Positions the stack in its host (Operate: top-right of the map, Figma 76:14956). */
+  className?: string | undefined;
+}) {
   return (
-    <div className={styles.toastStack} aria-live="polite">
+    <div className={cx(styles.toastStack, className)} aria-live="polite">
       {children}
     </div>
   );

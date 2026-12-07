@@ -437,7 +437,9 @@ impl VehicleAdapter for SimulatedVehicle {
                 | CommandKind::Surface
                 | CommandKind::Start
                 | CommandKind::Dive
-                | CommandKind::Transition => (true, "Accepted"),
+                | CommandKind::Transition
+                | CommandKind::SetRoi
+                | CommandKind::SetHome => (true, "Accepted"),
             }
         };
         CommandResult {

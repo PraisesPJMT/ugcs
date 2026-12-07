@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cx } from '../cx';
 import { Icon } from '../icons';
+import { SearchField } from './Field';
 import styles from './Menu.module.css';
 
 export interface MenuItemDef<V extends string = string> {
@@ -10,6 +11,10 @@ export interface MenuItemDef<V extends string = string> {
   disabled?: boolean;
   /** Draw a divider above this item. */
   divider?: boolean;
+  /** Group heading drawn above the first item of each group (OPS-09 modes). */
+  group?: string;
+  /** Why a disabled item is unavailable, shown under it ("Stabilize needs an RC link"). */
+  reason?: string;
 }
 
 export interface MenuProps<V extends string> {
@@ -21,6 +26,8 @@ export interface MenuProps<V extends string> {
   role?: 'listbox' | 'menu';
   id?: string;
   'aria-label'?: string | undefined;
+  /** Filter field at the top; typing narrows the items by label. */
+  search?: { placeholder: string; shortcut?: string } | undefined;
 }
 
 /**
@@ -34,9 +41,13 @@ export function Menu<V extends string>({
   onClose,
   role = 'menu',
   id,
+  search,
   ...aria
 }: MenuProps<V>) {
-  const enabled = items.filter((i) => !i.disabled);
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const shown = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
+  const enabled = shown.filter((i) => !i.disabled);
   const [active, setActive] = useState(() =>
     Math.max(
       0,
@@ -44,7 +55,11 @@ export function Menu<V extends string>({
     ),
   );
   const ref = useRef<HTMLUListElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  const searchRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (search) searchRef.current?.querySelector('input')?.focus();
+    else ref.current?.focus();
+  }, [search]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown') setActive((a) => (a + 1) % enabled.length);
@@ -55,6 +70,7 @@ export function Menu<V extends string>({
       const item = enabled[active];
       if (item) onSelect(item.value);
     } else if (e.key === 'Escape' || e.key === 'Tab') onClose?.();
+    else if (search) return;
     else {
       const i = enabled.findIndex((it) => it.shortcut?.toLowerCase() === e.key.toLowerCase());
       if (i >= 0 && enabled[i]) onSelect(enabled[i].value);
@@ -63,8 +79,8 @@ export function Menu<V extends string>({
     e.preventDefault();
   };
 
-  const activeValue = enabled[active]?.value;
-  return (
+  const activeValue = enabled[Math.min(active, enabled.length - 1)]?.value;
+  const list = (
     <ul
       ref={ref}
       id={id}
@@ -73,12 +89,22 @@ export function Menu<V extends string>({
       className={styles.menu}
       aria-activedescendant={activeValue ? `${id ?? 'menu'}-${activeValue}` : undefined}
       onKeyDown={onKey}
-      {...aria}
+      {...(search ? {} : aria)}
     >
-      {items.map((item) => {
+      {shown.map((item, n) => {
         const isSel = item.value === selected;
+        const header = item.group && item.group !== shown[n - 1]?.group ? item.group : null;
         return [
           item.divider && <hr key={`${item.value}-div`} className={styles.divider} />,
+          header && (
+            <li
+              key={`${item.value}-group`}
+              role="presentation"
+              className={cx(styles.group, 'ugcs-type-label-instrument')}
+            >
+              {header}
+            </li>
+          ),
           <li
             key={item.value}
             id={`${id ?? 'menu'}-${item.value}`}
@@ -100,8 +126,41 @@ export function Menu<V extends string>({
               <span className={cx(styles.shortcut, 'ugcs-type-readout-xs')}>{item.shortcut}</span>
             )}
           </li>,
+          item.disabled && item.reason && (
+            <li
+              key={`${item.value}-reason`}
+              role="presentation"
+              className={cx(styles.reason, 'ugcs-type-body-dense')}
+            >
+              {item.reason}
+            </li>
+          ),
         ];
       })}
     </ul>
+  );
+  if (!search) return list;
+  return (
+    <div className={styles.searchMenu} role="group" {...aria}>
+      <div
+        ref={searchRef}
+        className={styles.search}
+        onKeyDown={(e) => {
+          if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Home', 'End'].includes(e.key)) onKey(e);
+        }}
+      >
+        <SearchField
+          value={query}
+          onChange={(v) => {
+            setQuery(v);
+            setActive(0);
+          }}
+          placeholder={search.placeholder}
+          label={search.placeholder}
+          {...(search.shortcut ? { shortcut: search.shortcut } : {})}
+        />
+      </div>
+      {list}
+    </div>
   );
 }

@@ -63,6 +63,19 @@ export interface VehicleInfo {
   description: string;
   firmware: string;
   capabilities: Capability[];
+  /** Flight/drive modes the autopilot offers, grouped as in the mode selector (OPS-09). */
+  modes?: VehicleMode[];
+}
+
+export interface VehicleMode {
+  /** Sent with set-mode, e.g. "AUTO · Mission" (matches Telemetry.mode). */
+  id: string;
+  label: string;
+  /** "AUTO", "ASSISTED", "RETURN · HOLD", "MANUAL" */
+  group: string;
+  available: boolean;
+  /** Why it is unavailable ("Stabilize needs an RC link"). */
+  reason?: string;
 }
 
 export type LinkStateKind = 'connected' | 'degraded' | 'lost';
@@ -100,7 +113,16 @@ export interface Telemetry {
   climbRate: number | null;
   courseOverGround: number | null;
   throttlePct: number;
-  battery: { pct: number; voltage: number; remainingS: number } | null;
+  battery: {
+    pct: number;
+    voltage: number;
+    remainingS: number;
+    currentA?: number;
+    consumedMah?: number;
+    cells?: number;
+    /** Voltage at which the battery failsafe trips, and its action. */
+    failsafe?: { voltage: number; action: string };
+  } | null;
   gnss: { fix: string; sats: number; hdop: number } | null;
   wind: { speed: number; gust: number; dir: number } | null;
   /** Commanded values (magenta). */
@@ -251,6 +273,8 @@ export type CommandKind =
   | 'start'
   | 'dive'
   | 'transition'
+  | 'set-roi'
+  | 'set-home'
   | 'emergency-stop';
 
 export interface CommandResult {

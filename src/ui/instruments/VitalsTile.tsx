@@ -18,6 +18,10 @@ export interface VitalsTileProps {
   level?: VitalLevel | undefined;
   /** Frozen after link loss: all text text/subtle, bar border/strong. */
   stale?: boolean | undefined;
+  /** Opens the tile's detail popover (GLB-15); the tile becomes a button. */
+  onOpen?: (() => void) | undefined;
+  /** True while its detail popover is open. */
+  open?: boolean | undefined;
 }
 
 /**
@@ -33,11 +37,27 @@ export function VitalsTile({
   bar,
   level = 'nominal',
   stale,
+  onOpen,
+  open,
 }: VitalsTileProps) {
+  const Root = onOpen ? 'button' : 'div';
   return (
-    <div
-      className={cx(styles.tile, level !== 'nominal' && styles[level], stale && styles.stale)}
-      role="group"
+    <Root
+      {...(onOpen
+        ? {
+            type: 'button' as const,
+            onClick: onOpen,
+            'aria-expanded': !!open,
+            'aria-haspopup': 'dialog' as const,
+          }
+        : { role: 'group' })}
+      className={cx(
+        styles.tile,
+        onOpen && styles.interactive,
+        open && styles.open,
+        level !== 'nominal' && styles[level],
+        stale && styles.stale,
+      )}
       aria-label={`${label}: ${value ?? 'no data'}${unit ? ` ${unit}` : ''}${meta ? `, ${meta}` : ''}${level !== 'nominal' ? `, ${level}` : ''}`}
     >
       <div className={styles.header}>
@@ -59,7 +79,7 @@ export function VitalsTile({
           />
         </div>
       )}
-    </div>
+    </Root>
   );
 }
 

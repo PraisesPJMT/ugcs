@@ -822,3 +822,93 @@ function linkLostRows(v: VehicleInfo, m: Mission, t: Telemetry): SpineRow[] {
   });
   return rows;
 }
+
+/* ---------- Vitals detail popover (GLB-15 v2) ---------- */
+
+export interface TileDetail {
+  title: string;
+  rows: [string, string][];
+  action?: { label: string; route: string };
+}
+
+/** Detail rows for a vitals tile, from the same telemetry it summarises. */
+export function tileDetail(id: string, t: Telemetry): TileDetail | null {
+  const x = t.extra ?? {};
+  switch (id) {
+    case 'battery': {
+      const b = t.battery;
+      if (!b) return null;
+      const rows: [string, string][] = [
+        ['Remaining', `${Math.round(b.pct)} % · ${clock(b.remainingS)} min`],
+        ['Voltage', `${b.voltage.toFixed(1)} V${b.cells ? ` (${b.cells}S)` : ''}`],
+      ];
+      if (b.currentA !== undefined) rows.push(['Current', `${b.currentA.toFixed(1)} A`]);
+      if (b.consumedMah !== undefined)
+        rows.push(['Consumed', `${b.consumedMah.toLocaleString('en-GB')} mAh`]);
+      if (b.failsafe)
+        rows.push(['Failsafe at', `${b.failsafe.voltage.toFixed(1)} V → ${b.failsafe.action}`]);
+      return {
+        title: x.batteryPacks && x.batteryPacks > 1 ? 'Power · Batteries' : 'Power · Battery 1',
+        rows,
+        action: { label: 'Open power setup', route: '/configure' },
+      };
+    }
+    case 'link':
+      return {
+        title: `Link · ${t.link.transport}`,
+        rows: [
+          ['RSSI', `${signed(t.link.rssiDbm)} dBm`],
+          ['Packet loss', `${t.link.lossPct.toFixed(1)} %`],
+          ['Latency', `${t.link.latencyMs} ms`],
+          ['Quality', `${t.link.qualityPct} %`],
+        ],
+        action: { label: 'Open link manager', route: '/settings' },
+      };
+    case 'gnss':
+      return t.gnss
+        ? {
+            title: 'GNSS · Receiver 1',
+            rows: [
+              ['Fix', t.gnss.fix],
+              ['Satellites', String(t.gnss.sats)],
+              ['HDOP', t.gnss.hdop.toFixed(1)],
+            ],
+            action: { label: 'Open sensor setup', route: '/configure' },
+          }
+        : null;
+    case 'wind':
+      return t.wind
+        ? {
+            title: 'Wind · estimated',
+            rows: [
+              ['Speed', `${t.wind.speed.toFixed(1)} m/s`],
+              ['Gust', `${t.wind.gust.toFixed(1)} m/s`],
+              ['From', `${String(Math.round(t.wind.dir)).padStart(3, '0')}°`],
+            ],
+          }
+        : null;
+    case 'fuel':
+      return x.fuel
+        ? {
+            title: `Fuel · ${x.fuel.source}`,
+            rows: [
+              ['Remaining', `${Math.round(x.fuel.pct)} %`],
+              ['Endurance', clock(x.fuel.remainingS)],
+            ],
+          }
+        : null;
+    case 'tether':
+      return x.tether
+        ? {
+            title: 'Tether',
+            rows: [
+              ['Paid out', `${Math.round(x.tether.paidOutM)} m`],
+              ['Length', `${x.tether.lengthM} m`],
+              ['Remaining', `${Math.round(x.tether.lengthM - x.tether.paidOutM)} m`],
+            ],
+          }
+        : null;
+    default:
+      return null;
+  }
+}

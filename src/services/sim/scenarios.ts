@@ -7,6 +7,7 @@ import type {
   MissionItem,
   Telemetry,
   VehicleInfo,
+  VehicleMode,
 } from '../types';
 
 /**
@@ -35,6 +36,65 @@ const at = (x: number, y: number) => {
 const atTall = (x: number, y: number) => at(x, y - 16);
 
 const T0 = Date.UTC(2026, 11, 7, 8, 41, 6);
+
+type ModeRow = [group: string, label: string, reason?: string];
+const modes = (rows: ModeRow[]): VehicleMode[] =>
+  rows.map(([group, label, reason]) => ({
+    id: `${group.split(' · ')[0] ?? group} · ${label}`,
+    label,
+    group,
+    available: !reason,
+    ...(reason ? { reason } : {}),
+  }));
+
+const COPTER_MODES = modes([
+  ['AUTO', 'Mission'],
+  ['AUTO', 'Guided'],
+  ['ASSISTED', 'Loiter'],
+  ['ASSISTED', 'Position hold'],
+  ['ASSISTED', 'Altitude hold'],
+  ['RETURN · HOLD', 'Return to launch'],
+  ['RETURN · HOLD', 'Land'],
+  ['RETURN · HOLD', 'Brake'],
+  ['MANUAL', 'Stabilize', 'Stabilize needs an RC link'],
+]);
+const PLANE_MODES = modes([
+  ['AUTO', 'Mission'],
+  ['AUTO', 'Guided'],
+  ['ASSISTED', 'Loiter'],
+  ['ASSISTED', 'Cruise'],
+  ['ASSISTED', 'FBW A'],
+  ['RETURN · HOLD', 'Return to launch'],
+  ['RETURN · HOLD', 'Circle'],
+  ['MANUAL', 'Manual', 'Manual needs an RC link'],
+]);
+const VTOL_MODES = modes([
+  ['AUTO', 'Mission'],
+  ['AUTO', 'Guided'],
+  ['ASSISTED', 'Loiter'],
+  ['ASSISTED', 'QHover'],
+  ['ASSISTED', 'QLoiter'],
+  ['RETURN · HOLD', 'Return to launch'],
+  ['RETURN · HOLD', 'QRTL'],
+  ['RETURN · HOLD', 'QLand'],
+  ['MANUAL', 'Manual', 'Manual needs an RC link'],
+]);
+const ROVER_MODES = modes([
+  ['AUTO', 'Mission'],
+  ['AUTO', 'Guided'],
+  ['ASSISTED', 'Hold'],
+  ['ASSISTED', 'Steering'],
+  ['RETURN · HOLD', 'Return to start'],
+  ['RETURN · HOLD', 'Smart return'],
+  ['MANUAL', 'Manual'],
+]);
+const SUB_MODES = modes([
+  ['MANUAL', 'Manual'],
+  ['MANUAL', 'Stabilize'],
+  ['MANUAL', 'Depth hold'],
+  ['ASSISTED', 'Position hold', 'Position hold needs a DVL velocity lock'],
+  ['RETURN · HOLD', 'Surface'],
+]);
 
 const AIR_CAPS: Capability[] = [
   'attitude',
@@ -174,7 +234,15 @@ function baseTelemetry(id: string): Telemetry {
     climbRate: 0.4,
     courseOverGround: 2,
     throttlePct: 46,
-    battery: { pct: 72, voltage: 22.8, remainingS: 700 },
+    battery: {
+      pct: 72,
+      voltage: 22.8,
+      remainingS: 700,
+      currentA: 14.2,
+      consumedMah: 1840,
+      cells: 6,
+      failsafe: { voltage: 20, action: 'RTL' },
+    },
     gnss: { fix: 'RTK fixed', sats: 18, hdop: 0.7 },
     wind: { speed: 9.8, gust: 12.1, dir: 250 },
     target: { speed: 12, alt: 60, heading: 92 },
@@ -204,6 +272,7 @@ function rotorcraft(): Scenario {
     description: 'Multirotor · ArduPilot',
     firmware: 'ArduCopter 4.5.7',
     capabilities: AIR_CAPS,
+    modes: COPTER_MODES,
   };
   return {
     vehicle,
@@ -259,6 +328,7 @@ function fixedWing(): Scenario {
     description: 'Fixed-wing · PX4',
     firmware: 'PX4 1.15.2',
     capabilities: [...AIR_CAPS, 'airspeed-sensor'],
+    modes: PLANE_MODES,
   };
   const p = (seq: number) => {
     const xy = FW_ROUTE[seq];
@@ -330,6 +400,7 @@ function vtol(): Scenario {
     description: 'Quadplane VTOL · ArduPilot',
     firmware: 'ArduPlane 4.5.7',
     capabilities: [...AIR_CAPS, 'vtol-transition', 'lift-battery', 'cmd.transition'],
+    modes: VTOL_MODES,
   };
   const route: Record<number, [number, number]> = {
     1: [680, 600],
@@ -433,6 +504,7 @@ function ugv(): Scenario {
     profile: 'ugv',
     description: 'Wheeled UGV · ArduPilot Rover',
     firmware: 'ArduRover 4.5.7',
+    modes: ROVER_MODES,
     capabilities: [
       'heading',
       'groundspeed',
@@ -557,6 +629,7 @@ function rov(): Scenario {
     profile: 'rov',
     description: 'ROV · ArduSub · tethered',
     firmware: 'ArduSub 4.5.3',
+    modes: SUB_MODES,
     capabilities: [
       'attitude',
       'heading',

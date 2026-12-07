@@ -31,9 +31,11 @@ import { cx } from '@/ui/cx';
 import { defaultLayoutFor, useLayoutStore } from '@/state/layout';
 import { VideoTile } from '@/ui/video';
 import { feedsFor, gimbalHud, usePayloadStore } from '@/state/payload';
-import type { Alert, DiveLog, Mission, Telemetry, VehicleInfo } from '@/services/types';
+import type { Alert, CommandKind, DiveLog, Mission, Telemetry, VehicleInfo } from '@/services/types';
+import { navigate } from '@/app/router';
 import { utc } from './format';
 import { FailsafePanel } from './FailsafePanel';
+import { MapContextLayer, OperateToasts, TileDetailPopover } from './Overlays';
 import { LocalPositionView } from './LocalPositionView';
 import { PROFILES } from './profiles';
 import {
@@ -44,7 +46,9 @@ import {
   speedRibbon,
   verticalRibbon,
   vitals,
+  tileDetail,
   waypointMarkers,
+  type VitalSpec,
 } from './model';
 import styles from './Operate.module.css';
 
@@ -57,6 +61,8 @@ export interface OperateMapProps {
   /** Failsafe panel actions (DLG-04); the panel shows until its alert is acknowledged. */
   onLandHere?: () => void;
   onAcknowledgeAlert?: (id: string) => void;
+  /** Point commands from the map context menu (guided go-to, ROI, set home). */
+  onCommand?: (command: CommandKind, arg?: string) => void;
 }
 
 /** Camera footprint drawn in Figma relative to the vehicle (design px offsets). */
@@ -97,7 +103,10 @@ export function OperateMap({
   alerts,
   onLandHere,
   onAcknowledgeAlert,
+  onCommand,
 }: OperateMapProps) {
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = detailId ? tileDetail(detailId, t) : null;
   const fs = t.extra?.failsafe;
   const fsAlert = fs
     ? alerts.find(
@@ -126,18 +135,41 @@ export function OperateMap({
           height={avail.h}
         />
       ) : (
-        <MapStage vehicle={vehicle} telemetry={t} mission={mission} />
+        <MapStage
+          vehicle={vehicle}
+          telemetry={t}
+          mission={mission}
+          onCommand={(c, arg) => onCommand?.(c, arg)}
+        />
       )}
 
       {tiles.length > 0 && (
         <div className={cx(styles.overlay, styles.vitals)}>
           <VitalsStack>
             {tiles.map(({ id, ...tile }) => (
-              <VitalsTile key={id} {...tile} />
+              <VitalsTile
+                key={id}
+                {...tile}
+                open={detailId === id}
+                onOpen={
+                  tileDetail(id, t) ? () => setDetailId((d) => (d === id ? null : id)) : undefined
+                }
+              />
             ))}
           </VitalsStack>
         </div>
       )}
+
+      {detail && detailId && (
+        <TileDetailPopover
+          detail={detail}
+          top={tileTop(tiles, detailId)}
+          onAction={(route) => navigate(route)}
+          onClose={() => setDetailId(null)}
+        />
+      )}
+
+      <OperateToasts />
 
       {inset && feed && (
         <div
@@ -183,11 +215,14 @@ function MapStage({
   vehicle,
   telemetry: t,
   mission,
+  onCommand,
 }: {
   vehicle: VehicleInfo;
   telemetry: Telemetry;
   mission: Mission | undefined;
+  onCommand: (command: CommandKind, arg?: string) => void;
 }) {
+  const ll = ([lon, lat]: [number, number]) => `${lat.toFixed(7)},${lon.toFixed(7)}`;
   const [follow, setFollow] = useState(false);
   const lost = t.link.state === 'lost';
   const paths = useMemo(() => (mission ? missionPaths(mission) : undefined), [mission]);
@@ -227,6 +262,14 @@ function MapStage({
           />
         </MapMarker>
         <FollowVehicle on={follow} lngLat={[t.lon, t.lat]} />
+        <MapContextLayer
+          vehicle={vehicle}
+          telemetry={t}
+          mission={mission}
+          onGoto={(p) => onCommand('goto', ll(p))}
+          onRoi={(p) => onCommand('set-roi', ll(p))}
+          onSetHome={(p) => onCommand('set-home', ll(p))}
+        />
         <div className={cx(styles.overlay, styles.controls)}>
           <MapControlGroup onCentre={() => setFollow(true)} />
         </div>
@@ -348,4 +391,14 @@ function Instruments({ vehicle, telemetry: t, mission, avail, speed, vertical }:
       </ResizablePanel>
     </>
   );
+}
+
+/** Top of a tile inside the stage: tiles are 94 px with a bar, 82 without, 8 px apart. */
+function tileTop(tiles: VitalSpec[], id: string): number {
+  let y = 16;
+  for (const tile of tiles) {
+    if (tile.id === id) return y;
+    y += (tile.bar !== undefined ? 94 : 82) + 8;
+  }
+  return 16;
 }

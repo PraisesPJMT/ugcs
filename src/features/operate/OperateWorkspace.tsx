@@ -11,6 +11,14 @@ import { Spinner } from '@/ui/primitives';
 import { DiveLogPanel } from './DiveLogPanel';
 import { MissionSpinePanel } from './MissionSpinePanel';
 import { PROFILES } from './profiles';
+import { ModeSelector } from './Overlays';
+
+/** Point commands confirmed with a toast (the command status shows the rest). */
+const TOASTS: Partial<Record<CommandKind, string>> = {
+  goto: 'Guided go-to accepted',
+  'set-roi': 'Camera pointed at ROI',
+  'set-home': 'Home position updated',
+};
 import { OperateMap } from './OperateMap';
 import { has } from './model';
 import styles from './Operate.module.css';
@@ -24,6 +32,8 @@ export function OperateWorkspace() {
   const alerts = useAlertsStore((s) => s.alerts);
   const [status, setStatus] = useState<CommandResult | null>(null);
   const [paused, setPaused] = useState(false);
+  const [modeOpen, setModeOpen] = useState(false);
+  const pushToast = useAlertsStore((st) => st.pushToast);
 
   if (!vehicle || !telemetry) {
     return (
@@ -33,16 +43,19 @@ export function OperateWorkspace() {
     );
   }
   const lost = telemetry.link.state === 'lost';
-  const run = (command: CommandKind) => () => {
+  const send = (command: CommandKind, arg?: string) => {
     setStatus({ command, state: 'sending', text: 'Sending…' });
     void vehicleBackend()
-      .command(vehicle.id, command)
+      .command(vehicle.id, command, arg)
       .then((r) => {
         setStatus(r);
+        if (r.state === 'accepted' && TOASTS[command])
+          pushToast({ level: 'nominal', title: TOASTS[command] ?? r.text, body: r.text });
         if (r.state === 'accepted' && (command === 'pause' || command === 'resume'))
           setPaused(command === 'pause');
       });
   };
+  const run = (command: CommandKind) => () => send(command);
   const commands: VehicleCommand[] = PROFILES[vehicle.profile].commands
     .filter((c) => has(vehicle, c.cap))
     .map((c) => ({
@@ -62,6 +75,14 @@ export function OperateWorkspace() {
 
   return (
     <div className={styles.workspace}>
+      {modeOpen && !lost && (
+        <ModeSelector
+          vehicle={vehicle}
+          telemetry={telemetry}
+          onSelect={(id) => send('set-mode', id)}
+          onClose={() => setModeOpen(false)}
+        />
+      )}
       <div className={styles.regions}>
         <OperateMap
           vehicle={vehicle}
@@ -71,6 +92,7 @@ export function OperateWorkspace() {
           alerts={alerts}
           onLandHere={run('land')}
           onAcknowledgeAlert={(id) => void vehicleBackend().acknowledgeAlert(id)}
+          onCommand={send}
         />
         {diveLog && !has(vehicle, 'mission') && (
           <DiveLogPanel
@@ -102,7 +124,7 @@ export function OperateWorkspace() {
       <VehicleControlBar
         mode={lost ? 'MODE —' : telemetry.mode}
         modeState={lost ? 'unknown' : 'engaged'}
-        onModeMenu={() => undefined}
+        onModeMenu={vehicle.modes?.length ? () => setModeOpen((o) => !o) : undefined}
         onOverflow={() => undefined}
         armed={lost ? 'unknown' : telemetry.armed ? 'armed' : 'disarmed'}
         armCommand={

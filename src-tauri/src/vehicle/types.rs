@@ -309,6 +309,8 @@ pub enum CommandKind {
     Start,
     Dive,
     Transition,
+    SetRoi,
+    SetHome,
     EmergencyStop,
 }
 
