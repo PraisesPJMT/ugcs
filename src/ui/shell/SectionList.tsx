@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cx } from '../cx';
 import { Icon } from '../icons';
 import { Tooltip } from '../primitives';
@@ -17,6 +18,8 @@ export interface SectionListProps<V extends string> {
   title: string;
   /** Width in px (default 240; the parameter group list is 260). */
   width?: number;
+  /** Rendered under the title (Settings search field). */
+  header?: ReactNode;
   sections: SectionDef<V>[];
   value: V;
   onChange: (v: V) => void;
@@ -29,6 +32,7 @@ export interface SectionListProps<V extends string> {
 export function SectionList<V extends string>({
   title,
   width,
+  header,
   sections,
   value,
   onChange,
@@ -36,6 +40,7 @@ export function SectionList<V extends string>({
   return (
     <nav className={styles.list} aria-label={title} style={width ? { width } : undefined}>
       <h1 className={cx(styles.title, 'ugcs-type-title-section')}>{title}</h1>
+      {header && <div className={styles.header}>{header}</div>}
       <ul className={styles.items}>
         {sections.map((s) => {
           const selected = s.value === value;

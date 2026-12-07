@@ -15,6 +15,7 @@ import { VehicleSwitcher, VehiclesWorkspace } from '@/features/vehicles';
 import { ConfigureWorkspace } from '@/features/configure/ConfigureWorkspace';
 import { DiagnosticsWorkspace } from '@/features/diagnostics/DiagnosticsWorkspace';
 import { PluginsWorkspace } from '@/features/plugins/PluginsWorkspace';
+import { SettingsWorkspace } from '@/features/settings/SettingsWorkspace';
 import { SECTION_TITLE, configSection } from '@/features/configure/model';
 import { ShortcutReference } from '@/features/shortcuts';
 import { isTyping } from './hotkeys';
@@ -150,6 +151,7 @@ function Workspace({
   if (ws === 'vehicles') return <VehiclesWorkspace sub={sub} />;
   if (ws === 'diagnostics') return <DiagnosticsWorkspace sub={sub} />;
   if (ws === 'plugins') return <PluginsWorkspace />;
+  if (ws === 'settings') return <SettingsWorkspace sub={sub} />;
   if (ws === 'configure')
     return <ConfigureWorkspace sub={sub} {...(detail ? { group: detail } : {})} />;
   return <div className={styles.placeholder}>{TITLES[ws]} — arrives with Stage 7</div>;

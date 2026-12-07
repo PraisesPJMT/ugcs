@@ -311,7 +311,7 @@ export function Dialog({
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open, inline]);
-  if (inline && !open) return null;
+  if (!open) return null;
   return (
     <dialog
       ref={ref}

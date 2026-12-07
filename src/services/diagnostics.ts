@@ -12,12 +12,15 @@ export interface DiagnosticsBackend {
   listLog(vehicleId: string): Promise<LogEvent[]>;
   /** New events as they happen (commands sent, acknowledgements…). */
   onLogEvent(cb: (e: LogEvent) => void): Promise<Unsubscribe>;
+  /** Records a GCS-side event (e.g. a safety setting changed). */
+  record(e: LogEvent): Promise<void>;
 }
 
 const tauriDiagnostics: DiagnosticsBackend = {
   getSnapshot: (vehicleId) => invoke<DiagnosticsSnapshot>('diagnostics_snapshot', { vehicleId }),
   listLog: (vehicleId) => invoke<LogEvent[]>('diagnostics_log', { vehicleId }),
   onLogEvent: (cb) => listen<LogEvent>('log-event', (e) => cb(e.payload)),
+  record: (event) => invoke('diagnostics_record', { event }),
 };
 
 const NOW = Date.UTC(2026, 11, 7, 8, 41, 6);
@@ -47,6 +50,10 @@ function webDiagnostics(): DiagnosticsBackend {
     onLogEvent: (cb) => {
       subs.add(cb);
       return Promise.resolve(() => subs.delete(cb));
+    },
+    record: (e) => {
+      recordLogEvents([e]);
+      return Promise.resolve();
     },
   };
 }

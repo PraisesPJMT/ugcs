@@ -1,0 +1,35 @@
+{
+  "version": "0.9.0",
+  "build": "2026.12.04",
+  "platform": "Linux x86_64",
+  "runtime": "Tauri 2",
+  "codecs": [
+    { "id": "h264", "name": "H.264", "detail": "Hardware decode · VA-API", "available": true },
+    {
+      "id": "h265",
+      "name": "H.265 / HEVC",
+      "detail": "No hardware or licensed software decoder found",
+      "available": false
+    },
+    { "id": "mjpeg", "name": "MJPEG", "detail": "Software decode", "available": true }
+  ],
+  "storage": {
+    "recordingsGb": 30.4,
+    "logsGb": 2.1,
+    "snapshotsGb": 1.2,
+    "mapsGb": 0.8,
+    "freeGb": 77.5
+  },
+  "locations": [
+    { "id": "logs", "label": "Flight logs", "path": "~/UGCS/Logs", "writable": true },
+    {
+      "id": "recordings",
+      "label": "Recordings",
+      "path": "/media/field-ssd/UGCS/Recordings",
+      "writable": false
+    },
+    { "id": "snapshots", "label": "Snapshots", "path": "~/UGCS/Snapshots", "writable": true },
+    { "id": "maps", "label": "Map packages", "path": "~/UGCS/Maps", "writable": true }
+  ],
+  "controller": "Xbox Wireless Controller · connected"
+}

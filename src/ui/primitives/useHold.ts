@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useInteractionStore } from '@/state/interaction';
 
 export const HOLD_MS = 1500;
+
+/** Operator's hold duration (Settings › Alerts & audio, SET-03); 0.8–3.0 s. */
+export const HoldDurationContext = createContext(HOLD_MS);
 
 /**
  * Drives a hold gesture: progress 0→1 over `durationMs`, confirming at 1.
  * Releasing early cancels. Registers with the interaction store while active.
  */
-export function useHold(onConfirm: () => void, durationMs = HOLD_MS, disabled = false) {
+export function useHold(onConfirm: () => void, duration?: number, disabled = false) {
+  const configured = useContext(HoldDurationContext);
+  const durationMs = duration ?? configured;
   const [progress, setProgress] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
   const start = useRef<number | null>(null);

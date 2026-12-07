@@ -785,3 +785,24 @@ export interface PluginInfo {
       }
     | undefined;
 }
+
+/* ------------------------------------------------------------------ System */
+
+/** This computer as UGCS sees it (Settings: video codecs, storage, version). */
+export interface SystemInfo {
+  version: string;
+  build: string;
+  platform: string;
+  runtime: string;
+  codecs: { id: string; name: string; detail: string; available: boolean }[];
+  storage: {
+    recordingsGb: number;
+    logsGb: number;
+    snapshotsGb: number;
+    mapsGb: number;
+    freeGb: number;
+  };
+  locations: { id: string; label: string; path: string; writable: boolean }[];
+  /** Connected game controller, or null. */
+  controller: string | null;
+}

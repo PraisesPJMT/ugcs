@@ -54,3 +54,6 @@
 .meta {
   color: var(--ugcs-text-subtle);
 }
+.header {
+  padding: 0 var(--ugcs-space-12) var(--ugcs-space-8);
+}
