@@ -11,7 +11,7 @@ import {
 import { OperateWorkspace } from '@/features/operate/OperateWorkspace';
 import { PlanWorkspace } from '@/features/plan/PlanWorkspace';
 import { MissionLibrary } from '@/features/plan/MissionLibrary';
-import { VehicleSwitcher } from '@/features/vehicles';
+import { VehicleSwitcher, VehiclesWorkspace } from '@/features/vehicles';
 import { ShortcutReference } from '@/features/shortcuts';
 import { isTyping } from './hotkeys';
 import { utc } from '@/features/operate/format';
@@ -135,6 +135,7 @@ function Workspace({ ws, sub }: { ws: Workspace; sub: string | undefined }): Rea
       />
     );
   }
+  if (ws === 'vehicles') return <VehiclesWorkspace sub={sub} />;
   return <div className={styles.placeholder}>{TITLES[ws]} — arrives with Stage 7</div>;
 }
 
@@ -251,7 +252,9 @@ export function MainWindow({ section, sub }: { section: string; sub?: string | u
                       { value: 'mission', label: 'Mission', icon: 'map', closable: true },
                       { value: 'fence', label: 'Geofence & rally', icon: 'map' },
                     ]
-                : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
+                : ws === 'vehicles' && sub === 'links'
+                  ? [{ value: ws, label: 'Links', icon: TAB_ICON[ws], closable: true }]
+                  : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
             }
             onClose={() => navigate('/operate')}
           />

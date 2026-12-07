@@ -8,6 +8,7 @@ pub mod capability;
 pub mod commands;
 pub mod error;
 pub mod plan;
+pub mod registry;
 pub mod storage;
 pub mod telemetry;
 pub mod vehicle;
@@ -39,6 +40,7 @@ pub fn run() {
             vehicles.start(app.handle().clone());
             app.manage(vehicles);
             app.manage(plan::service::PlanService::default());
+            app.manage(registry::RegistryService::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -60,6 +62,15 @@ pub fn run() {
             commands::plan::mission_upload,
             commands::plan::mission_transfer_cancel,
             commands::plan::mission_library,
+            commands::registry::registry_records,
+            commands::registry::registry_links,
+            commands::registry::registry_link_auto_connect,
+            commands::registry::registry_link_test,
+            commands::registry::registry_link_save,
+            commands::registry::registry_discovery,
+            commands::registry::registry_discovery_ignore,
+            commands::registry::registry_devices,
+            commands::registry::registry_device_reconnect,
             commands::video::video_feeds,
             commands::video::video_undock,
             commands::video::video_dock,

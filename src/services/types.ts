@@ -448,3 +448,129 @@ export interface LibraryEntry {
   /** Summarised sequence: number, title, detail. */
   sequence: { number: string; title: string; detail: string }[];
 }
+
+/* ------------------------------------------------------------ Vehicle registry */
+
+/** A vehicle UGCS knows about (VEH-01), live or profile only. */
+export interface VehicleRecord {
+  vehicleId: string;
+  name: string;
+  category: VehicleCategory;
+  /** "ArduCopter 4.5.7" */
+  firmware: string;
+  /** MAVLink system id; null for profile-only vehicles. */
+  sysId: number | null;
+  /** Link the vehicle was last heard on. */
+  linkId: string | null;
+  /** Shown after the firmware instead of the SYS id, e.g. "tether". */
+  note?: string | undefined;
+  /** False for profiles kept while the vehicle is offline. */
+  connected: boolean;
+  /** Epoch ms of the last heartbeat (offline vehicles). */
+  lastSeen: number | null;
+  /** Mission stored with the profile (offline vehicles). */
+  missionName?: string | undefined;
+}
+
+export type LinkKind = 'udp' | 'tcp' | 'serial';
+export type LinkStatusKind = 'connected' | 'standby' | 'no-data';
+
+/** A connection UGCS listens on (VEH-02). */
+export interface LinkInfo {
+  id: string;
+  name: string;
+  /** Compact label for tables: "UDP 14550", "TCP 5760". */
+  short: string;
+  /** "Telemetry radio bridge · MAVLink 2" */
+  detail: string;
+  kind: LinkKind;
+  address: string;
+  status: LinkStatusKind;
+  latencyMs: number | null;
+  msgPerS: number | null;
+  vehicles: number;
+  /** Seconds since the last message while status is no-data. */
+  idleS: number | null;
+  autoConnect: boolean;
+}
+
+export type DiscoveryStatus = 'active' | 'known' | 'new';
+
+/** A MAVLink system heard on a link (VEH-04). */
+export interface DiscoveredSystem {
+  id: string;
+  name: string;
+  category: VehicleCategory | 'generic';
+  /** "Multirotor · ArduCopter 4.5.7" */
+  description: string;
+  sysId: number;
+  /** MAV_TYPE from the heartbeat; suggests the category when identifying. */
+  mavType: number;
+  /** "UDP 14550" */
+  link: string;
+  status: DiscoveryStatus;
+  vehicleId: string | null;
+  components: { name: string; compId: number }[];
+}
+
+export type DeviceType = 'camera' | 'gimbal' | 'payload' | 'sensor';
+export type DeviceState = 'available' | 'degraded' | 'stale' | 'lost';
+
+/** Device health readout in the inspector (VEH-07). */
+export interface DeviceMetric {
+  id: string;
+  icon: string;
+  label: string;
+  meta: string;
+  value: string;
+  unit: string;
+  level: 'nominal' | 'caution' | 'warning';
+  /** 0–1 bar, omitted when the metric has no range. */
+  bar?: number | undefined;
+}
+
+/** A camera, gimbal, payload or sensor (VEH-07). */
+export interface DeviceInfo {
+  id: string;
+  name: string;
+  model: string;
+  icon: string;
+  type: DeviceType;
+  source: string;
+  capabilities: string[];
+  state: DeviceState;
+  /** Supplied by a plugin rather than a protocol. */
+  plugin: boolean;
+  /** Vehicle the device is mounted on; null for direct devices. */
+  vehicleId: string | null;
+  metrics: DeviceMetric[];
+  details: [string, string][];
+  /** Why the device is degraded, shown under the details. */
+  advice?: string | undefined;
+}
+
+export type LinkProtocol = 'mavlink2' | 'mavlink1' | 'mavlink2-only';
+
+/** Link editor form (VEH-03). */
+export interface LinkConfig {
+  /** Null for a new link. */
+  id: string | null;
+  kind: LinkKind;
+  name: string;
+  /** UDP listen address, TCP host or serial device. */
+  address: string;
+  /** UDP/TCP port; null for serial. */
+  port: number | null;
+  /** Serial baud rate; null for UDP/TCP. */
+  baud: number | null;
+  protocol: LinkProtocol;
+  autoConnect: boolean;
+  /** Re-broadcast traffic to other ground stations on UDP 14560. */
+  forward: boolean;
+}
+
+export interface LinkTestResult {
+  ok: boolean;
+  /** "Heartbeat from SYS 1 in 0.4 s" / "No heartbeat in 5 s". */
+  text: string;
+}

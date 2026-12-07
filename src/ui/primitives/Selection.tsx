@@ -75,10 +75,12 @@ export interface ToggleProps {
   on: boolean;
   onChange: (on: boolean) => void;
   disabled?: boolean;
+  /** Accessible name when the visible label is only the state ("On"). */
+  'aria-label'?: string | undefined;
 }
 
 /** Figma: Toggle 6:155. Immediate settings only — never for vehicle commands. */
-export function Toggle({ label, on, onChange, disabled }: ToggleProps) {
+export function Toggle({ label, on, onChange, disabled, 'aria-label': ariaLabel }: ToggleProps) {
   return (
     <label className={cx(styles.option, disabled && styles.disabled, 'ugcs-type-body-default')}>
       <input
@@ -87,6 +89,7 @@ export function Toggle({ label, on, onChange, disabled }: ToggleProps) {
         className={styles.native}
         checked={on}
         disabled={disabled}
+        aria-label={ariaLabel}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className={cx(styles.track, on && styles.on)} aria-hidden>

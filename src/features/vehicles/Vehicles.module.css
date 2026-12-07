@@ -1,0 +1,410 @@
+/* Vehicles workspace: VEH-01 (104:2726), VEH-02 (52:404), VEH-04 panel, VEH-07 (104:4196). */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ugcs-surface-canvas);
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
+.grow {
+  flex: 1;
+}
+.h2 {
+  margin: 0;
+}
+.accentGhost {
+  color: var(--ugcs-accent-solid);
+}
+.ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Page: header, vitals strip, content; 16 px between sections. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  flex: 1;
+  min-width: 0;
+  padding: var(--ugcs-space-24) var(--ugcs-space-32);
+  overflow-y: auto;
+}
+.pageHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+}
+.pageText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  flex: 1;
+}
+.pageText p {
+  margin: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ugcs-space-8);
+  align-items: start;
+}
+/* VEH-02 tiles keep their 232 px width (Figma 79:7548). */
+.statsNarrow {
+  grid-template-columns: repeat(4, 232px);
+}
+.table {
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-8) 0;
+}
+.nameText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* Figma: 2 px between text lines */
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Power cell: value over a 96 × 4 bar. */
+.power {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+}
+.powerTrack {
+  position: relative;
+  width: 96px;
+  height: 4px;
+  background: var(--ugcs-border-hairline);
+}
+.powerFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ugcs-status-nominal-fill);
+}
+.powerCaution {
+  background: var(--ugcs-status-caution-fill);
+}
+
+/* Fleet map strip (Figma 104:3113): 300 px, chips top-left, view switch top-right. */
+.fleetMap {
+  position: relative;
+  height: 300px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.fleetMapView {
+  position: absolute;
+  inset: 0;
+}
+.markerButton {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.markerButton:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+}
+.offMapStack {
+  position: absolute;
+  left: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ugcs-space-4);
+}
+.offMap {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-4) var(--ugcs-space-8);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.mapSwitch {
+  position: absolute;
+  right: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+  z-index: 1;
+}
+.viewSwitchRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Link list (Figma 52:713). */
+.linkList {
+  display: flex;
+  flex-direction: column;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.linkHeader,
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-16);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.linkHeader {
+  padding: var(--ugcs-space-8) var(--ugcs-space-12);
+  background: var(--ugcs-surface-subtle);
+  color: var(--ugcs-text-muted);
+}
+.linkRow {
+  padding: var(--ugcs-space-12);
+}
+.linkRow:last-child {
+  border-bottom: 0;
+}
+.linkRow:hover {
+  background: var(--ugcs-surface-hover);
+}
+.linkName {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  min-width: 0;
+}
+.colAddress {
+  width: 260px;
+  flex-shrink: 0;
+}
+.colTraffic {
+  width: 200px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.colStatus {
+  width: 140px;
+  flex-shrink: 0;
+}
+.colAuto {
+  width: 120px;
+  flex-shrink: 0;
+}
+.colActions {
+  display: flex;
+  gap: var(--ugcs-space-4);
+  width: 72px;
+  flex-shrink: 0;
+}
+
+/* Right-hand panels: 420 px, hairline left edge. */
+.discovery,
+.inspector {
+  width: 420px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+}
+.discovery {
+  align-self: flex-start;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.discoveryBody {
+  display: flex;
+  flex-direction: column;
+  padding: var(--ugcs-space-8);
+}
+.system {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-8) 0;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.systemHead {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding-top: var(--ugcs-space-8);
+}
+.systemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* Figma: 2 px between text lines */
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.component,
+.systemActions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-8);
+  /* Aligned under the system name: 20 px icon + 8 px gap. */
+  padding-left: calc(20px + var(--ugcs-space-8));
+}
+.listening {
+  margin: 0;
+  padding-top: var(--ugcs-space-8);
+}
+
+/* Device inspector (Figma 104:4289). */
+.inspector {
+  display: flex;
+  flex-direction: column;
+}
+.inspectorHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-16) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.inspectorTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.inspectorVitals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16);
+}
+.inspectorDetails {
+  padding: 0 var(--ugcs-space-16);
+}
+.inspectorAdvice {
+  padding: var(--ugcs-space-12) var(--ugcs-space-16) 0;
+}
+.inspectorActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.inspectorActions > * {
+  flex: 1;
+}
+
+/* Dialog forms (VEH-03, VEH-05). */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  color: var(--ugcs-text-primary);
+}
+.formRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+}
+.formRow > * {
+  flex: 1;
+  min-width: 0;
+}
+.formToggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+}
+.formTest {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+}
+.flush {
+  margin: 0;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  color: var(--ugcs-text-muted);
+}
+.stepLine {
+  width: 48px;
+  height: 1px;
+  margin-right: var(--ugcs-space-8);
+  background: var(--ugcs-border-strong);
+}
+.stepMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: var(--ugcs-surface-subtle);
+  color: var(--ugcs-text-muted);
+}
+.stepDone .stepMark {
+  background: var(--ugcs-surface-inverse);
+  color: var(--ugcs-text-inverse);
+}
+.stepCurrent {
+  color: var(--ugcs-text-primary);
+}
+.stepCurrent .stepMark {
+  background: var(--ugcs-accent-solid);
+  color: var(--ugcs-text-on-accent);
+}
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ugcs-space-8);
+}
+.category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) 0;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-control);
+  color: var(--ugcs-text-primary);
+  cursor: pointer;
+}
+.category:hover {
+  background: var(--ugcs-surface-hover);
+}
+.category:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: 2px;
+}
+.categoryOn,
+.categoryOn:hover {
+  background: var(--ugcs-accent-subtle);
+  border: 2px solid var(--ugcs-accent-solid);
+  color: var(--ugcs-accent-solid);
+}
+/* Figma: category icons are 28 px in the identify grid. */
+.category > svg {
+  width: 28px;
+  height: 28px;
+}

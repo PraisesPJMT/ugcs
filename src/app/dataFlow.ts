@@ -1,6 +1,7 @@
 import { vehicleBackend } from '@/services/vehicles';
 import { videoBackend } from '@/services/video';
 import { missionBackend } from '@/services/missions';
+import { registryBackend } from '@/services/registry';
 import { usePayloadStore } from '@/state/payload';
 import { useAlertsStore } from '@/state/alerts';
 import { useLayoutStore } from '@/state/layout';
@@ -21,6 +22,14 @@ export async function startDataFlow(workspace = 'operate'): Promise<void> {
   useVehiclesStore.getState().setVehicles(vehicles);
   useAlertsStore.getState().setAlerts(await b.listAlerts());
   useAlertsStore.getState().setEvents(await b.listEvents());
+  if (workspace === 'operate') {
+    const r = registryBackend();
+    const vs = useVehiclesStore.getState();
+    vs.setRecords(await r.listRecords());
+    vs.setLinks(await r.listLinks());
+    vs.setDiscovery(await r.listDiscovery());
+    vs.setDevices(await r.listDevices());
+  }
   for (const v of vehicles) {
     const m = await b.getMission(v.id);
     if (m) useMissionStore.getState().setMission(v.id, m);
