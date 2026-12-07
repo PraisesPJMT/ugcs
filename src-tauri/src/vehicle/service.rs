@@ -10,7 +10,7 @@ use super::VehicleAdapter;
 use super::sim::SimulatedVehicle;
 use super::types::{
     Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, MissionItem, SessionEvent,
-    VehicleInfo,
+    Telemetry, VehicleInfo,
 };
 use crate::error::{Error, Result};
 
@@ -71,6 +71,11 @@ impl VehicleService {
 
     pub fn alerts(&self) -> Vec<Alert> {
         self.with(|vs| vs.iter().flat_map(|v| v.alerts()).collect())
+    }
+
+    /// Latest telemetry sample of a vehicle.
+    pub fn telemetry(&self, id: &str) -> Result<Telemetry> {
+        self.with_vehicle(id, |v| v.telemetry())
     }
 
     /// Vehicle clock (epoch ms) of the latest telemetry sample.

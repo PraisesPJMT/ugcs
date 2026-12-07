@@ -7,6 +7,7 @@
 pub mod capability;
 pub mod commands;
 pub mod config;
+pub mod diagnostics;
 pub mod error;
 pub mod plan;
 pub mod registry;
@@ -43,6 +44,7 @@ pub fn run() {
             app.manage(plan::service::PlanService::default());
             app.manage(registry::RegistryService::default());
             app.manage(config::ConfigService::default());
+            app.manage(diagnostics::DiagnosticsService::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -82,6 +84,8 @@ pub fn run() {
             commands::config::config_calibration_cancel,
             commands::config::config_calibration_accept,
             commands::config::config_reboot,
+            commands::diagnostics::diagnostics_snapshot,
+            commands::diagnostics::diagnostics_log,
             commands::video::video_feeds,
             commands::video::video_undock,
             commands::video::video_dock,

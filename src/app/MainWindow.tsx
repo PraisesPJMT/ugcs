@@ -13,6 +13,7 @@ import { PlanWorkspace } from '@/features/plan/PlanWorkspace';
 import { MissionLibrary } from '@/features/plan/MissionLibrary';
 import { VehicleSwitcher, VehiclesWorkspace } from '@/features/vehicles';
 import { ConfigureWorkspace } from '@/features/configure/ConfigureWorkspace';
+import { DiagnosticsWorkspace } from '@/features/diagnostics/DiagnosticsWorkspace';
 import { SECTION_TITLE, configSection } from '@/features/configure/model';
 import { ShortcutReference } from '@/features/shortcuts';
 import { isTyping } from './hotkeys';
@@ -146,6 +147,7 @@ function Workspace({
     );
   }
   if (ws === 'vehicles') return <VehiclesWorkspace sub={sub} />;
+  if (ws === 'diagnostics') return <DiagnosticsWorkspace sub={sub} />;
   if (ws === 'configure')
     return <ConfigureWorkspace sub={sub} {...(detail ? { group: detail } : {})} />;
   return <div className={styles.placeholder}>{TITLES[ws]} — arrives with Stage 7</div>;
@@ -294,9 +296,11 @@ export function MainWindow({
                         ? { value: 'overview', label: 'Overview', icon: TAB_ICON[ws] }
                         : { value: 'parameters', label: 'Parameters', icon: TAB_ICON[ws] },
                     ]
-                  : ws === 'vehicles' && sub === 'links'
-                    ? [{ value: ws, label: 'Links', icon: TAB_ICON[ws], closable: true }]
-                    : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
+                  : ws === 'diagnostics' && sub === 'events'
+                    ? [{ value: ws, label: 'Event log', icon: TAB_ICON[ws], closable: true }]
+                    : ws === 'vehicles' && sub === 'links'
+                      ? [{ value: ws, label: 'Links', icon: TAB_ICON[ws], closable: true }]
+                      : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
             }
             onClose={() => navigate('/operate')}
           />

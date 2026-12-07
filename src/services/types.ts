@@ -654,3 +654,77 @@ export interface CalibrationProgress {
   state: 'sampling' | 'complete' | 'cancelled' | 'failed';
   message?: string | undefined;
 }
+
+/* ------------------------------------------------------------- Diagnostics */
+
+export interface Subsystem {
+  id: string;
+  name: string;
+  state: 'available' | 'degraded' | 'stale' | 'lost' | 'missing';
+  /** "312 msg/s", "30 fps", "cache", or null. */
+  rate: string | null;
+  /** Seconds since the last update; null when not applicable. */
+  lastS: number | null;
+  detail: string;
+}
+
+/** Health snapshot of a vehicle, its links and UGCS (DIA-01). */
+export interface DiagnosticsSnapshot {
+  vehicleId: string;
+  time: number;
+  loop: { hz: number; targetHz: number };
+  cpuPct: number;
+  ekf: { ok: boolean; innovation: number };
+  vibration: { x: number; y: number; z: number; limit: number };
+  link: { qualityPct: number; lossPct: number; rssiDbm: number; latencyMs: number };
+  log: { sizeMb: number; writing: boolean };
+  /** Last 10 min, one sample per 5 s, oldest first. */
+  series: {
+    rssi: number[];
+    latency: number[];
+    vibX: number[];
+    vibY: number[];
+    vibZ: number[];
+  };
+  /** Largest latency spike in the window. */
+  spike: { time: number; ms: number } | null;
+  subsystems: Subsystem[];
+}
+
+export type LogLevel =
+  | 'critical'
+  | 'warning'
+  | 'caution'
+  | 'advisory'
+  | 'info'
+  | 'command'
+  | 'ack'
+  | 'stale'
+  | 'done'
+  | 'link';
+
+export interface CommandTrailStep {
+  /** ".000", "+2.4 s" relative to sending. */
+  offset: string;
+  title: string;
+  detail: string;
+  /** The step still in progress. */
+  current?: boolean | undefined;
+}
+
+/** One entry of the session event log (DIA-06). */
+export interface LogEvent {
+  id: string;
+  vehicleId: string;
+  time: number;
+  level: LogLevel;
+  /** "Wind estimator", "You · Operate", "Survey-01". */
+  source: string;
+  text: string;
+  /** Commands: who sent it, the MAVLink command, its target and result. */
+  operator?: string | undefined;
+  command?: string | undefined;
+  target?: string | undefined;
+  result?: string | undefined;
+  trail?: CommandTrailStep[] | undefined;
+}

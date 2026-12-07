@@ -1,6 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { isTauri } from './window';
+import { recordLogEvents, setTelemetrySource } from './diagnostics';
+import { commandEvents } from './sim/diagnostics';
 import {
   loadScenario,
   sessionEvents,
@@ -93,6 +95,7 @@ function scenarioBackend(): VehicleBackend {
     ...FLEET.filter((n) => n !== primary).map((n) => loadScenario(n, 'nominal')),
   ].slice(0, FLEET.length);
   const byId = (id: string) => fleet.find((f) => f.vehicle.id === id);
+  setTelemetrySource((id) => byId(id)?.telemetry);
   let alerts = scenario.alerts;
   const alertSubs = new Set<(a: Alert[]) => void>();
   return {
@@ -127,16 +130,29 @@ function scenarioBackend(): VehicleBackend {
       alertSubs.add(cb);
       return Promise.resolve(() => alertSubs.delete(cb));
     },
-    command: (_vehicleId, command, arg) =>
-      new Promise((resolve) =>
+    command: (vehicleId, command, arg) =>
+      new Promise((resolve) => {
+        const sentAt = byId(vehicleId)?.telemetry.time ?? Date.now();
         window.setTimeout(() => {
           const text =
             command === 'set-mode' && arg
               ? `Mode ${arg.split(' · ')[1] ?? arg} accepted`
               : (LABELS[command] ?? 'Accepted');
-          resolve({ command, state: 'accepted', text });
-        }, 300),
-      ),
+          const result: CommandResult = { command, state: 'accepted', text };
+          // Diagnostics event log (DIA-06): the command and its acknowledgement.
+          recordLogEvents(
+            commandEvents(
+              vehicleId,
+              byId(vehicleId)?.vehicle.name ?? vehicleId,
+              command,
+              result,
+              sentAt,
+              300,
+            ),
+          );
+          resolve(result);
+        }, 300);
+      }),
     reconnect: () => Promise.resolve(),
     acknowledgeAlert: (alertId) => {
       alerts = alerts.map((a) => (a.id === alertId ? { ...a, acknowledged: true } : a));

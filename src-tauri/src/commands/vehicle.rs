@@ -2,8 +2,9 @@
 // Tauri injects `State` by value.
 #![allow(clippy::needless_pass_by_value)]
 
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 
+use crate::diagnostics::{DiagnosticsService, command_events};
 use crate::error::Result;
 use crate::vehicle::service::VehicleService;
 use crate::vehicle::types::{
@@ -43,15 +44,32 @@ pub fn alert_acknowledge(svc: State<'_, VehicleService>, alert_id: &str) {
     svc.acknowledge(alert_id);
 }
 
+/// Sends a command and records it in the diagnostics event log (DIA-06).
 #[tauri::command]
 pub fn vehicle_command(
+    app: AppHandle,
     svc: State<'_, VehicleService>,
+    diag: State<'_, DiagnosticsService>,
     vehicle_id: &str,
     command: CommandKind,
     arg: Option<String>,
 ) -> Result<CommandResult> {
     let _ = arg;
-    svc.command(vehicle_id, command)
+    let sent_at = svc.time(vehicle_id)?;
+    let started = std::time::Instant::now();
+    let result = svc.command(vehicle_id, command)?;
+    let ack_ms = u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX);
+    let name = svc
+        .list()
+        .into_iter()
+        .find(|v| v.id == vehicle_id)
+        .map_or_else(|| vehicle_id.to_owned(), |v| v.name);
+    let events = command_events(vehicle_id, &name, &result, sent_at, ack_ms);
+    diag.record(&events);
+    for e in events {
+        let _ = app.emit("log-event", e);
+    }
+    Ok(result)
 }
 
 #[tauri::command]

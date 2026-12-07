@@ -1,0 +1,114 @@
+[
+  {
+    "id": "wind",
+    "level": "caution",
+    "source": "Wind estimator",
+    "text": "Wind 9.8 m/s exceeds planned limit 8.0 m/s",
+    "at": "08:41:06.000"
+  },
+  {
+    "id": "goto",
+    "level": "command",
+    "source": "You · Operate",
+    "text": "Guided go-to sent · 51.5072 N 0.1275 W · 60 m",
+    "operator": "Local operator",
+    "command": "DO_REPOSITION",
+    "target": "51.50720 N · 0.12750 W",
+    "result": "Accepted · 120 ms",
+    "trail": [
+      {
+        "offset": ".000",
+        "title": "Sent by operator",
+        "detail": "popover OPS-15"
+      },
+      {
+        "offset": ".120",
+        "title": "Accepted",
+        "detail": "COMMAND_ACK"
+      },
+      {
+        "offset": "+2.4 s",
+        "title": "Mode → GUIDED",
+        "detail": "vehicle confirmed"
+      },
+      {
+        "offset": "+14 s",
+        "title": "En route",
+        "detail": "286 m · ETA 0:24",
+        "current": true
+      }
+    ],
+    "at": "08:40:58.212"
+  },
+  {
+    "id": "goto-ack",
+    "level": "ack",
+    "source": "Survey-01",
+    "text": "COMMAND_ACK DO_REPOSITION · accepted · 120 ms",
+    "at": "08:40:58.332"
+  },
+  {
+    "id": "gas",
+    "level": "stale",
+    "source": "Gas sensor",
+    "text": "No data for 30 s · marked stale",
+    "at": "08:40:41.000"
+  },
+  {
+    "id": "cells",
+    "level": "caution",
+    "source": "Battery monitor",
+    "text": "Pack 2 cell imbalance 0.21 V",
+    "at": "08:37:12.000"
+  },
+  {
+    "id": "spike",
+    "level": "advisory",
+    "source": "Link · UDP 14550",
+    "text": "Latency spike 410 ms for 3 s",
+    "at": "08:36:02.000"
+  },
+  {
+    "id": "upload",
+    "level": "done",
+    "source": "Mission transfer",
+    "text": "Upload complete · 14 items · verified",
+    "at": "08:31:44.000"
+  },
+  {
+    "id": "rec",
+    "level": "info",
+    "source": "EO Main",
+    "text": "Recording started · H.265 · 4K30",
+    "at": "08:30:10.000"
+  },
+  {
+    "id": "arm",
+    "level": "command",
+    "source": "You · Operate",
+    "text": "Arm · hold 0.8 s · checklist 14/14",
+    "operator": "Local operator",
+    "command": "COMPONENT_ARM_DISARM",
+    "result": "Accepted · 90 ms",
+    "trail": [
+      {
+        "offset": ".000",
+        "title": "Sent by operator",
+        "detail": "hold-to-confirm 0.8 s"
+      },
+      {
+        "offset": ".090",
+        "title": "Accepted",
+        "detail": "COMMAND_ACK"
+      }
+    ],
+    "at": "08:11:03.000"
+  },
+  {
+    "id": "hb",
+    "level": "link",
+    "source": "Link · UDP 14550",
+    "text": "Heartbeat from SYS 1 · MAVLink 2",
+    "at": "08:02:51.000"
+  }
+]
