@@ -1,4 +1,5 @@
 import type { ConfigSection, Param, SetupStepState, VehicleSetup } from '@/services/types';
+import { clockNow } from '@/services/clock';
 
 /* ------------------------------------------------------------- Values */
 
@@ -82,7 +83,7 @@ export function setupSteps(params: Param[], draft: Draft, s: VehicleSetup): Setu
   const fs = failsafesSet(params, draft);
   const set = Object.values(fs).filter(Boolean).length;
   const modes = params.filter((p) => /^FLTMODE\d$/.test(p.name)).length;
-  const days = Math.round((Date.UTC(2026, 11, 7, 8, 41, 6) - s.accelCalibratedAt) / 86_400_000);
+  const days = Math.round((clockNow() - s.accelCalibratedAt) / 86_400_000);
   return [
     {
       number: '01',

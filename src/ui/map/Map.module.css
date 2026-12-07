@@ -65,6 +65,9 @@
   stroke: var(--ugcs-map-home);
   stroke-width: 1.5;
 }
+.operatorDot {
+  fill: var(--ugcs-map-home);
+}
 .homeIcon {
   fill: none;
   stroke: var(--ugcs-map-home);
@@ -217,4 +220,12 @@
 .attribution {
   padding: var(--ugcs-space-4);
   white-space: nowrap;
+}
+
+/* Live basemap credit (OpenFreeMap / OpenMapTiles / OpenStreetMap). */
+.liveAttribution {
+  position: absolute;
+  right: var(--ugcs-space-8);
+  bottom: var(--ugcs-space-8);
+  pointer-events: none;
 }

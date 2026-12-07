@@ -44,20 +44,25 @@ pub fn alert_acknowledge(svc: State<'_, VehicleService>, alert_id: &str) {
     svc.acknowledge(alert_id);
 }
 
-/// Sends a command and records it in the diagnostics event log (DIA-06).
+/// Sends a command, waits for the vehicle's acknowledgement (off the main
+/// thread) and records both in the diagnostics event log (DIA-06).
 #[tauri::command]
-pub fn vehicle_command(
+pub async fn vehicle_command(
     app: AppHandle,
     svc: State<'_, VehicleService>,
     diag: State<'_, DiagnosticsService>,
-    vehicle_id: &str,
+    vehicle_id: String,
     command: CommandKind,
     arg: Option<String>,
 ) -> Result<CommandResult> {
-    let _ = arg;
+    let vehicle_id = vehicle_id.as_str();
     let sent_at = svc.time(vehicle_id)?;
     let started = std::time::Instant::now();
-    let result = svc.command(vehicle_id, command)?;
+    let runner = svc.inner().clone();
+    let id = vehicle_id.to_owned();
+    let result = tauri::async_runtime::spawn_blocking(move || runner.command(&id, command, arg))
+        .await
+        .map_err(|e| crate::error::Error::Other(e.to_string()))??;
     let ack_ms = u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX);
     let name = svc
         .list()

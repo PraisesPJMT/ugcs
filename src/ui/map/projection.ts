@@ -38,6 +38,11 @@ export function lngLatToPx(lon: number, lat: number): [number, number] {
   return [mercX(lon) - ax + ANCHOR.x, mercY(lat) - ay + ANCHOR.y];
 }
 
+/** A real position, or undefined for the 0,0 an autopilot reports before a fix. */
+export const knownPosition = (
+  p: readonly [number, number] | undefined,
+): [number, number] | undefined => (p && (p[0] !== 0 || p[1] !== 0) ? [p[0], p[1]] : undefined);
+
 /** Metres between two lon/lat points (equirectangular; fine at mission scale). */
 export function distanceM(a: readonly [number, number], b: readonly [number, number]): number {
   const k = Math.PI / 180;

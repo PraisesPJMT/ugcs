@@ -1,3 +1,4 @@
+import { liveBasemap } from '@/services/mapTiles';
 import { useEffect, useState } from 'react';
 import { Icon } from '@/ui/icons';
 import { cx } from '@/ui/cx';
@@ -54,6 +55,26 @@ export function HomeGlyph() {
       <circle className={styles.plate} cx={14} cy={14} r={12} />
       <circle className={styles.home} cx={14} cy={14} r={10} />
       <path className={styles.homeIcon} d="M9 14.5L14 10L19 14.5M10.5 13.5V18H17.5V13.5" />
+    </svg>
+  );
+}
+
+/**
+ * Operator / ground station position (from the OS location service). Not in
+ * the Figma library: drawn in the Home glyph's language, solid centre.
+ */
+export function OperatorGlyph() {
+  return (
+    <svg
+      className={styles.svg}
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      aria-label="Your location"
+    >
+      <circle className={styles.plate} cx={10} cy={10} r={9} />
+      <circle className={styles.home} cx={10} cy={10} r={7} />
+      <circle className={styles.operatorDot} cx={10} cy={10} r={3} />
     </svg>
   );
 }
@@ -232,8 +253,12 @@ export function CoordinateReadout({
   );
 }
 
+/** Credit for the basemap in use (the live tiles carry OpenFreeMap's terms). */
+const attributionText = () =>
+  liveBasemap() ? 'OpenFreeMap © OpenMapTiles © OpenStreetMap' : '© OpenStreetMap contributors';
+
 /** Map/Attribution (14:193). */
-export function Attribution({ text = '© OpenStreetMap contributors' }: { text?: string }) {
+export function Attribution({ text = attributionText() }: { text?: string }) {
   return (
     <div className={cx(styles.overlayPlate, styles.attribution, 'ugcs-type-label-micro')}>
       {text}

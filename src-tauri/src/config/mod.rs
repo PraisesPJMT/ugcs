@@ -115,6 +115,36 @@ pub fn catalogue() -> Vec<Param> {
     serde_json::from_str(CATALOGUE).expect("sim/params.json is valid")
 }
 
+/// Parameters read from a real vehicle, described from the catalogue where
+/// it knows them; the rest are grouped by name prefix (`BATT_CAPACITY` → `BATT`).
+#[must_use]
+pub fn describe(values: Vec<(String, f64)>) -> Vec<Param> {
+    let known: HashMap<String, Param> = catalogue()
+        .into_iter()
+        .map(|p| (p.name.clone(), p))
+        .collect();
+    values
+        .into_iter()
+        .map(|(name, value)| match known.get(&name) {
+            Some(p) => Param { value, ..p.clone() },
+            None => Param {
+                group: name.split('_').next().unwrap_or("Other").to_owned(),
+                name,
+                value,
+                default: value,
+                unit: None,
+                description: String::new(),
+                options: None,
+                bits: None,
+                min: None,
+                max: None,
+                precision: (value.fract() != 0.0).then_some(3),
+                reboot_required: None,
+            },
+        })
+        .collect()
+}
+
 /// Edits saved in the GCS but not yet written (Figma 54:404).
 #[must_use]
 pub fn seed_draft() -> BTreeMap<String, f64> {
@@ -195,9 +225,9 @@ pub struct WriteResult {
     pub value: f64,
     pub ok: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub reason: Option<&'static str>,
+    pub reason: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub code: Option<&'static str>,
+    pub code: Option<String>,
 }
 
 /// Parameters the simulated autopilot refuses while armed: failsafe actions
@@ -221,8 +251,8 @@ pub fn write_results(values: &BTreeMap<String, f64>, armed: bool) -> Vec<WriteRe
                 name: name.clone(),
                 value: *value,
                 ok: !locked,
-                reason: locked.then_some("value locked while armed"),
-                code: locked.then_some("MAV_PARAM_ERROR_READ_ONLY (3)"),
+                reason: locked.then(|| "value locked while armed".into()),
+                code: locked.then(|| "MAV_PARAM_ERROR_READ_ONLY (3)".into()),
             }
         })
         .collect()

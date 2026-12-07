@@ -50,6 +50,11 @@ impl PlanService {
             prev.store(true, Ordering::Relaxed);
         }
         let plan = self.clone();
+        // A real vehicle runs the mission protocol; the simulator acknowledges per step.
+        let job = vehicles
+            .upload_job(&vehicle_id, items.clone())
+            .ok()
+            .flatten();
         std::thread::spawn(move || {
             let total = u32::try_from(items.len()).unwrap_or(u32::MAX);
             let send = |state, done, message: Option<String>| {
@@ -65,17 +70,31 @@ impl PlanService {
                     },
                 );
             };
-            for done in 0..total {
-                if cancel.load(Ordering::Relaxed) {
-                    return;
+            let outcome = if let Some(job) = job {
+                send(TransferState::Running, 0, None);
+                // Progress counts vehicle slots (ArduPilot adds home): report items.
+                job(&|done, of| {
+                    if !cancel.load(Ordering::Relaxed) {
+                        let d = done.saturating_sub(of.saturating_sub(total));
+                        send(TransferState::Running, d.min(total), None);
+                    }
+                })
+            } else {
+                for done in 0..total {
+                    if cancel.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    send(TransferState::Running, done, None);
+                    std::thread::sleep(ITEM_STEP);
                 }
-                send(TransferState::Running, done, None);
-                std::thread::sleep(ITEM_STEP);
-            }
+                vehicles
+                    .load_mission(&vehicle_id, items.clone())
+                    .map_err(|e| e.to_string())
+            };
             if cancel.load(Ordering::Relaxed) {
                 return;
             }
-            match vehicles.load_mission(&vehicle_id, items.clone()) {
+            match outcome {
                 Ok(mission) => {
                     if let Some(mut d) = plan.cached(&vehicle_id) {
                         d.items.clone_from(&items);
@@ -91,7 +110,7 @@ impl PlanService {
                     );
                     send(TransferState::Done, total, None);
                 }
-                Err(e) => send(TransferState::Failed, 0, Some(e.to_string())),
+                Err(e) => send(TransferState::Failed, 0, Some(e)),
             }
             lock(&plan.cancels).remove(&vehicle_id);
         });

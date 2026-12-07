@@ -7,6 +7,7 @@ import {
   MapControlGroup,
   MapMarker,
   MapView,
+  knownPosition,
   RallyGlyph,
   ScaleBar,
   WaypointGlyph,
@@ -73,6 +74,7 @@ export function PlanMap({
       className={cx(styles.map, tool === 'waypoint' && view === 'mission' && styles.placing)}
       label="Plan map"
       centerPx={PLAN_CENTRE}
+      center={knownPosition(draft.home)}
       paths={paths}
       geofence={fence}
       onPointer={setPointer}

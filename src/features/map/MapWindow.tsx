@@ -5,6 +5,7 @@ import {
   MapControlGroup,
   MapMarker,
   MapView,
+  knownPosition,
   ScaleBar,
   VehicleMarker,
   WaypointGlyph,
@@ -91,6 +92,7 @@ export function MapWindow() {
             className={styles.map}
             label="Detached map"
             centerPx={centre}
+            center={knownPosition(pos)}
             {...(paths ? { paths } : {})}
             {...(fence ? { geofence: fence } : {})}
             {...(camera ? { footprint: footprintFor(t).fc } : {})}

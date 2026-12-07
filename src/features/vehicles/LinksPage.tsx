@@ -12,6 +12,8 @@ import {
 import { Icon, type IconName } from '@/ui/icons';
 import { cx } from '@/ui/cx';
 import { registryBackend } from '@/services/registry';
+import { startSimulatorLink, stopSimulatorLink } from '@/services/vehicles';
+import { isTauri } from '@/services/window';
 import type { LinkInfo } from '@/services/types';
 import { useTelemetryStore } from '@/state/telemetry';
 import { useVehiclesStore } from '@/state/vehicles';
@@ -22,6 +24,7 @@ const KIND_ICON: Record<LinkInfo['kind'], IconName> = {
   udp: 'wifi',
   serial: 'plug',
   tcp: 'activity',
+  sim: 'play',
 };
 
 function LinkStatus({ l }: { l: LinkInfo }) {
@@ -65,9 +68,17 @@ export function LinksPage({ onEdit }: { onEdit: (link: LinkInfo | null) => void 
             Connections UGCS listens on. Vehicles found on any link appear in Discovery.
           </p>
         </div>
-        <Button variant="primary" icon="plus" onClick={() => onEdit(null)}>
-          New link
-        </Button>
+        <div className={styles.headActions}>
+          {/* Desktop only: the web build's scenario vehicles are already simulated. */}
+          {isTauri() && !links.some((l) => l.kind === 'sim') && (
+            <Button variant="secondary" icon="play" onClick={() => void startSimulatorLink()}>
+              Start simulator
+            </Button>
+          )}
+          <Button variant="primary" icon="plus" onClick={() => onEdit(null)}>
+            New link
+          </Button>
+        </div>
       </header>
 
       <div className={cx(styles.stats, styles.statsNarrow)}>
@@ -145,43 +156,58 @@ export function LinksPage({ onEdit }: { onEdit: (link: LinkInfo | null) => void 
               <LinkStatus l={l} />
             </span>
             <span className={styles.colAuto} role="cell">
-              <Toggle
-                label={l.autoConnect ? 'On' : 'Off'}
-                aria-label={`Auto-connect ${l.name}`}
-                on={l.autoConnect}
-                onChange={(on) =>
-                  void registryBackend()
-                    .setAutoConnect(l.id, on)
-                    .then((next) => useVehiclesStore.getState().setLinks(next))
-                }
-              />
+              {l.kind !== 'sim' && (
+                <Toggle
+                  label={l.autoConnect ? 'On' : 'Off'}
+                  aria-label={`Auto-connect ${l.name}`}
+                  on={l.autoConnect}
+                  onChange={(on) =>
+                    void registryBackend()
+                      .setAutoConnect(l.id, on)
+                      .then((next) => useVehiclesStore.getState().setLinks(next))
+                  }
+                />
+              )}
             </span>
             <span className={styles.colActions} role="cell">
-              <IconButton
-                icon="settings"
-                size="sm"
-                label={`Edit ${l.name}`}
-                onClick={() => onEdit(l)}
-              />
-              <MoreMenu
-                label={`${l.name} options`}
-                items={[
-                  { value: 'edit', label: 'Edit…' },
-                  l.status === 'standby'
-                    ? { value: 'connect', label: 'Connect now' }
-                    : { value: 'disconnect', label: 'Disconnect' },
-                  { value: 'delete', label: 'Delete link…', divider: true },
-                ]}
-                onSelect={(a) => {
-                  if (a === 'edit') return onEdit(l);
-                  if (a === 'connect') return apply(registryBackend().setLinkConnected(l.id, true));
-                  // Closing a link that carries an armed vehicle asks first.
-                  const armed = armedOn(l.id);
-                  if (a === 'disconnect' && !armed.length)
-                    return apply(registryBackend().setLinkConnected(l.id, false));
-                  setClosing({ link: l, action: a === 'delete' ? 'delete' : 'disconnect', armed });
-                }}
-              />
+              {l.kind === 'sim' ? (
+                <Button size="sm" icon="stop" onClick={() => void stopSimulatorLink()}>
+                  Stop
+                </Button>
+              ) : (
+                <>
+                  <IconButton
+                    icon="settings"
+                    size="sm"
+                    label={`Edit ${l.name}`}
+                    onClick={() => onEdit(l)}
+                  />
+                  <MoreMenu
+                    label={`${l.name} options`}
+                    items={[
+                      { value: 'edit', label: 'Edit…' },
+                      l.status === 'standby'
+                        ? { value: 'connect', label: 'Connect now' }
+                        : { value: 'disconnect', label: 'Disconnect' },
+                      { value: 'delete', label: 'Delete link…', divider: true },
+                    ]}
+                    onSelect={(a) => {
+                      if (a === 'edit') return onEdit(l);
+                      if (a === 'connect')
+                        return apply(registryBackend().setLinkConnected(l.id, true));
+                      // Closing a link that carries an armed vehicle asks first.
+                      const armed = armedOn(l.id);
+                      if (a === 'disconnect' && !armed.length)
+                        return apply(registryBackend().setLinkConnected(l.id, false));
+                      setClosing({
+                        link: l,
+                        action: a === 'delete' ? 'delete' : 'disconnect',
+                        armed,
+                      });
+                    }}
+                  />
+                </>
+              )}
             </span>
           </div>
         ))}

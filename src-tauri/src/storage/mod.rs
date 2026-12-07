@@ -2,6 +2,7 @@
 
 mod drafts;
 mod layouts;
+mod links;
 mod param_drafts;
 mod settings;
 
@@ -13,7 +14,10 @@ use rusqlite::Connection;
 use crate::error::Result;
 
 /// Ordered schema migrations; index + 1 is the `user_version` it brings the DB to.
-const MIGRATIONS: &[&str] = &[include_str!("migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("migrations/0001_init.sql"),
+    include_str!("migrations/0002_links.sql"),
+];
 
 pub struct Storage {
     conn: Mutex<Connection>,

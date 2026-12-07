@@ -1,17 +1,17 @@
 //! Owns every connected vehicle and emits `telemetry` / `alerts` events to all
-//! windows at 10 Hz.
+//! windows at 10 Hz, and `vehicles` whenever the fleet changes.
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 use tauri::{AppHandle, Emitter};
 
-use super::VehicleAdapter;
-use super::sim::SimulatedVehicle;
 use super::types::{
     Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, MissionItem, SessionEvent,
     Telemetry, VehicleInfo,
 };
+use super::{Job, ParamWrites, UploadJob, VehicleAdapter};
 use crate::error::{Error, Result};
 
 /// Payload of the `mission` event.
@@ -27,6 +27,7 @@ const TICK: Duration = Duration::from_millis(100);
 #[derive(Clone)]
 pub struct VehicleService {
     vehicles: Arc<Mutex<Vec<Box<dyn VehicleAdapter>>>>,
+    app: Arc<OnceLock<AppHandle>>,
 }
 
 impl Default for VehicleService {
@@ -36,11 +37,45 @@ impl Default for VehicleService {
 }
 
 impl VehicleService {
+    /// No vehicles until a link hears one or the operator starts the simulator.
     pub fn new() -> Self {
-        let sim: Box<dyn VehicleAdapter> = Box::new(SimulatedVehicle::rotorcraft());
         Self {
-            vehicles: Arc::new(Mutex::new(vec![sim])),
+            vehicles: Arc::new(Mutex::new(Vec::new())),
+            app: Arc::new(OnceLock::new()),
         }
+    }
+
+    /// Tells every window the fleet changed.
+    pub fn notify(&self) {
+        if let Some(app) = self.app.get() {
+            let _ = app.emit("vehicles", self.list());
+        }
+    }
+
+    pub fn emit_mission(&self, vehicle_id: &str, mission: Mission) {
+        if let Some(app) = self.app.get() {
+            let _ = app.emit(
+                "mission",
+                MissionEvent {
+                    vehicle_id: vehicle_id.to_owned(),
+                    mission,
+                },
+            );
+        }
+    }
+
+    /// Adds a vehicle (replacing one with the same id).
+    pub fn add(&self, v: Box<dyn VehicleAdapter>) {
+        self.with(|vs| {
+            vs.retain(|x| x.id() != v.id());
+            vs.push(v);
+        });
+        self.notify();
+    }
+
+    pub fn remove(&self, id: &str) {
+        self.with(|vs| vs.retain(|v| v.id() != id));
+        self.notify();
     }
 
     fn with<T>(&self, f: impl FnOnce(&mut Vec<Box<dyn VehicleAdapter>>) -> T) -> T {
@@ -99,8 +134,44 @@ impl VehicleService {
         self.with_vehicle(id, |v| v.reconnect())
     }
 
-    pub fn command(&self, id: &str, cmd: CommandKind) -> Result<CommandResult> {
-        self.with_vehicle(id, |v| v.command(cmd))
+    /// Sends a command and waits for the vehicle's answer (outside the fleet lock).
+    pub fn command(
+        &self,
+        id: &str,
+        cmd: CommandKind,
+        arg: Option<String>,
+    ) -> Result<CommandResult> {
+        let job = self.with_vehicle(id, |v| v.command_job(cmd, arg))?;
+        Ok(job())
+    }
+
+    pub fn upload_job(&self, id: &str, items: Vec<MissionItem>) -> Result<Option<UploadJob>> {
+        self.with_vehicle(id, |v| v.upload_job(items))
+    }
+
+    pub fn params(&self, id: &str) -> Option<Vec<(String, f64)>> {
+        self.with_vehicle(id, |v| v.params()).ok().flatten()
+    }
+
+    pub fn param_write_job(
+        &self,
+        id: &str,
+        values: BTreeMap<String, f64>,
+    ) -> Option<Job<ParamWrites>> {
+        self.with_vehicle(id, |v| v.param_write_job(values))
+            .ok()
+            .flatten()
+    }
+
+    pub fn reboot(&self, id: &str) -> Result<()> {
+        let job = self
+            .with_vehicle(id, |v| v.reboot_job())?
+            .ok_or_else(|| Error::Other("This vehicle cannot be rebooted from UGCS".into()))?;
+        job().map_err(Error::Other)
+    }
+
+    pub fn is_simulated(&self, id: &str) -> bool {
+        self.with_vehicle(id, |v| v.is_simulated()).unwrap_or(true)
     }
 
     /// Installs an uploaded mission on the vehicle.
@@ -120,6 +191,7 @@ impl VehicleService {
 
     /// Starts the 10 Hz simulation/telemetry loop on a background thread.
     pub fn start(&self, app: AppHandle) {
+        let _ = self.app.set(app.clone());
         let svc = self.clone();
         std::thread::spawn(move || {
             let mut n: u64 = 0;

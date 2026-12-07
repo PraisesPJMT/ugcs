@@ -21,9 +21,10 @@ import { useSettingsStore } from '@/state/settings';
 import { Choice, Item, LinkButton, List, Page, Row, Switches } from './kit';
 import { useSystemInfo } from './useSystemInfo';
 import styles from './Settings.module.css';
+import { clockNow } from '@/services/clock';
 
 const NOT_YET = 'Choosing files and folders is not available yet';
-const NOW = Date.UTC(2026, 11, 7, 8, 41, 6);
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const useSection = <K extends keyof AppSettings>(k: K) => {
@@ -34,7 +35,7 @@ const useSection = <K extends keyof AppSettings>(k: K) => {
 
 function lastUsed(t: number): string {
   const d = new Date(t);
-  if (NOW - t < 86_400_000) {
+  if (clockNow() - t < 86_400_000) {
     return `today ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
   }
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;

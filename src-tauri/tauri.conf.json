@@ -24,13 +24,14 @@
       },
       {
         "label": "payload",
-        "title": "UGCS · Payload",
+        "title": "UGCS \u00b7 Payload",
         "url": "index.html#/payload",
         "width": 1440,
         "height": 900,
         "minWidth": 1000,
         "minHeight": 640,
-        "decorations": false
+        "decorations": false,
+        "visible": false
       }
     ],
     "security": {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { VitalsTile } from '@/ui/instruments';
-import { MapMarker, MapView, VehicleMarker, lngLatToPx } from '@/ui/map';
+import { MapMarker, MapView, VehicleMarker, lngLatToPx, pxToLngLat } from '@/ui/map';
 import {
   Button,
   SegmentedControl,
@@ -17,8 +17,8 @@ import { useTelemetryStore } from '@/state/telemetry';
 import { useVehiclesStore } from '@/state/vehicles';
 import { fleetStats, isLocalOnly, rosterRows, type RosterRow } from './model';
 import styles from './Vehicles.module.css';
+import { clockNow } from '@/services/clock';
 
-const NOW = Date.UTC(2026, 11, 7, 8, 41, 6);
 const DEFAULT_CENTRE: [number, number] = [776, 464];
 
 /**
@@ -47,7 +47,7 @@ export function FleetRoster({
   const [picked, setPicked] = useState<string | undefined>();
   const selected = picked ?? selectedId ?? undefined;
 
-  const inputs = { records, vehicles, telemetry, missions, alerts, links, now: NOW };
+  const inputs = { records, vehicles, telemetry, missions, alerts, links, now: clockNow() };
   const rows = rosterRows(inputs);
   const stats = fleetStats(rows, inputs);
   const lowest = stats.lowest;
@@ -282,6 +282,7 @@ function FleetMap({
         key={centre.join()}
         label="Fleet map"
         centerPx={centre}
+        center={framed ? pxToLngLat(...framed.centre) : undefined}
         className={styles.fleetMapView}
       >
         {placed.map(({ r, t }) => (

@@ -5,8 +5,7 @@ import { navigate } from '@/app/router';
 import type { LinkInfo, VehicleRecord } from '@/services/types';
 import { useVehiclesStore } from '@/state/vehicles';
 import styles from './Welcome.module.css';
-
-const NOW = Date.UTC(2026, 11, 7, 8, 41, 6);
+import { clockNow } from '@/services/clock';
 
 const CATEGORY: Record<string, string> = {
   multirotor: 'Multirotor',
@@ -29,9 +28,9 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 function seen(t: number | null): string {
   if (t === null) return 'never';
   const d = new Date(t);
-  const today = new Date(NOW);
+  const today = new Date(clockNow());
   if (d.toDateString() === today.toDateString()) return `Today ${d.toISOString().slice(11, 16)}`;
-  if (NOW - t < 2 * DAY) return 'Yesterday';
+  if (clockNow() - t < 2 * DAY) return 'Yesterday';
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 }
 

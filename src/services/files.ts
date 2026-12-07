@@ -1,13 +1,33 @@
+import { invoke } from '@tauri-apps/api/core';
+import { useAlertsStore } from '@/state/alerts';
+import { isTauri } from './window';
+
+/** Characters Windows (and so every OS) rejects in file names. */
+const safe = (name: string) =>
+  [...name].map((c) => (c < ' ' || '\\/:*?"<>|'.includes(c) ? '-' : c)).join('');
+
 /**
- * Saves text the operator exports (event log CSV, diagnostics snapshot).
- * The webview's download path is used in both builds; a native save dialog
- * can replace it here without touching callers.
+ * Saves text the operator exports (event log CSV, mission, diagnostics).
+ * Desktop: written to the Downloads folder by Rust (webview downloads are not
+ * dependable in WebKitGTK/WebView2) and confirmed with a toast. Web build: a
+ * browser download.
  */
 export function downloadText(filename: string, text: string, mime = 'text/plain') {
+  if (isTauri()) {
+    void invoke<string>('files_save_text', { name: filename, text }).then(
+      (path) =>
+        useAlertsStore.getState().pushToast({ level: 'nominal', title: 'Exported', body: path }),
+      (e: unknown) =>
+        useAlertsStore
+          .getState()
+          .pushToast({ level: 'advisory', title: 'Export failed', body: String(e) }),
+    );
+    return;
+  }
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename;
+  a.download = safe(filename);
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

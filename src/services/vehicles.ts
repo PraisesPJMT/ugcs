@@ -32,6 +32,11 @@ export type Unsubscribe = () => void;
  */
 export interface VehicleBackend {
   listVehicles(): Promise<VehicleInfo[]>;
+  /** The fleet changed: a vehicle was heard for the first time, or dropped. */
+  onVehicles(cb: (vehicles: VehicleInfo[]) => void): Promise<Unsubscribe>;
+  /** Simulator link (GLB-02 "Start simulator link"): off until the operator starts it. */
+  startSimulator(): Promise<void>;
+  stopSimulator(): Promise<void>;
   getMission(vehicleId: string): Promise<Mission | null>;
   getDiveLog(vehicleId: string): Promise<DiveLog | null>;
   /** Pre-operation checklist while disarmed on the ground (OPS-14). */
@@ -49,6 +54,9 @@ export interface VehicleBackend {
 
 const tauriBackend: VehicleBackend = {
   listVehicles: () => invoke<VehicleInfo[]>('vehicles_list'),
+  onVehicles: (cb) => listen<VehicleInfo[]>('vehicles', (e) => cb(e.payload)),
+  startSimulator: () => invoke('sim_start'),
+  stopSimulator: () => invoke('sim_stop'),
   getMission: (vehicleId) => invoke<Mission | null>('mission_get', { vehicleId }),
   getDiveLog: (vehicleId) => invoke<DiveLog | null>('dive_log_get', { vehicleId }),
   getChecklist: (vehicleId) => invoke<Checklist | null>('checklist_get', { vehicleId }),
@@ -106,6 +114,9 @@ function scenarioBackend(): VehicleBackend {
   const alertSubs = new Set<(a: Alert[]) => void>();
   return {
     listVehicles: () => Promise.resolve(fleet.map((f) => f.vehicle)),
+    onVehicles: () => Promise.resolve(() => undefined),
+    startSimulator: () => reloadWith((u) => u.searchParams.delete('state')),
+    stopSimulator: () => reloadWith((u) => u.searchParams.set('state', 'novehicle')),
     getMission: (id) => Promise.resolve(byId(id)?.mission ?? null),
     getDiveLog: (id) => Promise.resolve(byId(id)?.diveLog ?? null),
     getChecklist: (id) => Promise.resolve(byId(id)?.checklist ?? null),
@@ -175,14 +186,14 @@ export function vehicleBackend(): VehicleBackend {
   return backend;
 }
 
-/**
- * "Start simulator link" (GLB-02). The desktop simulator is always connected;
- * the web build drops `?state=novehicle` so the simulated fleet appears.
- */
-export function startSimulatorLink(): Promise<void> {
-  if (isTauri()) return Promise.resolve();
+/** Web build: the scenario lives in the URL, so starting/stopping reloads it. */
+function reloadWith(edit: (u: URL) => void): Promise<void> {
   const url = new URL(window.location.href);
-  url.searchParams.delete('state');
+  edit(url);
   window.location.replace(url.toString());
   return Promise.resolve();
 }
+
+/** "Start simulator link" (GLB-02): the simulated fleet appears on its own link. */
+export const startSimulatorLink = (): Promise<void> => vehicleBackend().startSimulator();
+export const stopSimulatorLink = (): Promise<void> => vehicleBackend().stopSimulator();

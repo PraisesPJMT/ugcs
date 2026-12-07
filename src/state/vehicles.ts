@@ -9,6 +9,8 @@ import type {
 
 interface VehiclesState {
   vehicles: VehicleInfo[];
+  /** The first vehicle list has arrived (so "no vehicle" really means none). */
+  loaded: boolean;
   selectedId: string | null;
   /** Registry (VEH-01/02/04/07): known vehicles, links, discovery, devices. */
   records: VehicleRecord[];
@@ -27,13 +29,18 @@ interface VehiclesState {
 
 export const useVehiclesStore = create<VehiclesState>()((set, get) => ({
   vehicles: [],
+  loaded: false,
   selectedId: null,
   records: [],
   links: [],
   discovery: [],
   devices: [],
-  setVehicles: (vehicles) =>
-    set({ vehicles, selectedId: get().selectedId ?? vehicles[0]?.id ?? null }),
+  // Keeps the selection while that vehicle is still there; otherwise the first one.
+  setVehicles: (vehicles) => {
+    const cur = get().selectedId;
+    const keep = cur !== null && vehicles.some((v) => v.id === cur);
+    set({ vehicles, loaded: true, selectedId: keep ? cur : (vehicles[0]?.id ?? null) });
+  },
   select: (selectedId) => set({ selectedId }),
   setRecords: (records) => set({ records }),
   setLinks: (links) => set({ links }),

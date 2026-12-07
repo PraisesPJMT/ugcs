@@ -408,3 +408,8 @@
   width: 28px;
   height: 28px;
 }
+
+.headActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+}

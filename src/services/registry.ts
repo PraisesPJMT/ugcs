@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import type {
   DeviceInfo,
   DiscoveredSystem,
@@ -36,6 +37,12 @@ export interface RegistryBackend {
   listDevices(): Promise<DeviceInfo[]>;
   /** Re-opens the device's stream or connection; returns the device afterwards. */
   reconnectDevice(id: string): Promise<DeviceInfo>;
+  /** Serial ports present on this computer ("/dev/ttyUSB0", "COM3"). */
+  serialPorts(): Promise<string[]>;
+  /** Live link status and traffic, about once a second. */
+  onLinks(cb: (links: LinkInfo[]) => void): Promise<() => void>;
+  /** Records, discovery or devices changed (a system was heard or dropped). */
+  onChanged(cb: () => void): Promise<() => void>;
 }
 
 const tauriRegistry: RegistryBackend = {
@@ -50,6 +57,9 @@ const tauriRegistry: RegistryBackend = {
   removeLink: (linkId) => invoke<LinkInfo[]>('registry_link_remove', { linkId }),
   listDevices: () => invoke<DeviceInfo[]>('registry_devices'),
   reconnectDevice: (id) => invoke<DeviceInfo>('registry_device_reconnect', { id }),
+  serialPorts: () => invoke<string[]>('registry_serial_ports'),
+  onLinks: (cb) => listen<LinkInfo[]>('links', (e) => cb(e.payload)),
+  onChanged: (cb) => listen('registry-changed', () => cb()),
 };
 
 const NOW = Date.UTC(2026, 11, 7, 8, 41, 6);
@@ -171,6 +181,9 @@ function webRegistry(): RegistryBackend {
       devices = devices.map((x) => (x.id === id ? next : x));
       return new Promise((resolve) => window.setTimeout(() => resolve(next), 400));
     },
+    serialPorts: () => Promise.resolve(['/dev/ttyUSB0', '/dev/ttyACM0']),
+    onLinks: () => Promise.resolve(() => undefined),
+    onChanged: () => Promise.resolve(() => undefined),
   };
 }
 

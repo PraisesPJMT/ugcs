@@ -38,6 +38,20 @@ pub struct VehicleInfo {
     pub firmware: String,
     /// Capability ids, e.g. "attitude", "cmd.takeoff" (see `capability`).
     pub capabilities: Vec<&'static str>,
+    /// Modes the autopilot offers (OPS-09 mode selector).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modes: Option<Vec<VehicleMode>>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VehicleMode {
+    /// Sent back with set-mode; equals `Telemetry.mode` while engaged.
+    pub id: String,
+    pub label: String,
+    pub group: String,
+    pub available: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

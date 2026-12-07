@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { downloadText } from '@/services/files';
 import { Button, IconButton, SegmentedControl } from '@/ui/primitives';
 import { Spine, SpineItem, VitalsTile } from '@/ui/instruments';
 import { cx } from '@/ui/cx';
@@ -33,12 +34,7 @@ export function AlertCentre({ vehicle, onClose }: AlertCentreProps) {
     const lines = alertCentreRows(alerts, events, 'all').map(
       (r) => `${new Date(r.time).toISOString()}\t${r.title}\t${r.detail}`,
     );
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${vehicle.name}-session-log.tsv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(`${vehicle.name}-session-log.tsv`, lines.join('\n'));
   };
 
   return (

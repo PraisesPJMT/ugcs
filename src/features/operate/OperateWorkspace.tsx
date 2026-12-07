@@ -10,6 +10,8 @@ import { useMissionStore } from '@/state/mission';
 import { useTelemetryStore } from '@/state/telemetry';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { Spinner } from '@/ui/primitives';
+import { MapView, ScaleBar } from '@/ui/map';
+import { cx } from '@/ui/cx';
 import { DiveLogPanel } from './DiveLogPanel';
 import { MissionSpinePanel } from './MissionSpinePanel';
 import { ChecklistPanel } from './ChecklistPanel';
@@ -52,6 +54,7 @@ export function OperateWorkspace() {
   const linkUp = telemetry?.link.state !== 'lost';
   const canHold = !!vehicle && has(vehicle, 'cmd.hold');
   const vid = vehicle?.id;
+  const loaded = useVehiclesStore((s) => s.loaded);
 
   // Operate shortcuts (GLB-14): M mode selector, Ctrl+Shift+H hold position.
   useEffect(() => {
@@ -70,6 +73,7 @@ export function OperateWorkspace() {
     return () => window.removeEventListener('keydown', onKey);
   }, [canHold, linkUp, vid]);
 
+  if (!vehicle && loaded) return <IdleMap />;
   if (!vehicle || !telemetry) {
     return (
       <div className={styles.workspace} aria-busy>
@@ -231,6 +235,21 @@ export function OperateWorkspace() {
             : { state: shown.state, text: shown.text }
         }
       />
+    </div>
+  );
+}
+
+/** No vehicle yet (Welcome turned off): the map around the operator, ready. */
+function IdleMap() {
+  return (
+    <div className={styles.workspace}>
+      <div className={styles.mapRegion}>
+        <MapView className={styles.map} label="Operate map" attribution>
+          <div className={cx(styles.overlay, styles.scale)}>
+            <ScaleBar />
+          </div>
+        </MapView>
+      </div>
     </div>
   );
 }

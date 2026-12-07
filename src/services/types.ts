@@ -479,7 +479,8 @@ export interface VehicleRecord {
   missionName?: string | undefined;
 }
 
-export type LinkKind = 'udp' | 'tcp' | 'serial';
+/** `sim` is the built-in simulator, listed while it runs (not editable). */
+export type LinkKind = 'udp' | 'tcp' | 'serial' | 'sim';
 export type LinkStatusKind = 'connected' | 'standby' | 'no-data';
 
 /** A connection UGCS listens on (VEH-02). */

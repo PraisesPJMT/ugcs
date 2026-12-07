@@ -27,6 +27,18 @@ log = "0.4"
 thiserror = "2"
 rusqlite = { version = "0.37", features = ["bundled"] }
 gstreamer = { version = "0.24", optional = true }
+# MAVLink messages only; transports are ours (UDP/TCP/serial in `link`).
+mavlink = { version = "0.21", default-features = false, features = ["std", "dialect-ardupilotmega", "format-generated-code"] }
+# No libudev: port listing works without the systemd dev headers on Linux.
+serialport = { version = "4.10", default-features = false }
+# Map tiles. rustls + ring: no OpenSSL, CMake or NASM to install on any platform.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+num-traits = "0.2"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+# Granting the map's location request in WebKitGTK (same crate Tauri uses).
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3", features = ["v2_38"] }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

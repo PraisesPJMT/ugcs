@@ -21,6 +21,7 @@ import {
   ScaleBar,
   VehicleMarker,
   WaypointGlyph,
+  knownPosition,
   useMap,
 } from '@/ui/map';
 import { Button, Checkbox, IconButton } from '@/ui/primitives';
@@ -234,6 +235,8 @@ function MapStage({
       <MapView
         className={styles.map}
         label="Operate map"
+        center={knownPosition([t.lon, t.lat])}
+        attribution={false}
         paths={paths}
         geofence={fence}
         footprint={camera?.fc}

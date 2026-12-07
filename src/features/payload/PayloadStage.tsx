@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { GimbalPad, RibbonGauge, VitalsStack, VitalsTile } from '@/ui/instruments';
-import { MapMarker, MapView, VehicleMarker, lngLatToPx } from '@/ui/map';
+import { MapMarker, MapView, VehicleMarker, knownPosition, lngLatToPx } from '@/ui/map';
 import { Button } from '@/ui/primitives';
 import { Pane } from '@/ui/shell';
 import { Icon } from '@/ui/icons';
@@ -256,6 +256,8 @@ function MiniMap({ telemetry: t, vehicle }: { telemetry: Telemetry; vehicle: Veh
       className={styles.miniMapView}
       label="Mini-map"
       centerPx={[vx - 40, vy - 30]}
+      center={knownPosition([t.lon, t.lat])}
+      attribution={false}
       footprint={fp.fc}
     >
       <MapMarker lngLat={[t.lon, t.lat]} anchor="top-left" offset={[-20, -20]}>

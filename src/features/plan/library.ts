@@ -1,4 +1,5 @@
 import type { LibraryEntry, VehicleCategory } from '@/services/types';
+import { clockNow } from '@/services/clock';
 
 export interface LibraryFilter {
   query: string;
@@ -42,7 +43,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const DAY = 86_400_000;
 
 /** "Today 09:12" · "Yesterday" · "4 Dec", relative to `now` (UTC). */
-export function modifiedLabel(at: number, now = Date.UTC(2026, 11, 7, 8, 41, 6)): string {
+export function modifiedLabel(at: number, now = clockNow()): string {
   const day = (ms: number) => Math.floor(ms / DAY);
   const d = new Date(at);
   if (day(at) === day(now)) {

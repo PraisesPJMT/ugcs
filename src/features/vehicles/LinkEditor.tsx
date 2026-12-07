@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Button,
   CommandStatus,
@@ -28,6 +28,23 @@ export function LinkEditor({ link, onClose }: { link: LinkInfo | null; onClose: 
   const [test, setTest] = useState<LinkTestResult | 'testing' | null>(null);
   const [touched, setTouched] = useState(false);
   const error = linkConfigError(c);
+  // Serial: offer the ports this computer has (COM3, /dev/ttyACM0…).
+  const [ports, setPorts] = useState<string[]>([]);
+  const serial = c.kind === 'serial';
+  useEffect(() => {
+    if (!serial) return;
+    void registryBackend()
+      .serialPorts()
+      .then((p) => {
+        setPorts(p);
+        const first = p[0];
+        if (first)
+          setC((x) =>
+            x.kind === 'serial' && !p.includes(x.address) && !link ? { ...x, address: first } : x,
+          );
+      })
+      .catch(() => undefined);
+  }, [serial, link]);
   const set = (patch: Partial<LinkConfig>) => {
     setC((x) => ({ ...x, ...patch }));
     setTest(null);
@@ -79,7 +96,15 @@ export function LinkEditor({ link, onClose }: { link: LinkInfo | null; onClose: 
             size="sm"
             value={c.address}
             onChange={(e) => set({ address: e.target.value })}
+            {...(serial ? { list: 'ugcs-serial-ports' } : {})}
           />
+          {serial && (
+            <datalist id="ugcs-serial-ports">
+              {ports.map((p) => (
+                <option key={p} value={p} />
+              ))}
+            </datalist>
+          )}
           {c.kind === 'serial' ? (
             <Dropdown
               label="Baud"

@@ -2,13 +2,17 @@
 //!
 //! The frontend talks to this crate only through the typed commands in
 //! [`commands`] and the events emitted by [`telemetry`]. Vehicle protocols sit
-//! behind [`vehicle::VehicleAdapter`]; for now only the simulator exists.
+//! behind [`vehicle::VehicleAdapter`]: MAVLink links ([`link`]) and the
+//! simulator, which runs only when the operator starts it.
 
 pub mod capability;
 pub mod commands;
 pub mod config;
 pub mod diagnostics;
 pub mod error;
+pub mod geolocation;
+pub mod link;
+pub mod map;
 pub mod plan;
 pub mod plugins;
 pub mod registry;
@@ -24,8 +28,14 @@ use tauri::Manager;
 /// # Panics
 /// If the Tauri runtime fails to start (no webview, bad config).
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+#[allow(clippy::too_many_lines)] // mostly the command list
 pub fn run() {
+    // TLS for map tiles: ring (builds with just a C compiler on every
+    // platform). Its lack of post-quantum key exchange is fine for public tiles.
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
     tauri::Builder::default()
+        .plugin(geolocation::plugin())
         .on_window_event(commands::windows::on_window_event)
         .setup(|app| {
             if cfg!(debug_assertions) {
@@ -37,11 +47,18 @@ pub fn run() {
             }
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
-            let db = storage::Storage::open(&data_dir.join("ugcs.sqlite3"))?;
+            let db_path = data_dir.join("ugcs.sqlite3");
+            let db = storage::Storage::open(&db_path)?;
             app.manage(db);
             app.manage(video::VideoService::new());
+            app.manage(map::TileCache::open(&data_dir.join("tiles.sqlite3"))?);
             let vehicles = vehicle::service::VehicleService::new();
             vehicles.start(app.handle().clone());
+            // Links keep their own connection to the same database (WAL).
+            let links =
+                link::LinkManager::new(vehicles.clone(), Some(storage::Storage::open(&db_path)?));
+            links.start(app.handle().clone());
+            app.manage(links);
             app.manage(vehicles);
             app.manage(plan::service::PlanService::default());
             app.manage(registry::RegistryService::default());
@@ -52,6 +69,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::system::ping,
+            commands::files::files_save_text,
             commands::layout::layout_load,
             commands::layout::layout_save,
             commands::layout::layout_reset,
@@ -76,6 +94,11 @@ pub fn run() {
             commands::registry::registry_link_save,
             commands::registry::registry_link_connect,
             commands::registry::registry_link_remove,
+            commands::registry::registry_serial_ports,
+            commands::registry::sim_start,
+            commands::registry::sim_stop,
+            commands::map::map_tile,
+            commands::map::map_style_asset,
             commands::registry::registry_discovery,
             commands::registry::registry_discovery_ignore,
             commands::registry::registry_devices,

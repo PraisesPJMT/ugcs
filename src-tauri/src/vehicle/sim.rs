@@ -139,6 +139,7 @@ impl SimulatedVehicle {
                     "cmd.hold",
                     "cmd.goto",
                 ],
+                modes: None,
             },
             mission,
             pos: start,

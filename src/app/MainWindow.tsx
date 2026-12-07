@@ -203,10 +203,10 @@ export function MainWindow({
   }, [profile]);
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  // No vehicle heard on any link (links loaded, fleet empty): Welcome (GLB-02).
-  const linksLoaded = useVehiclesStore((s) => s.links.length > 0);
+  // No vehicle heard on any link (fleet loaded and empty): Welcome (GLB-02).
+  const loaded = useVehiclesStore((s) => s.loaded);
   const listeningLinks = useVehiclesStore((s) => s.links.filter((l) => l.autoConnect).length);
-  const noVehicle = linksLoaded && vehicles.length === 0;
+  const noVehicle = loaded && vehicles.length === 0;
   const showWelcome = useSettingsStore((s) => s.settings.general.showWelcome);
   const welcome = noVehicle && showWelcome && ws === 'operate';
 

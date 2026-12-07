@@ -35,6 +35,12 @@ pub fn mission_draft_get(
         ),
     };
     d.uploaded = mission.items;
+    if !vehicles.is_simulated(vehicle_id)
+        && let Ok(t) = vehicles.telemetry(vehicle_id)
+    {
+        // Relative altitudes are above the vehicle's home, not the sample field.
+        d.home_amsl = t.alt_amsl - t.alt_rel.unwrap_or(0.0);
+    }
     plan.put(d.clone());
     Ok(Some(d))
 }
