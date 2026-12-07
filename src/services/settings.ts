@@ -139,7 +139,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     restoreLayout: true,
     payloadOnSecondDisplay: true,
     connectSavedLinks: true,
-    showWelcome: false,
+    showWelcome: true,
     operator: 'Local operator',
   },
   units: {

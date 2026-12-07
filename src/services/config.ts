@@ -1,6 +1,12 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { CalibrationProgress, Param, ParamWriteResult, Telemetry, VehicleSetup } from './types';
+import type {
+  CalibrationProgress,
+  Param,
+  ParamWriteResult,
+  Telemetry,
+  VehicleSetup,
+} from './types';
 import { calibratedSetup, simulatedDraft, simulatedParams, simulatedSetup } from './sim/config';
 import { type Unsubscribe } from './vehicles';
 import { isTauri } from './window';
@@ -35,7 +41,10 @@ const tauriConfig: ConfigBackend = {
   getDraft: (vehicleId) => invoke<Record<string, number>>('config_draft_get', { vehicleId }),
   saveDraft: (vehicleId, draft) => invoke('config_draft_save', { vehicleId, draft }),
   writeParams: (vehicleId, values) =>
-    invoke<{ params: Param[]; results: ParamWriteResult[] }>('config_params_write', { vehicleId, values }),
+    invoke<{ params: Param[]; results: ParamWriteResult[] }>('config_params_write', {
+      vehicleId,
+      values,
+    }),
   getSetup: (vehicleId) => invoke<VehicleSetup | null>('config_setup', { vehicleId }),
   startCalibration: (vehicleId) => invoke('config_calibration_start', { vehicleId }),
   cancelCalibration: (vehicleId) => invoke('config_calibration_cancel', { vehicleId }),

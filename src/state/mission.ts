@@ -42,7 +42,10 @@ export const useMissionStore = create<MissionState>()((set) => ({
   setDiveLog: (vehicleId, d) => set((s) => ({ diveLogs: { ...s.diveLogs, [vehicleId]: d } })),
   setChecklist: (vehicleId, c) => set((s) => ({ checklists: { ...s.checklists, [vehicleId]: c } })),
   setDraft: (d) =>
-    set((s) => ({ drafts: { ...s.drafts, [d.vehicleId]: d }, saved: { ...s.saved, [d.vehicleId]: d } })),
+    set((s) => ({
+      drafts: { ...s.drafts, [d.vehicleId]: d },
+      saved: { ...s.saved, [d.vehicleId]: d },
+    })),
   editDraft: (vehicleId, items) =>
     set((s) => {
       const d = s.drafts[vehicleId];
@@ -59,5 +62,7 @@ export const useMissionStore = create<MissionState>()((set) => ({
 }));
 
 /** Plan edits not yet saved for a vehicle (edited since the last Save or load). */
-export const hasUnsavedPlan = (s: { drafts: Record<string, MissionDraft>; saved: Record<string, MissionDraft> }, id: string) =>
-  !!s.drafts[id] && s.drafts[id] !== s.saved[id];
+export const hasUnsavedPlan = (
+  s: { drafts: Record<string, MissionDraft>; saved: Record<string, MissionDraft> },
+  id: string,
+) => !!s.drafts[id] && s.drafts[id] !== s.saved[id];

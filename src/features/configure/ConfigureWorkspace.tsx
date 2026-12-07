@@ -122,7 +122,10 @@ export function ConfigureWorkspace({ sub, group }: { sub: string | undefined; gr
             saveDraft(vehicle.id);
           }}
           onWrite={async () => {
-            const { params: written, results } = await configBackend().writeParams(vehicle.id, draft);
+            const { params: written, results } = await configBackend().writeParams(
+              vehicle.id,
+              draft,
+            );
             useConfigStore.getState().setParams(vehicle.id, written, performance.now());
             saveDraft(vehicle.id);
             const rejected = results.filter((r) => !r.ok);

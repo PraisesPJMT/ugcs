@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertBar, Tabs } from '@/ui/primitives';
+import { AlertBar, ConnectionIndicator, Tabs } from '@/ui/primitives';
 import {
   ContextStrip,
   EmergencyControl,
@@ -7,6 +7,7 @@ import {
   StatusBar,
   TitleBar,
   type RailItem,
+  VehicleSelector,
 } from '@/ui/shell';
 import { OperateWorkspace } from '@/features/operate/OperateWorkspace';
 import { PlanWorkspace } from '@/features/plan/PlanWorkspace';
@@ -26,7 +27,10 @@ import { activeAlerts, useAlertsStore } from '@/state/alerts';
 import { useMissionStore } from '@/state/mission';
 import { useLayoutStore } from '@/state/layout';
 import { ArmedStatus, LinkStatus, ModeStatus, VehicleChip } from './shell';
-import { statusSegments } from './segments';
+import { noVehicleSegments, statusSegments } from './segments';
+import { Welcome } from '@/features/welcome/Welcome';
+import { startSimulatorLink } from '@/services/vehicles';
+import { useSettingsStore } from '@/state/settings';
 import { useTelemetryStore } from '@/state/telemetry';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { navigate as go } from './router';
@@ -138,12 +142,20 @@ function Workspace({
   ws,
   sub,
   detail,
+  welcome,
 }: {
   ws: Workspace;
   sub: string | undefined;
   detail: string | undefined;
+  welcome: boolean;
 }): ReactNode {
-  if (ws === 'operate') return <OperateWorkspace />;
+  if (ws === 'operate') {
+    return welcome ? (
+      <Welcome onStartSimulator={() => void startSimulatorLink()} />
+    ) : (
+      <OperateWorkspace />
+    );
+  }
   if (ws === 'plan') {
     if (sub === 'library') return <MissionLibrary onOpenInPlan={() => navigate('/plan')} />;
     return (
@@ -191,6 +203,12 @@ export function MainWindow({
   }, [profile]);
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // No vehicle heard on any link (links loaded, fleet empty): Welcome (GLB-02).
+  const linksLoaded = useVehiclesStore((s) => s.links.length > 0);
+  const listeningLinks = useVehiclesStore((s) => s.links.filter((l) => l.autoConnect).length);
+  const noVehicle = linksLoaded && vehicles.length === 0;
+  const showWelcome = useSettingsStore((s) => s.settings.general.showWelcome);
+  const welcome = noVehicle && showWelcome && ws === 'operate';
 
   // Leaving Plan with unsaved edits asks first (DLG-05).
   const unsaved = useMissionStore((s) => (vehicle ? hasUnsavedPlan(s, vehicle.id) : false));
@@ -264,13 +282,22 @@ export function MainWindow({
   }, []);
 
   const wp = mission ? `${mission.currentSeq} / ${mission.items.length}` : null;
-  const segs = statusSegments(t, alerts, wp);
+  const segs = noVehicle ? noVehicleSegments() : statusSegments(t, alerts, wp);
 
   return (
     <div className={styles.window}>
       <TitleBar
         vehicle={
-          vehicle ? (
+          noVehicle ? (
+            <VehicleSelector
+              name="No vehicle"
+              meta={`Listening on ${listeningLinks} links`}
+              category="generic"
+              status="unknown"
+              connected={false}
+              onToggle={() => navigate('/vehicles')}
+            />
+          ) : vehicle ? (
             <VehicleChip
               v={vehicle}
               t={t}
@@ -298,35 +325,46 @@ export function MainWindow({
               )
             }
             tabs={
-              ws === 'plan'
-                ? sub === 'library'
-                  ? [{ value: 'library', label: 'Missions', icon: 'map', closable: true }]
-                  : [
-                      { value: 'mission', label: 'Mission', icon: 'map', closable: true },
-                      { value: 'fence', label: 'Geofence & rally', icon: 'map' },
-                    ]
-                : ws === 'configure'
-                  ? [
-                      {
-                        value: configSection(sub),
-                        label: SECTION_TITLE[configSection(sub)],
-                        icon: TAB_ICON[ws],
-                        closable: true,
-                      },
-                      configSection(sub) === 'parameters'
-                        ? { value: 'overview', label: 'Overview', icon: TAB_ICON[ws] }
-                        : { value: 'parameters', label: 'Parameters', icon: TAB_ICON[ws] },
-                    ]
-                  : ws === 'diagnostics' && sub === 'events'
-                    ? [{ value: ws, label: 'Event log', icon: TAB_ICON[ws], closable: true }]
-                    : ws === 'vehicles' && sub === 'links'
-                      ? [{ value: ws, label: 'Links', icon: TAB_ICON[ws], closable: true }]
-                      : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
+              welcome
+                ? [{ value: ws, label: 'Welcome', icon: 'map', closable: false }]
+                : ws === 'plan'
+                  ? sub === 'library'
+                    ? [{ value: 'library', label: 'Missions', icon: 'map', closable: true }]
+                    : [
+                        { value: 'mission', label: 'Mission', icon: 'map', closable: true },
+                        { value: 'fence', label: 'Geofence & rally', icon: 'map' },
+                      ]
+                  : ws === 'configure'
+                    ? [
+                        {
+                          value: configSection(sub),
+                          label: SECTION_TITLE[configSection(sub)],
+                          icon: TAB_ICON[ws],
+                          closable: true,
+                        },
+                        configSection(sub) === 'parameters'
+                          ? { value: 'overview', label: 'Overview', icon: TAB_ICON[ws] }
+                          : { value: 'parameters', label: 'Parameters', icon: TAB_ICON[ws] },
+                      ]
+                    : ws === 'diagnostics' && sub === 'events'
+                      ? [{ value: ws, label: 'Event log', icon: TAB_ICON[ws], closable: true }]
+                      : ws === 'vehicles' && sub === 'links'
+                        ? [{ value: ws, label: 'Links', icon: TAB_ICON[ws], closable: true }]
+                        : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
             }
             onClose={() => navigate('/operate')}
           />
         }
-        link={t ? <LinkStatus t={t} /> : undefined}
+        link={
+          t ? (
+            <LinkStatus t={t} />
+          ) : noVehicle ? (
+            <ConnectionIndicator
+              state="disconnected"
+              link={`${listeningLinks} links · no heartbeat`}
+            />
+          ) : undefined
+        }
         mode={t ? <ModeStatus t={t} /> : undefined}
         armed={t ? <ArmedStatus t={t} /> : undefined}
         alertCount={active.length}
@@ -353,7 +391,7 @@ export function MainWindow({
           value={ws}
           onChange={(v) => navigate(`/${v}`)}
         />
-        <Workspace ws={ws} sub={sub} detail={detail} />
+        <Workspace ws={ws} sub={sub} detail={detail} welcome={welcome} />
       </div>
       {/* D-59: operational context in every non-Operate workspace; not collapsible while armed. */}
       {ws !== 'operate' && vehicle && t?.armed && (

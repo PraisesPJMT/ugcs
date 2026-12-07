@@ -84,21 +84,25 @@ const FLEET: ScenarioName[] = ['rotorcraft', 'ugv', 'rov', 'fixed-wing'];
 
 function scenarioBackend(): VehicleBackend {
   const q = new URLSearchParams(window.location.search);
+  // `?state=novehicle`: links listening, nothing heard yet (GLB-02 Welcome).
+  const none = q.get('state') === 'novehicle';
   const scenario = loadScenario(
     (q.get('scenario') as ScenarioName | null) ?? 'rotorcraft',
-    (q.get('state') as ScenarioState | null) ?? 'nominal',
+    none ? 'nominal' : ((q.get('state') as ScenarioState | null) ?? 'nominal'),
   );
   const live = q.get('live') === '1';
   // The rest of the fleet (vehicle switcher, GLB-08) sits nominal and static.
   const primary = (q.get('scenario') as ScenarioName | null) ?? 'rotorcraft';
-  const fleet: Scenario[] = [
-    scenario,
-    ...FLEET.filter((n) => n !== primary).map((n) => loadScenario(n, 'nominal')),
-  ].slice(0, FLEET.length);
+  const fleet: Scenario[] = none
+    ? []
+    : [
+        scenario,
+        ...FLEET.filter((n) => n !== primary).map((n) => loadScenario(n, 'nominal')),
+      ].slice(0, FLEET.length);
   const byId = (id: string) => fleet.find((f) => f.vehicle.id === id);
   setTelemetrySource((id) => byId(id)?.telemetry);
   setConfigTelemetry((id) => byId(id)?.telemetry);
-  let alerts = scenario.alerts;
+  let alerts = none ? [] : scenario.alerts;
   const alertSubs = new Set<(a: Alert[]) => void>();
   return {
     listVehicles: () => Promise.resolve(fleet.map((f) => f.vehicle)),
@@ -108,6 +112,7 @@ function scenarioBackend(): VehicleBackend {
     listAlerts: () => Promise.resolve(alerts),
     listEvents: () => Promise.resolve(fleet.flatMap(sessionEvents)),
     onTelemetry: (cb) => {
+      if (none) return Promise.resolve(() => undefined);
       for (const f of fleet.slice(1)) cb(f.telemetry);
       cb(scenario.telemetry);
       if (!live) return Promise.resolve(() => undefined);
@@ -168,4 +173,16 @@ let backend: VehicleBackend | null = null;
 export function vehicleBackend(): VehicleBackend {
   backend ??= isTauri() ? tauriBackend : scenarioBackend();
   return backend;
+}
+
+/**
+ * "Start simulator link" (GLB-02). The desktop simulator is always connected;
+ * the web build drops `?state=novehicle` so the simulated fleet appears.
+ */
+export function startSimulatorLink(): Promise<void> {
+  if (isTauri()) return Promise.resolve();
+  const url = new URL(window.location.href);
+  url.searchParams.delete('state');
+  window.location.replace(url.toString());
+  return Promise.resolve();
 }

@@ -77,3 +77,11 @@ export function statusSegments(
   right.push({ key: 'utc', label: 'UTC', value: utc(t.time) });
   return { left, right };
 }
+
+/** Status bar while no vehicle is connected (GLB-02). */
+export function noVehicleSegments(): { left: StatusSegment[]; right: StatusSegment[] } {
+  return {
+    left: [{ key: 'link', label: 'Link', value: 'No vehicle' }],
+    right: [{ key: 'alerts', label: 'Alerts', value: 'None' }],
+  };
+}

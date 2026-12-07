@@ -377,16 +377,16 @@ export function Dialog({
       <footer className={cx(styles.dialogFooter, footer !== undefined && styles.dialogFooterRule)}>
         {footer ?? (
           <>
-        <Button onClick={onCancel ?? onClose}>{cancelLabel}</Button>
-        {critical ? (
-          <HoldButton onConfirm={() => onConfirm?.()}>{critical.holdLabel}</HoldButton>
-        ) : (
-          confirmLabel && (
-            <Button variant="primary" disabled={confirmDisabled} onClick={onConfirm}>
-              {confirmLabel}
-            </Button>
-          )
-        )}
+            <Button onClick={onCancel ?? onClose}>{cancelLabel}</Button>
+            {critical ? (
+              <HoldButton onConfirm={() => onConfirm?.()}>{critical.holdLabel}</HoldButton>
+            ) : (
+              confirmLabel && (
+                <Button variant="primary" disabled={confirmDisabled} onClick={onConfirm}>
+                  {confirmLabel}
+                </Button>
+              )
+            )}
           </>
         )}
       </footer>

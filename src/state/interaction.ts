@@ -13,7 +13,11 @@ interface InteractionState {
   switchTo: string | null;
   quitRequested: boolean;
   rebooting: string | null;
-  set: (patch: Partial<Pick<InteractionState, 'leavingTo' | 'switchTo' | 'quitRequested' | 'rebooting'>>) => void;
+  set: (
+    patch: Partial<
+      Pick<InteractionState, 'leavingTo' | 'switchTo' | 'quitRequested' | 'rebooting'>
+    >,
+  ) => void;
 }
 
 export const useInteractionStore = create<InteractionState>()((set) => ({
