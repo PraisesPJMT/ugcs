@@ -332,3 +332,56 @@ export interface CommandResult {
   state: 'sending' | 'accepted' | 'rejected' | 'timedOut';
   text: string;
 }
+
+/* ------------------------------------------------- Camera & gimbal (PAY-08/12) */
+
+/** Mirrors `video::camera::CameraState` in Rust; one shared copy for every window. */
+export interface CameraState {
+  vehicleId: string;
+  feedId: string;
+  /** "EO" */
+  name: string;
+  model: string;
+  protocol: string;
+  mode: 'photo' | 'video' | 'survey';
+  zoom: { value: number; cmd: number; max: number; opticalMax: number; hfovDeg: number };
+  exposure: string;
+  whiteBalance: string;
+  resolution: string;
+  focus: string;
+  storage: { label: string; freeGb: number; totalGb: number };
+  recording: {
+    clip: number;
+    /** Epoch ms; elapsed is measured against telemetry time. */
+    startedAt: number;
+    codec: string;
+    format: string;
+    sizeGb: number;
+    bitrateMbps: number;
+  } | null;
+  gimbal: {
+    tilt: number;
+    pan: number;
+    roll: number;
+    cmdTilt: number;
+    cmdPan: number;
+    cmdRoll: number;
+    mode: string;
+    panBearing: number;
+  };
+  link: { transport: string; drops: number; fps: number; latencyMs: number };
+  roiRangeM: number | null;
+  stills: number;
+  clips: number;
+  /** Capture log, newest last. */
+  log: { id: string; time: number; title: string; detail: string }[];
+  nextAutoStill: string | null;
+}
+
+export type CameraCommand =
+  | { kind: 'record-start' }
+  | { kind: 'record-stop' }
+  | { kind: 'capture-still' }
+  | { kind: 'zoom'; value: number }
+  | { kind: 'gimbal'; tilt: number; pan: number; roll: number }
+  | { kind: 'mode'; mode: CameraState['mode'] };

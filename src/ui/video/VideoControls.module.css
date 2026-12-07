@@ -1,0 +1,184 @@
+/* Feed toolbar, layout switcher, zoom control, camera bar (Figma 79:3947, 79:3685). */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: 52px;
+  padding: 0 var(--ugcs-space-8);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.feedWrap {
+  position: relative;
+}
+.feedSelector {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: 28px;
+  padding: 0 var(--ugcs-space-12);
+  background: var(--ugcs-surface-subtle);
+  border: 1px solid var(--ugcs-border-control);
+  color: var(--ugcs-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.feedSelector > svg {
+  color: var(--ugcs-icon-secondary);
+}
+.feedSelector:hover {
+  background: var(--ugcs-surface-hover);
+}
+.feedSelector:focus-visible,
+.layout:focus-visible,
+.zoomTrack:focus-visible,
+.record:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
+.feedMenu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--ugcs-space-4));
+  left: 0;
+  min-width: 100%;
+}
+.layouts {
+  display: flex;
+  gap: var(--ugcs-space-4);
+  padding: var(--ugcs-space-4);
+  background: var(--ugcs-surface-subtle);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.layout {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ugcs-icon-primary);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+.layout:hover {
+  background: var(--ugcs-surface-hover);
+}
+.layout[aria-disabled='true'] {
+  color: var(--ugcs-text-disabled);
+  cursor: not-allowed;
+}
+.layoutOn,
+.layoutOn:hover {
+  background: var(--ugcs-accent-subtle);
+  color: var(--ugcs-accent-solid);
+}
+.glyphFill {
+  fill: currentColor;
+}
+
+/* Zoom control */
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: 38px;
+  padding: var(--ugcs-space-4) var(--ugcs-space-8);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.zoomTrack {
+  position: relative;
+  width: 120px;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
+}
+.zoomRail,
+.zoomFill {
+  position: absolute;
+  left: 0;
+  top: 9px;
+  height: 2px;
+}
+.zoomRail {
+  width: 100%;
+  background: var(--ugcs-border-control);
+}
+.zoomFill {
+  background: var(--ugcs-accent-solid);
+}
+.zoomOptical {
+  position: absolute;
+  top: 6px;
+  width: 1px;
+  height: 8px;
+  background: var(--ugcs-text-subtle);
+}
+.zoomThumb {
+  position: absolute;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--ugcs-surface-primary);
+  border: 2px solid var(--ugcs-accent-solid);
+}
+.zoomValue {
+  min-width: 32px;
+  color: var(--ugcs-text-primary);
+}
+
+/* Camera control bar */
+.cameraBar {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: 48px;
+  padding: var(--ugcs-space-4) var(--ugcs-space-8);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-primary);
+}
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--ugcs-border-hairline);
+}
+.record {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: 28px;
+  padding: 0 var(--ugcs-space-12);
+  background: var(--ugcs-surface-subtle);
+  border: 1px solid var(--ugcs-border-control);
+  color: var(--ugcs-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.record:hover:not(:disabled) {
+  background: var(--ugcs-surface-hover);
+}
+.record:disabled {
+  color: var(--ugcs-text-disabled);
+  cursor: not-allowed;
+}
+.recDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ugcs-status-critical-fg);
+}
+.recIdle {
+  background: transparent;
+  border: 2px solid var(--ugcs-status-critical-fg);
+  box-sizing: border-box;
+}

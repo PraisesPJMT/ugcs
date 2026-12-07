@@ -54,6 +54,11 @@ pub fn run() {
             commands::vehicle::dive_log_get,
             commands::vehicle::vehicle_reconnect,
             commands::video::video_feeds,
+            commands::video::video_undock,
+            commands::video::video_dock,
+            commands::video::video_focus,
+            commands::video::camera_get,
+            commands::video::camera_command,
         ])
         .run(tauri::generate_context!())
         .expect("error while running UGCS");

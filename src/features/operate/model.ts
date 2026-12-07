@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection } from 'geojson';
-import { distanceM } from '@/ui/map';
+import { distanceM, lngLatToPx, pxToLngLat } from '@/ui/map';
 import type {
   Alert,
   Capability,
@@ -916,4 +916,30 @@ export function tileDetail(id: string, t: Telemetry): TileDetail | null {
     default:
       return null;
   }
+}
+
+/** Camera footprint drawn in Figma relative to the vehicle (design px offsets). */
+const FOOTPRINT_PX: [number, number][] = [
+  [-3, -8],
+  [81, -8],
+  [39, 70],
+];
+
+export function footprintFor(t: Telemetry): { fc: FeatureCollection; apex: [number, number] } {
+  const [vx, vy] = lngLatToPx(t.lon, t.lat);
+  const pts = FOOTPRINT_PX.map(([dx, dy]) => pxToLngLat(vx + dx, vy + dy));
+  const apex = pts[2] ?? pxToLngLat(vx, vy);
+  return {
+    fc: {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'LineString', coordinates: [...pts, pts[0] ?? apex] },
+        },
+      ],
+    },
+    apex,
+  };
 }

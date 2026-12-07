@@ -103,6 +103,8 @@ export interface SegmentedControlProps<V extends string> {
   options: { value: V; label: string; disabled?: boolean }[];
   value: V;
   onChange: (value: V) => void;
+  /** Stretch to the container with equal segments (panel headers). */
+  fill?: boolean;
   'aria-label': string;
 }
 
@@ -111,6 +113,7 @@ export function SegmentedControl<V extends string>({
   options,
   value,
   onChange,
+  fill,
   ...aria
 }: SegmentedControlProps<V>) {
   const onKey = (e: KeyboardEvent) => {
@@ -122,7 +125,12 @@ export function SegmentedControl<V extends string>({
     e.preventDefault();
   };
   return (
-    <div role="radiogroup" className={styles.segmented} onKeyDown={onKey} {...aria}>
+    <div
+      role="radiogroup"
+      className={cx(styles.segmented, fill && styles.fill)}
+      onKeyDown={onKey}
+      {...aria}
+    >
       {options.map((o) => (
         <button
           key={o.value}

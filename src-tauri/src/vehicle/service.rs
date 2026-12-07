@@ -64,6 +64,11 @@ impl VehicleService {
         self.with(|vs| vs.iter().flat_map(|v| v.alerts()).collect())
     }
 
+    /// Vehicle clock (epoch ms) of the latest telemetry sample.
+    pub fn time(&self, id: &str) -> Result<f64> {
+        self.with_vehicle(id, |v| v.telemetry().time)
+    }
+
     pub fn checklist(&self, id: &str) -> Result<Option<Checklist>> {
         self.with_vehicle(id, |v| v.checklist())
     }

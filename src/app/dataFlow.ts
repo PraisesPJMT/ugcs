@@ -1,5 +1,5 @@
 import { vehicleBackend } from '@/services/vehicles';
-import { listFeeds } from '@/services/video';
+import { videoBackend } from '@/services/video';
 import { usePayloadStore } from '@/state/payload';
 import { useAlertsStore } from '@/state/alerts';
 import { useLayoutStore } from '@/state/layout';
@@ -10,7 +10,7 @@ import { useVehiclesStore } from '@/state/vehicles';
 let started = false;
 
 /** Wires the backend's commands/events into the domain stores (once per window). */
-export async function startDataFlow(): Promise<void> {
+export async function startDataFlow(workspace = 'operate'): Promise<void> {
   if (started) return;
   started = true;
   const b = vehicleBackend();
@@ -28,7 +28,16 @@ export async function startDataFlow(): Promise<void> {
     const c = await b.getChecklist(v.id);
     if (c) useMissionStore.getState().setChecklist(v.id, c);
   }
-  usePayloadStore.getState().setFeeds(await listFeeds());
+  const video = videoBackend();
+  const payload = usePayloadStore.getState();
+  await video.onFeeds((f) => usePayloadStore.getState().setFeeds(f));
+  await video.onCamera((c) => usePayloadStore.getState().setCamera(c));
+  payload.setFeeds(await video.listFeeds());
+  for (const v of vehicles) {
+    if (!v.capabilities.includes('camera')) continue;
+    const cam = await video.getCamera(v.id).catch(() => null);
+    if (cam) payload.setCamera(cam);
+  }
   const first = vehicles[0];
-  if (first) await useLayoutStore.getState().load('operate', first.profile);
+  if (first) await useLayoutStore.getState().load(workspace, first.profile);
 }

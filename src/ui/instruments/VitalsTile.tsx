@@ -16,6 +16,8 @@ export interface VitalsTileProps {
   /** Optional level bar, 0–1. */
   bar?: number | undefined;
   level?: VitalLevel | undefined;
+  /** Colours only the value (recording time is red without an alarm border). */
+  valueTone?: 'critical' | undefined;
   /** Frozen after link loss: all text text/subtle, bar border/strong. */
   stale?: boolean | undefined;
   /** Opens the tile's detail popover (GLB-15); the tile becomes a button. */
@@ -37,6 +39,7 @@ export function VitalsTile({
   bar,
   level = 'nominal',
   stale,
+  valueTone,
   onOpen,
   open,
 }: VitalsTileProps) {
@@ -66,7 +69,15 @@ export function VitalsTile({
         {meta && <span className={cx(styles.meta, 'ugcs-type-readout-xs')}>{meta}</span>}
       </div>
       <div className={styles.valueRow}>
-        <span className={cx(styles.value, 'ugcs-type-display-m')}>{value ?? '—'}</span>
+        <span
+          className={cx(
+            styles.value,
+            valueTone === 'critical' && styles.valueCritical,
+            'ugcs-type-display-m',
+          )}
+        >
+          {value ?? '—'}
+        </span>
         {unit && value !== null && (
           <span className={cx(styles.unit, 'ugcs-type-label-default')}>{unit}</span>
         )}

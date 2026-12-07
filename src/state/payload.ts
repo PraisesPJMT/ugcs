@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { CameraState } from '@/services/types';
 
 /** One video feed as the payload/video windows see it (Rust VideoService owns the stream). */
 export interface VideoFeed {
@@ -17,12 +18,17 @@ export interface VideoFeed {
 
 interface PayloadState {
   feeds: Record<string, VideoFeed>;
+  /** Camera & gimbal per vehicle, as last broadcast by the VideoService. */
+  cameras: Record<string, CameraState>;
   setFeeds: (f: VideoFeed[]) => void;
   setUndocked: (id: string, undocked: boolean) => void;
+  setCamera: (c: CameraState) => void;
 }
 
 export const usePayloadStore = create<PayloadState>()((set) => ({
   feeds: {},
+  cameras: {},
+  setCamera: (c) => set((s) => ({ cameras: { ...s.cameras, [c.vehicleId]: c } })),
   setFeeds: (f) => set({ feeds: Object.fromEntries(f.map((x) => [x.id, x])) }),
   setUndocked: (id, undocked) =>
     set((s) => {

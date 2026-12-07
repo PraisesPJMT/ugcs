@@ -1,15 +1,16 @@
 import { useRoute } from './router';
 import { KitchenSink } from '@/features/kitchen-sink/KitchenSink';
-import { Placeholder } from './Placeholder';
+import { PayloadWindow } from '@/features/payload/PayloadWindow';
+import { VideoWindow } from '@/features/payload/VideoWindow';
 import { MainWindow } from './MainWindow';
 
 export function App() {
   const route = useRoute();
   switch (route.kind) {
     case 'payload':
-      return <Placeholder title="Payload window" id="WIN-01" />;
+      return <PayloadWindow />;
     case 'video':
-      return <Placeholder title={`Video · ${route.feedId}`} id="WIN-03" video />;
+      return <VideoWindow key={route.feedId} feedId={route.feedId} />;
     case 'kitchen-sink':
       return <KitchenSink />;
     case 'main':

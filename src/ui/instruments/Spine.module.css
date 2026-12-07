@@ -157,3 +157,7 @@
 .critical .detail {
   color: var(--ugcs-status-critical-fg);
 }
+/* Live recording (capture log): red node, normal text. */
+.record .node {
+  background: var(--ugcs-status-critical-fill);
+}

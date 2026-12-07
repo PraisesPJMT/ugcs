@@ -13,7 +13,7 @@ export interface SpineItemProps {
   /** Active item only: ALT/SPD/HOLD facts. */
   facts?: readonly { label: string; value: string }[] | undefined;
   /** Alert severity (alert centre, GLB-06): tints the node and detail. */
-  tone?: 'advisory' | 'caution' | 'warning' | 'critical' | undefined;
+  tone?: 'advisory' | 'caution' | 'warning' | 'critical' | 'record' | undefined;
   first?: boolean | undefined;
   last?: boolean | undefined;
   onSelect?: (() => void) | undefined;

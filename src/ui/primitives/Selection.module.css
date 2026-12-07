@@ -117,6 +117,12 @@
   background: var(--ugcs-surface-subtle);
   border: 1px solid var(--ugcs-border-hairline);
 }
+.segmented.fill {
+  display: flex;
+}
+.fill > .segment {
+  flex: 1;
+}
 .segment {
   display: inline-flex;
   align-items: center;

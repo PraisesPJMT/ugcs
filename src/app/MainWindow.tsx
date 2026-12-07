@@ -1,28 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArmedIndicator, AlertBar, ConnectionIndicator, ModeBadge, Tabs } from '@/ui/primitives';
-import {
-  EmergencyControl,
-  NavigationRail,
-  StatusBar,
-  TitleBar,
-  VehicleSelector,
-  type RailItem,
-  type StatusSegment,
-} from '@/ui/shell';
-import type { VehicleIconName } from '@/ui/icons';
+import { AlertBar, Tabs } from '@/ui/primitives';
+import { EmergencyControl, NavigationRail, StatusBar, TitleBar, type RailItem } from '@/ui/shell';
 import { OperateWorkspace } from '@/features/operate/OperateWorkspace';
 import { VehicleSwitcher } from '@/features/vehicles';
 import { ShortcutReference } from '@/features/shortcuts';
 import { isTyping } from './hotkeys';
-import { dist, utc } from '@/features/operate/format';
+import { utc } from '@/features/operate/format';
 import { vehicleBackend } from '@/services/vehicles';
-import type { Alert, Telemetry, VehicleInfo } from '@/services/types';
+import type { Alert, Telemetry } from '@/services/types';
 import { activeAlerts, useAlertsStore } from '@/state/alerts';
 import { useMissionStore } from '@/state/mission';
 import { useLayoutStore } from '@/state/layout';
+import { ArmedStatus, LinkStatus, ModeStatus, VehicleChip } from './shell';
+import { statusSegments } from './segments';
 import { useTelemetryStore } from '@/state/telemetry';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
-import { navigate } from './router';
+import { navigate as go } from './router';
+import { focusWindow } from '@/services/window';
 import { startDataFlow } from './dataFlow';
 import styles from './MainWindow.module.css';
 
@@ -71,78 +65,16 @@ const TAB_ICON: Record<Workspace, RailItem<Workspace>['icon']> = {
 
 const isWorkspace = (s: string): s is Workspace => s in TITLES;
 
-const RANK = { advisory: 0, caution: 1, warning: 2, critical: 3 } as const;
-
-function statusSegments(
-  t: Telemetry | undefined,
-  alerts: Alert[],
-  wp: string | null,
-): { left: StatusSegment[]; right: StatusSegment[] } {
-  if (!t) return { left: [], right: [] };
-  const lost = t.link.state === 'lost';
-  const active = activeAlerts(alerts);
-  const battery = active
-    .filter((a) => a.source === 'Battery')
-    .sort((a, b) => RANK[b.level] - RANK[a.level])[0];
-  const left: StatusSegment[] = [
-    lost
-      ? {
-          key: 'link',
-          label: 'Link',
-          value: `LOST ${Math.round(t.link.lostForS)} s`,
-          state: 'critical',
-        }
-      : { key: 'link', label: 'Link', value: `${t.link.qualityPct}% · ${t.link.latencyMs} ms` },
-    { key: 'mode', label: 'Mode', value: t.modeShort },
-    { key: 'armed', label: 'Armed', value: t.armed ? 'Yes' : 'No' },
-  ];
-  const x = t.extra ?? {};
-  if (t.battery) {
-    const second = x.fuel ? `fuel ${Math.round(x.fuel.pct)}%` : `${t.battery.voltage.toFixed(1)} V`;
-    left.push({
-      key: 'power',
-      label: 'Power',
-      value: `${Math.round(t.battery.pct)}% · ${second}`,
-      ...(battery
-        ? {
-            state:
-              battery.level === 'caution' || battery.level === 'advisory' ? 'caution' : 'critical',
-          }
-        : {}),
+/**
+ * Payload is its own native window (WIN-01): in the desktop app the rail
+ * focuses it; the web build (no second window) routes to it in place.
+ */
+function navigate(path: string) {
+  if (path === '/payload') {
+    void focusWindow('payload').then((ok) => {
+      if (!ok) go(path);
     });
-  }
-  if (t.gnss) {
-    left.push({
-      key: 'gnss',
-      label: 'GNSS',
-      value: `${t.gnss.fix.startsWith('RTK') ? 'RTK' : t.gnss.fix} · ${t.gnss.sats}`,
-    });
-    left.push({ key: 'home', label: 'Home', value: dist(t.home.distM) });
-  } else if (x.local) {
-    left.push({ key: 'position', label: 'Position', value: 'DVL · local' });
-  }
-  if (x.tether)
-    left.push({ key: 'tether', label: 'Tether', value: `${Math.round(x.tether.paidOutM)} m` });
-  if (t.depth !== null)
-    left.push({ key: 'depth', label: 'Depth', value: `${t.depth.toFixed(1)} m` });
-  if (wp) left.push({ key: 'wp', label: 'WP', value: wp });
-  // Acknowledged alerts stay counted until their condition clears.
-  const counted = [...alerts]
-    .filter((a) => a.level !== 'advisory' && a.vehicleId === t.vehicleId)
-    .sort((a, b) => RANK[b.level] - RANK[a.level]);
-  const right: StatusSegment[] = [];
-  if (counted.length) {
-    const lvl = counted[0]?.level ?? 'caution';
-    const n = counted.filter((a) => a.level === lvl).length;
-    right.push({
-      key: 'alerts',
-      label: 'Alerts',
-      value: `${n} ${lvl}`,
-      state: lvl === 'advisory' ? 'normal' : lvl,
-    });
-  }
-  right.push({ key: 'utc', label: 'UTC', value: utc(t.time) });
-  return { left, right };
+  } else go(path);
 }
 
 /**
@@ -280,30 +212,9 @@ export function MainWindow({ section }: { section: string }) {
             onClose={() => navigate('/operate')}
           />
         }
-        link={
-          t ? (
-            <ConnectionIndicator
-              state={lost ? 'lost' : t.link.state}
-              link={
-                lost
-                  ? `${t.link.transport} · lost ${Math.round(t.link.lostForS)} s`
-                  : t.link.transport
-              }
-              latencyMs={t.link.latencyMs}
-              {...(lost ? { lostForS: t.link.lostForS } : {})}
-            />
-          ) : undefined
-        }
-        mode={
-          t ? (
-            <ModeBadge mode={lost ? 'MODE —' : t.mode} state={lost ? 'unknown' : 'engaged'} />
-          ) : undefined
-        }
-        armed={
-          t ? (
-            <ArmedIndicator state={lost ? 'unknown' : t.armed ? 'armed' : 'disarmed'} />
-          ) : undefined
-        }
+        link={t ? <LinkStatus t={t} /> : undefined}
+        mode={t ? <ModeStatus t={t} /> : undefined}
+        armed={t ? <ArmedStatus t={t} /> : undefined}
         alertCount={active.length}
         onAlertCentre={toggleCentre}
       />
@@ -364,30 +275,5 @@ export function MainWindow({ section }: { section: string }) {
         />
       </div>
     </div>
-  );
-}
-
-function VehicleChip({
-  v,
-  t,
-  open,
-  onToggle,
-}: {
-  v: VehicleInfo;
-  t: Telemetry | undefined;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const lost = t?.link.state === 'lost';
-  return (
-    <VehicleSelector
-      name={v.name}
-      meta={v.description}
-      category={v.category as VehicleIconName}
-      status={!t ? 'unknown' : lost ? 'critical' : 'nominal'}
-      connected={!!t && !lost}
-      open={open}
-      onToggle={onToggle}
-    />
   );
 }

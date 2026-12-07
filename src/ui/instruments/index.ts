@@ -11,5 +11,6 @@ export {
   type FlightDataField,
   type RibbonSpec,
 } from './Pfd';
+export { GimbalPad, type GimbalPadProps, type GimbalAxes } from './GimbalPad';
 export { fmtHeading } from './geometry';
 export { flightDataLayout } from './flightData';

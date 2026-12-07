@@ -115,33 +115,40 @@ export function TitleBar({
         onClick={onAlertCentre}
       />
       <span className={styles.separator} />
-      <div className={styles.windowControls}>
-        <button
-          type="button"
-          className={styles.windowButton}
-          aria-label="Minimise"
-          onClick={() => void windowControls.minimize()}
-        >
-          <Icon name="minus" style={{ width: 14, height: 14 }} />
-        </button>
-        <button
-          type="button"
-          className={styles.windowButton}
-          aria-label="Maximise"
-          onClick={() => void windowControls.toggleMaximize()}
-        >
-          <Icon name="stop" size="sm" />
-        </button>
-        <button
-          type="button"
-          className={cx(styles.windowButton, styles.close)}
-          aria-label="Close window"
-          onClick={() => void windowControls.close()}
-        >
-          <Icon name="x" style={{ width: 14, height: 14 }} />
-        </button>
-      </div>
+      <WindowControls />
     </header>
+  );
+}
+
+/** Minimise · maximise · close (frameless windows draw their own). */
+export function WindowControls({ closeLabel = 'Close window' }: { closeLabel?: string }) {
+  return (
+    <div className={styles.windowControls}>
+      <button
+        type="button"
+        className={styles.windowButton}
+        aria-label="Minimise"
+        onClick={() => void windowControls.minimize()}
+      >
+        <Icon name="minus" style={{ width: 14, height: 14 }} />
+      </button>
+      <button
+        type="button"
+        className={styles.windowButton}
+        aria-label="Maximise"
+        onClick={() => void windowControls.toggleMaximize()}
+      >
+        <Icon name="stop" size="sm" />
+      </button>
+      <button
+        type="button"
+        className={cx(styles.windowButton, styles.close)}
+        aria-label={closeLabel}
+        onClick={() => void windowControls.close()}
+      >
+        <Icon name="x" style={{ width: 14, height: 14 }} />
+      </button>
+    </div>
   );
 }
 

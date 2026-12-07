@@ -89,6 +89,9 @@
 .critical .value {
   color: var(--ugcs-status-critical-fg);
 }
+.valueCritical {
+  color: var(--ugcs-status-critical-fg);
+}
 .unit {
   color: var(--ugcs-text-muted);
 }

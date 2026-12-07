@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FeatureCollection } from 'geojson';
 import { FlightData, PfdCluster, StatePlate, VitalsStack, VitalsTile } from '@/ui/instruments';
 import {
   FLIGHT_DATA,
@@ -22,8 +21,6 @@ import {
   ScaleBar,
   VehicleMarker,
   WaypointGlyph,
-  lngLatToPx,
-  pxToLngLat,
   useMap,
 } from '@/ui/map';
 import { Button, IconButton } from '@/ui/primitives';
@@ -51,6 +48,7 @@ import { PROFILES } from './profiles';
 import {
   flightData,
   geofence,
+  footprintFor,
   has,
   missionPaths,
   speedRibbon,
@@ -73,32 +71,6 @@ export interface OperateMapProps {
   onAcknowledgeAlert?: (id: string) => void;
   /** Point commands from the map context menu (guided go-to, ROI, set home). */
   onCommand?: (command: CommandKind, arg?: string) => void;
-}
-
-/** Camera footprint drawn in Figma relative to the vehicle (design px offsets). */
-const FOOTPRINT_PX: [number, number][] = [
-  [-3, -8],
-  [81, -8],
-  [39, 70],
-];
-
-function footprintFor(t: Telemetry): { fc: FeatureCollection; apex: [number, number] } {
-  const [vx, vy] = lngLatToPx(t.lon, t.lat);
-  const pts = FOOTPRINT_PX.map(([dx, dy]) => pxToLngLat(vx + dx, vy + dy));
-  const apex = pts[2] ?? pxToLngLat(vx, vy);
-  return {
-    fc: {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: {},
-          geometry: { type: 'LineString', coordinates: [...pts, pts[0] ?? apex] },
-        },
-      ],
-    },
-    apex,
-  };
 }
 
 /**
