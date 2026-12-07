@@ -2,6 +2,7 @@
 
 mod drafts;
 mod layouts;
+mod param_drafts;
 
 use std::path::Path;
 use std::sync::Mutex;

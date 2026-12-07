@@ -12,6 +12,8 @@ import { OperateWorkspace } from '@/features/operate/OperateWorkspace';
 import { PlanWorkspace } from '@/features/plan/PlanWorkspace';
 import { MissionLibrary } from '@/features/plan/MissionLibrary';
 import { VehicleSwitcher, VehiclesWorkspace } from '@/features/vehicles';
+import { ConfigureWorkspace } from '@/features/configure/ConfigureWorkspace';
+import { SECTION_TITLE, configSection } from '@/features/configure/model';
 import { ShortcutReference } from '@/features/shortcuts';
 import { isTyping } from './hotkeys';
 import { utc } from '@/features/operate/format';
@@ -124,7 +126,15 @@ function alertContext(
   return {};
 }
 
-function Workspace({ ws, sub }: { ws: Workspace; sub: string | undefined }): ReactNode {
+function Workspace({
+  ws,
+  sub,
+  detail,
+}: {
+  ws: Workspace;
+  sub: string | undefined;
+  detail: string | undefined;
+}): ReactNode {
   if (ws === 'operate') return <OperateWorkspace />;
   if (ws === 'plan') {
     if (sub === 'library') return <MissionLibrary onOpenInPlan={() => navigate('/plan')} />;
@@ -136,11 +146,21 @@ function Workspace({ ws, sub }: { ws: Workspace; sub: string | undefined }): Rea
     );
   }
   if (ws === 'vehicles') return <VehiclesWorkspace sub={sub} />;
+  if (ws === 'configure')
+    return <ConfigureWorkspace sub={sub} {...(detail ? { group: detail } : {})} />;
   return <div className={styles.placeholder}>{TITLES[ws]} — arrives with Stage 7</div>;
 }
 
 /** Primary window (OPS-01 frame shell). */
-export function MainWindow({ section, sub }: { section: string; sub?: string | undefined }) {
+export function MainWindow({
+  section,
+  sub,
+  detail,
+}: {
+  section: string;
+  sub?: string | undefined;
+  detail?: string | undefined;
+}) {
   const ws: Workspace = isWorkspace(section) ? section : 'operate';
   const vehicle = useVehiclesStore(selectSelectedVehicle);
   const t = useTelemetryStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
@@ -240,9 +260,19 @@ export function MainWindow({ section, sub }: { section: string; sub?: string | u
           <Tabs
             aria-label="Workspaces"
             variant="workspace"
-            value={ws === 'plan' ? planTab(sub) : ws}
+            value={ws === 'plan' ? planTab(sub) : ws === 'configure' ? configSection(sub) : ws}
             onChange={(v) =>
-              navigate(v === 'mission' ? '/plan' : ws === 'plan' ? `/plan/${v}` : `/${v}`)
+              navigate(
+                ws === 'configure'
+                  ? v === 'overview'
+                    ? '/configure'
+                    : `/configure/${v}`
+                  : v === 'mission'
+                    ? '/plan'
+                    : ws === 'plan'
+                      ? `/plan/${v}`
+                      : `/${v}`,
+              )
             }
             tabs={
               ws === 'plan'
@@ -252,9 +282,21 @@ export function MainWindow({ section, sub }: { section: string; sub?: string | u
                       { value: 'mission', label: 'Mission', icon: 'map', closable: true },
                       { value: 'fence', label: 'Geofence & rally', icon: 'map' },
                     ]
-                : ws === 'vehicles' && sub === 'links'
-                  ? [{ value: ws, label: 'Links', icon: TAB_ICON[ws], closable: true }]
-                  : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
+                : ws === 'configure'
+                  ? [
+                      {
+                        value: configSection(sub),
+                        label: SECTION_TITLE[configSection(sub)],
+                        icon: TAB_ICON[ws],
+                        closable: true,
+                      },
+                      configSection(sub) === 'parameters'
+                        ? { value: 'overview', label: 'Overview', icon: TAB_ICON[ws] }
+                        : { value: 'parameters', label: 'Parameters', icon: TAB_ICON[ws] },
+                    ]
+                  : ws === 'vehicles' && sub === 'links'
+                    ? [{ value: ws, label: 'Links', icon: TAB_ICON[ws], closable: true }]
+                    : [{ value: ws, label: TITLES[ws], icon: TAB_ICON[ws], closable: true }]
             }
             onClose={() => navigate('/operate')}
           />
@@ -285,7 +327,7 @@ export function MainWindow({ section, sub }: { section: string; sub?: string | u
           value={ws}
           onChange={(v) => navigate(`/${v}`)}
         />
-        <Workspace ws={ws} sub={sub} />
+        <Workspace ws={ws} sub={sub} detail={detail} />
       </div>
       {/* D-59: operational context in every non-Operate workspace; not collapsible while armed. */}
       {ws !== 'operate' && vehicle && t?.armed && (

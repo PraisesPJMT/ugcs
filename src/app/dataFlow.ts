@@ -2,6 +2,8 @@ import { vehicleBackend } from '@/services/vehicles';
 import { videoBackend } from '@/services/video';
 import { missionBackend } from '@/services/missions';
 import { registryBackend } from '@/services/registry';
+import { configBackend } from '@/services/config';
+import { useConfigStore } from '@/state/config';
 import { usePayloadStore } from '@/state/payload';
 import { useAlertsStore } from '@/state/alerts';
 import { useLayoutStore } from '@/state/layout';
@@ -29,6 +31,7 @@ export async function startDataFlow(workspace = 'operate'): Promise<void> {
     vs.setLinks(await r.listLinks());
     vs.setDiscovery(await r.listDiscovery());
     vs.setDevices(await r.listDevices());
+    await configBackend().onCalibration((p) => useConfigStore.getState().setCalibration(p));
   }
   for (const v of vehicles) {
     const m = await b.getMission(v.id);

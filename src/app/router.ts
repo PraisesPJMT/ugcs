@@ -7,20 +7,26 @@ import { useSyncExternalStore } from 'react';
  *   video windows   → #/video/<feedId>   (Tauri label `video-<feedId>`)
  */
 export type Route =
-  | { kind: 'main'; section: string; sub?: string }
+  | { kind: 'main'; section: string; sub?: string; detail?: string }
   | { kind: 'payload' }
   | { kind: 'video'; feedId: string }
   | { kind: 'kitchen-sink' };
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  const [head, arg] = parts;
+  const [head, arg, extra] = parts;
   if (head === 'payload') return { kind: 'payload' };
   if (head === 'video' && arg) return { kind: 'video', feedId: decodeURIComponent(arg) };
   if (head === 'kitchen-sink') return { kind: 'kitchen-sink' };
-  return arg
-    ? { kind: 'main', section: head ?? 'operate', sub: decodeURIComponent(arg) }
-    : { kind: 'main', section: head ?? 'operate' };
+  if (!arg) return { kind: 'main', section: head ?? 'operate' };
+  return extra
+    ? {
+        kind: 'main',
+        section: head ?? 'operate',
+        sub: decodeURIComponent(arg),
+        detail: decodeURIComponent(extra),
+      }
+    : { kind: 'main', section: head ?? 'operate', sub: decodeURIComponent(arg) };
 }
 
 function subscribe(cb: () => void) {

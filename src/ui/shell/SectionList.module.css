@@ -51,3 +51,6 @@
   flex: 1;
   white-space: nowrap;
 }
+.meta {
+  color: var(--ugcs-text-subtle);
+}

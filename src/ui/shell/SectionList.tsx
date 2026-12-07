@@ -9,10 +9,14 @@ export interface SectionDef<V extends string> {
   /** Shown but not selectable; `reason` explains why in a tooltip. */
   disabled?: boolean;
   reason?: string;
+  /** Right-aligned mono count (parameter groups: "42"). */
+  meta?: string;
 }
 
 export interface SectionListProps<V extends string> {
   title: string;
+  /** Width in px (default 240; the parameter group list is 260). */
+  width?: number;
   sections: SectionDef<V>[];
   value: V;
   onChange: (v: V) => void;
@@ -24,12 +28,13 @@ export interface SectionListProps<V extends string> {
  */
 export function SectionList<V extends string>({
   title,
+  width,
   sections,
   value,
   onChange,
 }: SectionListProps<V>) {
   return (
-    <nav className={styles.list} aria-label={title}>
+    <nav className={styles.list} aria-label={title} style={width ? { width } : undefined}>
       <h1 className={cx(styles.title, 'ugcs-type-title-section')}>{title}</h1>
       <ul className={styles.items}>
         {sections.map((s) => {
@@ -44,6 +49,7 @@ export function SectionList<V extends string>({
             >
               {selected && <Icon name="check" />}
               <span className={styles.label}>{s.label}</span>
+              {s.meta && <span className={cx(styles.meta, 'ugcs-type-readout-xs')}>{s.meta}</span>}
             </button>
           );
           return (

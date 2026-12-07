@@ -14,6 +14,6 @@ export function App() {
     case 'kitchen-sink':
       return <KitchenSink />;
     case 'main':
-      return <MainWindow section={route.section} sub={route.sub} />;
+      return <MainWindow section={route.section} sub={route.sub} detail={route.detail} />;
   }
 }

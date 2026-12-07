@@ -574,3 +574,83 @@ export interface LinkTestResult {
   /** "Heartbeat from SYS 1 in 0.4 s" / "No heartbeat in 5 s". */
   text: string;
 }
+
+/* --------------------------------------------------------------- Configure */
+
+/** One autopilot parameter as read from the vehicle (CFG-02). */
+export interface Param {
+  name: string;
+  /** Value on the vehicle. */
+  value: number;
+  default: number;
+  unit?: string | undefined;
+  description: string;
+  /** Prefix group, e.g. "BATT_". */
+  group: string;
+  /** Enumerated values; absent for plain numbers. */
+  options?: { value: number; label: string }[] | undefined;
+  /** Bitmask parameters list their bits here. */
+  bits?: { bit: number; label: string }[] | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  /** Decimal places shown. */
+  precision?: number | undefined;
+  rebootRequired?: boolean | undefined;
+}
+
+export type SetupStepState = 'done' | 'todo' | 'attention' | 'optional';
+export type ConfigSection =
+  | 'overview'
+  | 'parameters'
+  | 'calibration'
+  | 'power'
+  | 'safety'
+  | 'modes'
+  | 'inputs'
+  | 'peripherals'
+  | 'propulsion'
+  | 'firmware';
+
+export interface SensorHealth {
+  id: string;
+  /** "Compass ×2" */
+  name: string;
+  /** "interference 41 %" */
+  detail: string;
+  state: 'available' | 'degraded' | 'stale' | 'lost' | 'missing';
+}
+
+/** Hardware facts that are not parameters (CFG-01). */
+export interface VehicleSetup {
+  vehicleId: string;
+  /** "Pixhawk 6X" */
+  autopilot: string;
+  firmware: { name: string; version: string; channel: string };
+  /** Frame span, mm. */
+  frameSizeMm: number;
+  sensors: SensorHealth[];
+  /** Power monitors: "INA · 22.9 V · 14.2 A". */
+  monitors: string[];
+  /** Radio summary: "8 channels · CH3 throttle". */
+  radio: string;
+  /** Detected peripherals: "Camera, gimbal, rangefinder". */
+  peripherals: string;
+  /** Epoch ms of the last accelerometer calibration. */
+  accelCalibratedAt: number;
+  /** Compass interference with motors running, %. */
+  compassInterferencePct: number;
+  compassCalibrated: boolean;
+  /** Total parameters on the vehicle (the editor lists what the GCS knows). */
+  paramCount: number;
+}
+
+/** Compass calibration progress (CFG-05), streamed as `calibration`. */
+export interface CalibrationProgress {
+  vehicleId: string;
+  /** Per compass, 0–1. */
+  progress: number[];
+  /** Fitness once sampling completes: "good" / "poor". */
+  fit: 'good' | 'poor' | null;
+  state: 'sampling' | 'complete' | 'cancelled' | 'failed';
+  message?: string | undefined;
+}

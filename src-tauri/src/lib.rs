@@ -6,6 +6,7 @@
 
 pub mod capability;
 pub mod commands;
+pub mod config;
 pub mod error;
 pub mod plan;
 pub mod registry;
@@ -41,6 +42,7 @@ pub fn run() {
             app.manage(vehicles);
             app.manage(plan::service::PlanService::default());
             app.manage(registry::RegistryService::default());
+            app.manage(config::ConfigService::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -71,6 +73,15 @@ pub fn run() {
             commands::registry::registry_discovery_ignore,
             commands::registry::registry_devices,
             commands::registry::registry_device_reconnect,
+            commands::config::config_params,
+            commands::config::config_draft_get,
+            commands::config::config_draft_save,
+            commands::config::config_params_write,
+            commands::config::config_setup,
+            commands::config::config_calibration_start,
+            commands::config::config_calibration_cancel,
+            commands::config::config_calibration_accept,
+            commands::config::config_reboot,
             commands::video::video_feeds,
             commands::video::video_undock,
             commands::video::video_dock,

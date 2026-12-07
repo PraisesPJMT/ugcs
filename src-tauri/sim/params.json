@@ -1,0 +1,1348 @@
+[
+  {
+    "name": "BATT_MONITOR",
+    "value": 4,
+    "default": 0,
+    "description": "Battery monitoring type",
+    "group": "BATT_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 3,
+        "label": "Analog voltage only"
+      },
+      {
+        "value": 4,
+        "label": "Analog V and I"
+      },
+      {
+        "value": 21,
+        "label": "INA2xx"
+      }
+    ],
+    "rebootRequired": true
+  },
+  {
+    "name": "BATT_CAPACITY",
+    "value": 3300,
+    "default": 3300,
+    "description": "Battery capacity",
+    "group": "BATT_",
+    "unit": "mAh",
+    "min": 0,
+    "max": 100000
+  },
+  {
+    "name": "BATT_LOW_VOLT",
+    "value": 21,
+    "default": 10.5,
+    "description": "Low battery voltage",
+    "group": "BATT_",
+    "unit": "V",
+    "precision": 1,
+    "min": 0,
+    "max": 60
+  },
+  {
+    "name": "BATT_LOW_MAH",
+    "value": 0,
+    "default": 0,
+    "description": "Low battery capacity",
+    "group": "BATT_",
+    "unit": "mAh",
+    "min": 0,
+    "max": 100000
+  },
+  {
+    "name": "BATT_CRT_VOLT",
+    "value": 0,
+    "default": 0,
+    "description": "Critical battery voltage",
+    "group": "BATT_",
+    "unit": "V",
+    "precision": 1,
+    "min": 0,
+    "max": 60
+  },
+  {
+    "name": "BATT_CRT_MAH",
+    "value": 0,
+    "default": 0,
+    "description": "Critical battery capacity",
+    "group": "BATT_",
+    "unit": "mAh",
+    "min": 0,
+    "max": 100000
+  },
+  {
+    "name": "BATT_FS_LOW_ACT",
+    "value": 2,
+    "default": 0,
+    "description": "Low battery failsafe action",
+    "group": "BATT_",
+    "options": [
+      {
+        "value": 0,
+        "label": "None"
+      },
+      {
+        "value": 1,
+        "label": "Land"
+      },
+      {
+        "value": 2,
+        "label": "RTL"
+      },
+      {
+        "value": 3,
+        "label": "SmartRTL"
+      },
+      {
+        "value": 4,
+        "label": "SmartRTL or Land"
+      },
+      {
+        "value": 5,
+        "label": "Terminate"
+      }
+    ]
+  },
+  {
+    "name": "BATT_FS_CRT_ACT",
+    "value": 0,
+    "default": 0,
+    "description": "Critical failsafe action",
+    "group": "BATT_",
+    "options": [
+      {
+        "value": 0,
+        "label": "None"
+      },
+      {
+        "value": 1,
+        "label": "Land"
+      },
+      {
+        "value": 2,
+        "label": "RTL"
+      },
+      {
+        "value": 3,
+        "label": "SmartRTL"
+      },
+      {
+        "value": 4,
+        "label": "SmartRTL or Land"
+      },
+      {
+        "value": 5,
+        "label": "Terminate"
+      }
+    ]
+  },
+  {
+    "name": "BATT_FS_VOLTSRC",
+    "value": 0,
+    "default": 0,
+    "description": "Failsafe voltage source",
+    "group": "BATT_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Raw voltage"
+      },
+      {
+        "value": 1,
+        "label": "Sag-compensated"
+      }
+    ]
+  },
+  {
+    "name": "BATT_VOLT_MULT",
+    "value": 10.1,
+    "default": 10.1,
+    "description": "Voltage multiplier",
+    "group": "BATT_",
+    "precision": 1
+  },
+  {
+    "name": "BATT_AMP_PERVLT",
+    "value": 17,
+    "default": 17,
+    "description": "Amps per volt",
+    "group": "BATT_",
+    "unit": "A/V",
+    "precision": 1
+  },
+  {
+    "name": "BATT_AMP_OFFSET",
+    "value": 0,
+    "default": 0,
+    "description": "Current offset",
+    "group": "BATT_",
+    "unit": "V",
+    "precision": 2
+  },
+  {
+    "name": "BATT_ARM_VOLT",
+    "value": 22,
+    "default": 0,
+    "description": "Required arming voltage",
+    "group": "BATT_",
+    "unit": "V",
+    "precision": 1,
+    "min": 0,
+    "max": 60
+  },
+  {
+    "name": "BATT_ARM_MAH",
+    "value": 0,
+    "default": 0,
+    "description": "Required arming remaining capacity",
+    "group": "BATT_",
+    "unit": "mAh"
+  },
+  {
+    "name": "BATT_SERIAL_NUM",
+    "value": -1,
+    "default": -1,
+    "description": "Battery serial number",
+    "group": "BATT_"
+  },
+  {
+    "name": "BATT_OPTIONS",
+    "value": 0,
+    "default": 0,
+    "description": "Battery monitor options",
+    "group": "BATT_",
+    "bits": [
+      {
+        "bit": 0,
+        "label": "Ignore UAVCAN SoC"
+      },
+      {
+        "bit": 1,
+        "label": "MPPT reports input voltage"
+      },
+      {
+        "bit": 6,
+        "label": "Send resistance-compensated voltage"
+      }
+    ]
+  },
+  {
+    "name": "FS_THR_ENABLE",
+    "value": 1,
+    "default": 1,
+    "description": "Throttle (RC) failsafe enable",
+    "group": "FS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "RTL"
+      },
+      {
+        "value": 3,
+        "label": "Land"
+      },
+      {
+        "value": 4,
+        "label": "SmartRTL or RTL"
+      },
+      {
+        "value": 5,
+        "label": "SmartRTL or Land"
+      }
+    ]
+  },
+  {
+    "name": "FS_THR_VALUE",
+    "value": 975,
+    "default": 975,
+    "description": "Throttle failsafe PWM",
+    "group": "FS_",
+    "unit": "PWM",
+    "min": 910,
+    "max": 1100
+  },
+  {
+    "name": "FS_GCS_ENABLE",
+    "value": 0,
+    "default": 0,
+    "description": "Ground station failsafe enable",
+    "group": "FS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "RTL"
+      },
+      {
+        "value": 3,
+        "label": "SmartRTL or RTL"
+      },
+      {
+        "value": 4,
+        "label": "SmartRTL or Land"
+      },
+      {
+        "value": 5,
+        "label": "Land"
+      }
+    ]
+  },
+  {
+    "name": "FS_GCS_TIMEOUT",
+    "value": 5,
+    "default": 5,
+    "description": "GCS failsafe timeout",
+    "group": "FS_",
+    "unit": "s",
+    "precision": 1,
+    "min": 2,
+    "max": 120
+  },
+  {
+    "name": "FS_OPTIONS",
+    "value": 17,
+    "default": 0,
+    "description": "Failsafe options",
+    "group": "FS_",
+    "bits": [
+      {
+        "bit": 0,
+        "label": "Continue mission in AUTO on RC failsafe"
+      },
+      {
+        "bit": 2,
+        "label": "Continue landing on any failsafe"
+      },
+      {
+        "bit": 4,
+        "label": "Continue mission in AUTO on GCS failsafe"
+      }
+    ]
+  },
+  {
+    "name": "FS_EKF_ACTION",
+    "value": 1,
+    "default": 1,
+    "description": "EKF failsafe action",
+    "group": "FS_",
+    "options": [
+      {
+        "value": 1,
+        "label": "Land"
+      },
+      {
+        "value": 2,
+        "label": "AltHold"
+      },
+      {
+        "value": 3,
+        "label": "Land even in Stabilize"
+      }
+    ]
+  },
+  {
+    "name": "FS_EKF_THRESH",
+    "value": 0.8,
+    "default": 0.8,
+    "description": "EKF failsafe variance threshold",
+    "group": "FS_",
+    "precision": 1
+  },
+  {
+    "name": "FS_CRASH_CHECK",
+    "value": 1,
+    "default": 1,
+    "description": "Crash check enable",
+    "group": "FS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "Enabled"
+      }
+    ]
+  },
+  {
+    "name": "RC_FS_TIMEOUT",
+    "value": 1.5,
+    "default": 1,
+    "description": "RC failsafe timeout",
+    "group": "RC",
+    "unit": "s",
+    "precision": 1,
+    "min": 0.1,
+    "max": 10
+  },
+  {
+    "name": "RTL_ALT",
+    "value": 6000,
+    "default": 1500,
+    "description": "RTL altitude",
+    "group": "RTL_",
+    "unit": "cm",
+    "min": 200,
+    "max": 300000
+  },
+  {
+    "name": "RTL_ALT_FINAL",
+    "value": 0,
+    "default": 0,
+    "description": "RTL final altitude (0 = land)",
+    "group": "RTL_",
+    "unit": "cm",
+    "min": 0,
+    "max": 1000
+  },
+  {
+    "name": "RTL_LOIT_TIME",
+    "value": 5000,
+    "default": 5000,
+    "description": "RTL loiter time",
+    "group": "RTL_",
+    "unit": "ms",
+    "min": 0,
+    "max": 60000
+  },
+  {
+    "name": "RTL_SPEED",
+    "value": 0,
+    "default": 0,
+    "description": "RTL speed (0 = WPNAV_SPEED)",
+    "group": "RTL_",
+    "unit": "cm/s",
+    "min": 0,
+    "max": 2000
+  },
+  {
+    "name": "RTL_CLIMB_MIN",
+    "value": 0,
+    "default": 0,
+    "description": "RTL minimum climb",
+    "group": "RTL_",
+    "unit": "cm",
+    "min": 0,
+    "max": 3000
+  },
+  {
+    "name": "FENCE_ENABLE",
+    "value": 1,
+    "default": 0,
+    "description": "Fence enable",
+    "group": "FENCE_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "Enabled"
+      }
+    ]
+  },
+  {
+    "name": "FENCE_TYPE",
+    "value": 5,
+    "default": 7,
+    "description": "Fence type",
+    "group": "FENCE_",
+    "bits": [
+      {
+        "bit": 0,
+        "label": "Max altitude"
+      },
+      {
+        "bit": 1,
+        "label": "Circle"
+      },
+      {
+        "bit": 2,
+        "label": "Polygon"
+      },
+      {
+        "bit": 3,
+        "label": "Min altitude"
+      }
+    ]
+  },
+  {
+    "name": "FENCE_ACTION",
+    "value": 1,
+    "default": 1,
+    "description": "Fence breach action",
+    "group": "FENCE_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Report only"
+      },
+      {
+        "value": 1,
+        "label": "RTL or Land"
+      },
+      {
+        "value": 2,
+        "label": "Always Land"
+      },
+      {
+        "value": 3,
+        "label": "SmartRTL or RTL"
+      },
+      {
+        "value": 4,
+        "label": "Brake or Land"
+      }
+    ]
+  },
+  {
+    "name": "FENCE_ALT_MAX",
+    "value": 120,
+    "default": 100,
+    "description": "Fence maximum altitude",
+    "group": "FENCE_",
+    "unit": "m",
+    "min": 10,
+    "max": 1000
+  },
+  {
+    "name": "FENCE_MARGIN",
+    "value": 2,
+    "default": 2,
+    "description": "Fence margin",
+    "group": "FENCE_",
+    "unit": "m",
+    "min": 1,
+    "max": 10
+  },
+  {
+    "name": "FRAME_CLASS",
+    "value": 1,
+    "default": 0,
+    "description": "Frame class",
+    "group": "FRAME_",
+    "options": [
+      {
+        "value": 1,
+        "label": "Quad"
+      },
+      {
+        "value": 2,
+        "label": "Hexa"
+      },
+      {
+        "value": 3,
+        "label": "Octa"
+      }
+    ],
+    "rebootRequired": true
+  },
+  {
+    "name": "FRAME_TYPE",
+    "value": 1,
+    "default": 1,
+    "description": "Frame type",
+    "group": "FRAME_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Plus"
+      },
+      {
+        "value": 1,
+        "label": "X"
+      },
+      {
+        "value": 3,
+        "label": "H"
+      }
+    ],
+    "rebootRequired": true
+  },
+  {
+    "name": "FLTMODE_CH",
+    "value": 5,
+    "default": 5,
+    "description": "Flight mode channel",
+    "group": "FLTMODE",
+    "min": 5,
+    "max": 16
+  },
+  {
+    "name": "FLTMODE1",
+    "value": 0,
+    "default": 0,
+    "description": "Flight mode 1",
+    "group": "FLTMODE",
+    "options": [
+      {
+        "value": 0,
+        "label": "Stabilize"
+      },
+      {
+        "value": 2,
+        "label": "AltHold"
+      },
+      {
+        "value": 3,
+        "label": "Auto"
+      },
+      {
+        "value": 4,
+        "label": "Guided"
+      },
+      {
+        "value": 5,
+        "label": "Loiter"
+      },
+      {
+        "value": 6,
+        "label": "RTL"
+      },
+      {
+        "value": 9,
+        "label": "Land"
+      },
+      {
+        "value": 16,
+        "label": "PosHold"
+      }
+    ]
+  },
+  {
+    "name": "FLTMODE2",
+    "value": 2,
+    "default": 0,
+    "description": "Flight mode 2",
+    "group": "FLTMODE",
+    "options": [
+      {
+        "value": 0,
+        "label": "Stabilize"
+      },
+      {
+        "value": 2,
+        "label": "AltHold"
+      },
+      {
+        "value": 3,
+        "label": "Auto"
+      },
+      {
+        "value": 4,
+        "label": "Guided"
+      },
+      {
+        "value": 5,
+        "label": "Loiter"
+      },
+      {
+        "value": 6,
+        "label": "RTL"
+      },
+      {
+        "value": 9,
+        "label": "Land"
+      },
+      {
+        "value": 16,
+        "label": "PosHold"
+      }
+    ]
+  },
+  {
+    "name": "FLTMODE3",
+    "value": 5,
+    "default": 0,
+    "description": "Flight mode 3",
+    "group": "FLTMODE",
+    "options": [
+      {
+        "value": 0,
+        "label": "Stabilize"
+      },
+      {
+        "value": 2,
+        "label": "AltHold"
+      },
+      {
+        "value": 3,
+        "label": "Auto"
+      },
+      {
+        "value": 4,
+        "label": "Guided"
+      },
+      {
+        "value": 5,
+        "label": "Loiter"
+      },
+      {
+        "value": 6,
+        "label": "RTL"
+      },
+      {
+        "value": 9,
+        "label": "Land"
+      },
+      {
+        "value": 16,
+        "label": "PosHold"
+      }
+    ]
+  },
+  {
+    "name": "FLTMODE4",
+    "value": 16,
+    "default": 0,
+    "description": "Flight mode 4",
+    "group": "FLTMODE",
+    "options": [
+      {
+        "value": 0,
+        "label": "Stabilize"
+      },
+      {
+        "value": 2,
+        "label": "AltHold"
+      },
+      {
+        "value": 3,
+        "label": "Auto"
+      },
+      {
+        "value": 4,
+        "label": "Guided"
+      },
+      {
+        "value": 5,
+        "label": "Loiter"
+      },
+      {
+        "value": 6,
+        "label": "RTL"
+      },
+      {
+        "value": 9,
+        "label": "Land"
+      },
+      {
+        "value": 16,
+        "label": "PosHold"
+      }
+    ]
+  },
+  {
+    "name": "FLTMODE5",
+    "value": 3,
+    "default": 0,
+    "description": "Flight mode 5",
+    "group": "FLTMODE",
+    "options": [
+      {
+        "value": 0,
+        "label": "Stabilize"
+      },
+      {
+        "value": 2,
+        "label": "AltHold"
+      },
+      {
+        "value": 3,
+        "label": "Auto"
+      },
+      {
+        "value": 4,
+        "label": "Guided"
+      },
+      {
+        "value": 5,
+        "label": "Loiter"
+      },
+      {
+        "value": 6,
+        "label": "RTL"
+      },
+      {
+        "value": 9,
+        "label": "Land"
+      },
+      {
+        "value": 16,
+        "label": "PosHold"
+      }
+    ]
+  },
+  {
+    "name": "FLTMODE6",
+    "value": 6,
+    "default": 0,
+    "description": "Flight mode 6",
+    "group": "FLTMODE",
+    "options": [
+      {
+        "value": 0,
+        "label": "Stabilize"
+      },
+      {
+        "value": 2,
+        "label": "AltHold"
+      },
+      {
+        "value": 3,
+        "label": "Auto"
+      },
+      {
+        "value": 4,
+        "label": "Guided"
+      },
+      {
+        "value": 5,
+        "label": "Loiter"
+      },
+      {
+        "value": 6,
+        "label": "RTL"
+      },
+      {
+        "value": 9,
+        "label": "Land"
+      },
+      {
+        "value": 16,
+        "label": "PosHold"
+      }
+    ]
+  },
+  {
+    "name": "ATC_ANG_RLL_P",
+    "value": 4.5,
+    "default": 4.5,
+    "description": "Roll angle P gain",
+    "group": "ATC_",
+    "precision": 2
+  },
+  {
+    "name": "ATC_ANG_PIT_P",
+    "value": 4.5,
+    "default": 4.5,
+    "description": "Pitch angle P gain",
+    "group": "ATC_",
+    "precision": 2
+  },
+  {
+    "name": "ATC_ANG_YAW_P",
+    "value": 4.5,
+    "default": 4.5,
+    "description": "Yaw angle P gain",
+    "group": "ATC_",
+    "precision": 2
+  },
+  {
+    "name": "ATC_RAT_RLL_P",
+    "value": 0.135,
+    "default": 0.135,
+    "description": "Roll rate P gain",
+    "group": "ATC_",
+    "precision": 3
+  },
+  {
+    "name": "ATC_RAT_PIT_P",
+    "value": 0.135,
+    "default": 0.135,
+    "description": "Pitch rate P gain",
+    "group": "ATC_",
+    "precision": 3
+  },
+  {
+    "name": "ATC_RAT_YAW_P",
+    "value": 0.18,
+    "default": 0.18,
+    "description": "Yaw rate P gain",
+    "group": "ATC_",
+    "precision": 3
+  },
+  {
+    "name": "ATC_ACCEL_R_MAX",
+    "value": 110000,
+    "default": 110000,
+    "description": "Roll acceleration max",
+    "group": "ATC_",
+    "unit": "cdeg/s²"
+  },
+  {
+    "name": "ATC_ACCEL_P_MAX",
+    "value": 110000,
+    "default": 110000,
+    "description": "Pitch acceleration max",
+    "group": "ATC_",
+    "unit": "cdeg/s²"
+  },
+  {
+    "name": "PSC_POSXY_P",
+    "value": 1,
+    "default": 1,
+    "description": "Horizontal position P gain",
+    "group": "PSC_",
+    "precision": 2
+  },
+  {
+    "name": "PSC_VELXY_P",
+    "value": 2,
+    "default": 2,
+    "description": "Horizontal velocity P gain",
+    "group": "PSC_",
+    "precision": 2
+  },
+  {
+    "name": "PSC_POSZ_P",
+    "value": 1,
+    "default": 1,
+    "description": "Vertical position P gain",
+    "group": "PSC_",
+    "precision": 2
+  },
+  {
+    "name": "PSC_VELZ_P",
+    "value": 5,
+    "default": 5,
+    "description": "Vertical velocity P gain",
+    "group": "PSC_",
+    "precision": 2
+  },
+  {
+    "name": "PSC_ACCZ_P",
+    "value": 0.5,
+    "default": 0.5,
+    "description": "Vertical acceleration P gain",
+    "group": "PSC_",
+    "precision": 2
+  },
+  {
+    "name": "WPNAV_SPEED",
+    "value": 1200,
+    "default": 1000,
+    "description": "Waypoint horizontal speed",
+    "group": "WPNAV_",
+    "unit": "cm/s",
+    "min": 20,
+    "max": 2000
+  },
+  {
+    "name": "WPNAV_SPEED_UP",
+    "value": 250,
+    "default": 250,
+    "description": "Waypoint climb speed",
+    "group": "WPNAV_",
+    "unit": "cm/s"
+  },
+  {
+    "name": "WPNAV_SPEED_DN",
+    "value": 150,
+    "default": 150,
+    "description": "Waypoint descent speed",
+    "group": "WPNAV_",
+    "unit": "cm/s"
+  },
+  {
+    "name": "WPNAV_RADIUS",
+    "value": 200,
+    "default": 200,
+    "description": "Waypoint radius",
+    "group": "WPNAV_",
+    "unit": "cm"
+  },
+  {
+    "name": "WPNAV_ACCEL",
+    "value": 250,
+    "default": 250,
+    "description": "Waypoint acceleration",
+    "group": "WPNAV_",
+    "unit": "cm/s²"
+  },
+  {
+    "name": "COMPASS_USE",
+    "value": 1,
+    "default": 1,
+    "description": "Use compass 1",
+    "group": "COMPASS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "Enabled"
+      }
+    ]
+  },
+  {
+    "name": "COMPASS_USE2",
+    "value": 1,
+    "default": 1,
+    "description": "Use compass 2",
+    "group": "COMPASS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "Enabled"
+      }
+    ]
+  },
+  {
+    "name": "COMPASS_AUTODEC",
+    "value": 1,
+    "default": 1,
+    "description": "Auto declination",
+    "group": "COMPASS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "Enabled"
+      }
+    ]
+  },
+  {
+    "name": "COMPASS_OFS_X",
+    "value": 12,
+    "default": 0,
+    "description": "Compass 1 offset X",
+    "group": "COMPASS_",
+    "unit": "mGauss"
+  },
+  {
+    "name": "COMPASS_OFS_Y",
+    "value": -41,
+    "default": 0,
+    "description": "Compass 1 offset Y",
+    "group": "COMPASS_",
+    "unit": "mGauss"
+  },
+  {
+    "name": "COMPASS_OFS_Z",
+    "value": 88,
+    "default": 0,
+    "description": "Compass 1 offset Z",
+    "group": "COMPASS_",
+    "unit": "mGauss"
+  },
+  {
+    "name": "COMPASS_ORIENT",
+    "value": 0,
+    "default": 0,
+    "description": "Compass 1 orientation",
+    "group": "COMPASS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "None"
+      },
+      {
+        "value": 4,
+        "label": "Yaw 180"
+      }
+    ]
+  },
+  {
+    "name": "GPS_TYPE",
+    "value": 1,
+    "default": 1,
+    "description": "GPS 1 type",
+    "group": "GPS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "None"
+      },
+      {
+        "value": 1,
+        "label": "Auto"
+      }
+    ],
+    "rebootRequired": true
+  },
+  {
+    "name": "GPS_TYPE2",
+    "value": 1,
+    "default": 0,
+    "description": "GPS 2 type",
+    "group": "GPS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "None"
+      },
+      {
+        "value": 1,
+        "label": "Auto"
+      }
+    ],
+    "rebootRequired": true
+  },
+  {
+    "name": "GPS_AUTO_SWITCH",
+    "value": 2,
+    "default": 1,
+    "description": "GPS switching",
+    "group": "GPS_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Use primary"
+      },
+      {
+        "value": 1,
+        "label": "Use best"
+      },
+      {
+        "value": 2,
+        "label": "Blend"
+      }
+    ]
+  },
+  {
+    "name": "GPS_MIN_DGPS",
+    "value": 100,
+    "default": 100,
+    "description": "Minimum DGPS lock",
+    "group": "GPS_"
+  },
+  {
+    "name": "GPS_RATE_MS",
+    "value": 200,
+    "default": 200,
+    "description": "GPS update rate",
+    "group": "GPS_",
+    "unit": "ms"
+  },
+  {
+    "name": "RC1_MIN",
+    "value": 1100,
+    "default": 1100,
+    "description": "RC 1 minimum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "RC1_MAX",
+    "value": 1900,
+    "default": 1900,
+    "description": "RC 1 maximum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "RC2_MIN",
+    "value": 1100,
+    "default": 1100,
+    "description": "RC 2 minimum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "RC2_MAX",
+    "value": 1900,
+    "default": 1900,
+    "description": "RC 2 maximum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "RC3_MIN",
+    "value": 1100,
+    "default": 1100,
+    "description": "RC 3 minimum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "RC3_MAX",
+    "value": 1900,
+    "default": 1900,
+    "description": "RC 3 maximum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "RC4_MIN",
+    "value": 1100,
+    "default": 1100,
+    "description": "RC 4 minimum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "RC4_MAX",
+    "value": 1900,
+    "default": 1900,
+    "description": "RC 4 maximum",
+    "group": "RC",
+    "unit": "PWM"
+  },
+  {
+    "name": "MOT_SPIN_ARM",
+    "value": 0.1,
+    "default": 0.1,
+    "description": "Motor spin when armed",
+    "group": "MOT_",
+    "precision": 2
+  },
+  {
+    "name": "MOT_SPIN_MIN",
+    "value": 0.15,
+    "default": 0.15,
+    "description": "Motor spin minimum",
+    "group": "MOT_",
+    "precision": 2
+  },
+  {
+    "name": "MOT_SPIN_MAX",
+    "value": 0.95,
+    "default": 0.95,
+    "description": "Motor spin maximum",
+    "group": "MOT_",
+    "precision": 2
+  },
+  {
+    "name": "MOT_THST_HOVER",
+    "value": 0.32,
+    "default": 0.35,
+    "description": "Hover throttle",
+    "group": "MOT_",
+    "precision": 2
+  },
+  {
+    "name": "MOT_BAT_VOLT_MAX",
+    "value": 25.2,
+    "default": 0,
+    "description": "Battery voltage max (compensation)",
+    "group": "MOT_",
+    "unit": "V",
+    "precision": 1
+  },
+  {
+    "name": "MOT_BAT_VOLT_MIN",
+    "value": 19.8,
+    "default": 0,
+    "description": "Battery voltage min (compensation)",
+    "group": "MOT_",
+    "unit": "V",
+    "precision": 1
+  },
+  {
+    "name": "MNT1_TYPE",
+    "value": 6,
+    "default": 0,
+    "description": "Mount type",
+    "group": "MNT1_",
+    "options": [
+      {
+        "value": 0,
+        "label": "None"
+      },
+      {
+        "value": 6,
+        "label": "MAVLink gimbal v2"
+      }
+    ],
+    "rebootRequired": true
+  },
+  {
+    "name": "MNT1_PITCH_MIN",
+    "value": -90,
+    "default": -90,
+    "description": "Pitch minimum",
+    "group": "MNT1_",
+    "unit": "°"
+  },
+  {
+    "name": "MNT1_PITCH_MAX",
+    "value": 30,
+    "default": 20,
+    "description": "Pitch maximum",
+    "group": "MNT1_",
+    "unit": "°"
+  },
+  {
+    "name": "MNT1_YAW_MIN",
+    "value": -180,
+    "default": -180,
+    "description": "Yaw minimum",
+    "group": "MNT1_",
+    "unit": "°"
+  },
+  {
+    "name": "MNT1_YAW_MAX",
+    "value": 180,
+    "default": 180,
+    "description": "Yaw maximum",
+    "group": "MNT1_",
+    "unit": "°"
+  },
+  {
+    "name": "LOG_BACKEND_TYPE",
+    "value": 1,
+    "default": 1,
+    "description": "Log backend",
+    "group": "LOG_",
+    "options": [
+      {
+        "value": 0,
+        "label": "None"
+      },
+      {
+        "value": 1,
+        "label": "File"
+      }
+    ]
+  },
+  {
+    "name": "LOG_BITMASK",
+    "value": 176126,
+    "default": 176126,
+    "description": "Log bitmask",
+    "group": "LOG_"
+  },
+  {
+    "name": "LOG_DISARMED",
+    "value": 0,
+    "default": 0,
+    "description": "Log while disarmed",
+    "group": "LOG_",
+    "options": [
+      {
+        "value": 0,
+        "label": "Disabled"
+      },
+      {
+        "value": 1,
+        "label": "Enabled"
+      }
+    ]
+  }
+]
