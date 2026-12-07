@@ -348,17 +348,22 @@ export function speedRibbon(v: VehicleInfo, t: Telemetry): RibbonSpec | undefine
           : x.lateralSpeed !== undefined
             ? `LAT ${x.lateralSpeed.toFixed(1)} m/s`
             : undefined;
+  const ground = onGround(v, t);
   return {
     label: r.label,
     value: air ? (t.airSpeed ?? 0) : t.groundSpeed,
     unit: 'm/s',
     min: 0,
     max: r.max,
-    target: t.target.speed ?? undefined,
+    target: ground ? null : (t.target.speed ?? undefined),
     targetLabel: x.failsafe?.short ?? r.targetLabel,
-    secondary,
+    secondary: ground ? 'on ground' : secondary,
   };
 }
+
+/** Disarmed on the ground (pre-flight): nothing commanded, the target is the take-off altitude. */
+export const onGround = (v: VehicleInfo, t: Telemetry) =>
+  has(v, 'altitude') && !t.armed && (t.altRel ?? 0) <= 0.1 && t.groundSpeed < 0.1;
 
 export function verticalRibbon(v: VehicleInfo, t: Telemetry): RibbonSpec | undefined {
   const r = PROFILES[v.profile].verticalRibbon;
@@ -367,7 +372,7 @@ export function verticalRibbon(v: VehicleInfo, t: Telemetry): RibbonSpec | undef
     label: r.label,
     min: 0,
     max: r.max,
-    targetLabel: x.failsafe?.short ?? r.targetLabel,
+    targetLabel: x.failsafe?.short ?? (onGround(v, t) ? 'takeoff' : r.targetLabel),
   };
   if (r.source === 'alt' && has(v, 'altitude') && t.altRel !== null) {
     return {

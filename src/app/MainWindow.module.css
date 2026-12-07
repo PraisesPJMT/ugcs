@@ -1,5 +1,6 @@
 /* Primary window: title bar · alert bar · rail + workspace · status row. */
 .window {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;

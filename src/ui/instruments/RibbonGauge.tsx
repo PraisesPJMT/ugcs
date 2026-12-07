@@ -13,7 +13,7 @@ export interface RibbonGaugeProps {
   min: number;
   max: number;
   /** Commanded/target value (magenta marker + line). */
-  target?: number | undefined;
+  target?: number | null | undefined;
   /** Text after the target, e.g. "target" or "cmd". */
   targetLabel?: string | undefined;
   /** Secondary readout, e.g. "VS +0.4 m/s ↑". */
@@ -49,13 +49,13 @@ export function RibbonGauge({
     return TRACK_TOP + TRACK_H * (1 - t);
   };
   const y = value === null ? null : yOf(value);
-  const ty = target === undefined ? null : yOf(target);
+  const ty = target === undefined || target === null ? null : yOf(target);
   const text = value === null ? '—' : value.toFixed(decimals);
   return (
     <div
       className={cx(styles.ribbon, stale && styles.stale, className)}
       role="group"
-      aria-label={`${label} ${text} ${unit}${target !== undefined ? `, ${targetLabel} ${target.toFixed(decimals)}` : ''}${stale ? ', stale' : ''}`}
+      aria-label={`${label} ${text} ${unit}${target !== undefined && target !== null ? `, ${targetLabel} ${target.toFixed(decimals)}` : ''}${stale ? ', stale' : ''}`}
     >
       <svg width={20} height={232} viewBox="0 0 20 232" aria-hidden>
         <rect className={styles.track} x={0} y={TRACK_TOP} width={4} height={TRACK_H} />
@@ -73,7 +73,8 @@ export function RibbonGauge({
       <span className={cx(styles.ribbonUnit, 'ugcs-type-label-default')}>{unit}</span>
       {target !== undefined && (
         <span className={cx(styles.ribbonTarget, 'ugcs-type-readout-s')}>
-          ▸ {target.toFixed(decimals)} {targetLabel}
+          {/* null: the slot stays, nothing is commanded (on the ground). */}
+          {target === null ? '▸ —' : `▸ ${target.toFixed(decimals)} ${targetLabel}`}
         </span>
       )}
       {secondary && (

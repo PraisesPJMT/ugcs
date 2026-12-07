@@ -6,7 +6,10 @@ pub mod service;
 pub mod sim;
 pub mod types;
 
-use types::{Alert, CommandKind, CommandResult, DiveLog, Mission, Telemetry, VehicleInfo};
+use types::{
+    Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, SessionEvent, Telemetry,
+    VehicleInfo,
+};
 
 /// A connection to one vehicle, whatever its protocol.
 pub trait VehicleAdapter: Send {
@@ -19,6 +22,14 @@ pub trait VehicleAdapter: Send {
         None
     }
     fn alerts(&self) -> Vec<Alert>;
+    /// Pre-operation checklist while the vehicle is disarmed on the ground.
+    fn checklist(&self) -> Option<Checklist> {
+        None
+    }
+    /// Non-alert session events, newest first (alert centre log).
+    fn events(&self) -> Vec<SessionEvent> {
+        Vec::new()
+    }
     fn acknowledge(&mut self, alert_id: &str);
     /// Re-opens the link after a loss (link manager "Reconnect").
     fn reconnect(&mut self) {}

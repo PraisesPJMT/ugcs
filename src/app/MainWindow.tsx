@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArmedIndicator, AlertBar, ConnectionIndicator, ModeBadge, Tabs } from '@/ui/primitives';
 import {
   EmergencyControl,
@@ -11,11 +11,15 @@ import {
 } from '@/ui/shell';
 import type { VehicleIconName } from '@/ui/icons';
 import { OperateWorkspace } from '@/features/operate/OperateWorkspace';
+import { VehicleSwitcher } from '@/features/vehicles';
+import { ShortcutReference } from '@/features/shortcuts';
+import { isTyping } from './hotkeys';
 import { dist, utc } from '@/features/operate/format';
 import { vehicleBackend } from '@/services/vehicles';
 import type { Alert, Telemetry, VehicleInfo } from '@/services/types';
 import { activeAlerts, useAlertsStore } from '@/state/alerts';
 import { useMissionStore } from '@/state/mission';
+import { useLayoutStore } from '@/state/layout';
 import { useTelemetryStore } from '@/state/telemetry';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { navigate } from './router';
@@ -176,36 +180,96 @@ export function MainWindow({ section }: { section: string }) {
   const t = useTelemetryStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
   const mission = useMissionStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
   const alerts = useAlertsStore((s) => s.alerts);
+  const vehicles = useVehiclesStore((s) => s.vehicles);
+  const select = useVehiclesStore((s) => s.select);
+  const fleetT = useTelemetryStore((s) => s.byVehicle);
+  const centreOpen = useAlertsStore((s) => s.centreOpen);
+  const setCentreOpen = useAlertsStore((s) => s.setCentreOpen);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const profile = vehicle?.profile;
+
+  // Each vehicle profile keeps its own panel layout (D-82).
+  useEffect(() => {
+    if (profile) void useLayoutStore.getState().load('operate', profile);
+  }, [profile]);
+
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  const toggleCentre = () => {
+    if (ws !== 'operate') {
+      navigate('/operate');
+      setCentreOpen(true);
+    } else setCentreOpen(!centreOpen);
+  };
+
+  const lost = t?.link.state === 'lost';
+  const active = activeAlerts(alerts);
+  const top = active.find((a) => a.level !== 'advisory');
+
+  // Global shortcuts (GLB-14). The handler reads the latest render through a ref.
+  const keys = useRef({ toggleCentre, top, vehicle, vehicles, t });
+  useEffect(() => {
+    keys.current = { toggleCentre, top, vehicle, vehicles, t };
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = keys.current;
+      const ctrl = e.ctrlKey || e.metaKey;
+      if (ctrl && !e.shiftKey && !e.altKey) {
+        const n = Number(e.key);
+        const target =
+          e.key === ',' || n === 8 ? 'settings' : n >= 1 ? RAIL[n - 1]?.value : undefined;
+        if (target) {
+          e.preventDefault();
+          navigate(`/${target}`);
+        } else if (e.key === '.') {
+          e.preventDefault();
+          k.toggleCentre();
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          // Leaving an armed vehicle goes through the switcher's confirm (D-62).
+          const i = k.vehicles.findIndex((v) => v.id === k.vehicle?.id);
+          const next = k.vehicles[(i + 1) % k.vehicles.length];
+          if (k.t?.armed && k.t.link.state !== 'lost') setSwitcherOpen(true);
+          else if (next) select(next.id);
+        }
+        return;
+      }
+      if (isTyping(e) || ctrl || e.altKey) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen((o) => !o);
+      } else if (e.code === 'Space' && !e.repeat && k.top) {
+        const el = e.target as HTMLElement;
+        if (el.closest('button, [role="option"], [role="slider"], a')) return;
+        e.preventDefault();
+        void vehicleBackend().acknowledgeAlert(k.top.id);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [select]);
 
   useEffect(() => {
     void startDataFlow();
   }, []);
 
-  // Ctrl+1…7 switch workspaces, Ctrl+, opens Settings.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
-      const idx = Number(e.key) - 1;
-      const target = e.key === ',' ? 'settings' : RAIL[idx]?.value;
-      if (target) {
-        e.preventDefault();
-        navigate(`/${target}`);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const lost = t?.link.state === 'lost';
-  const active = activeAlerts(alerts);
-  const top = active.find((a) => a.level !== 'advisory');
   const wp = mission ? `${mission.currentSeq} / ${mission.items.length}` : null;
   const segs = statusSegments(t, alerts, wp);
 
   return (
     <div className={styles.window}>
       <TitleBar
-        vehicle={vehicle ? <VehicleChip v={vehicle} t={t} /> : undefined}
+        vehicle={
+          vehicle ? (
+            <VehicleChip
+              v={vehicle}
+              t={t}
+              open={switcherOpen}
+              onToggle={() => setSwitcherOpen((o) => !o)}
+            />
+          ) : undefined
+        }
         tabs={
           <Tabs
             aria-label="Workspaces"
@@ -241,6 +305,7 @@ export function MainWindow({ section }: { section: string }) {
           ) : undefined
         }
         alertCount={active.length}
+        onAlertCentre={toggleCentre}
       />
       {top && (
         <AlertBar
@@ -264,6 +329,30 @@ export function MainWindow({ section }: { section: string }) {
         />
         <Workspace ws={ws} />
       </div>
+      {shortcutsOpen && (
+        <ShortcutReference
+          workspace={TITLES[ws]}
+          vehicle={vehicle}
+          onOpenSettings={() => {
+            setShortcutsOpen(false);
+            navigate('/settings');
+          }}
+          onClose={() => setShortcutsOpen(false)}
+        />
+      )}
+      {switcherOpen && (
+        <VehicleSwitcher
+          vehicles={vehicles}
+          telemetry={fleetT}
+          selectedId={vehicle?.id ?? null}
+          onSelect={select}
+          onOpenRoster={() => {
+            setSwitcherOpen(false);
+            navigate('/vehicles');
+          }}
+          onClose={() => setSwitcherOpen(false)}
+        />
+      )}
       <div className={styles.statusRow}>
         <StatusBar left={segs.left} right={segs.right} />
         <EmergencyControl
@@ -278,7 +367,17 @@ export function MainWindow({ section }: { section: string }) {
   );
 }
 
-function VehicleChip({ v, t }: { v: VehicleInfo; t: Telemetry | undefined }) {
+function VehicleChip({
+  v,
+  t,
+  open,
+  onToggle,
+}: {
+  v: VehicleInfo;
+  t: Telemetry | undefined;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const lost = t?.link.state === 'lost';
   return (
     <VehicleSelector
@@ -287,6 +386,8 @@ function VehicleChip({ v, t }: { v: VehicleInfo; t: Telemetry | undefined }) {
       category={v.category as VehicleIconName}
       status={!t ? 'unknown' : lost ? 'critical' : 'nominal'}
       connected={!!t && !lost}
+      open={open}
+      onToggle={onToggle}
     />
   );
 }

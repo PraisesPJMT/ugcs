@@ -275,3 +275,31 @@
   bottom: auto;
   z-index: 3;
 }
+
+/* Pre-operation checklist actions (OPS-14). */
+.checklistActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.checklistRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ugcs-space-8);
+}
+.skipForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+}
+
+/* Checklist header (Figma 102:15901): tighter than the mission header, spine flush below. */
+.checklistHeader {
+  gap: var(--ugcs-space-4);
+  padding-bottom: var(--ugcs-space-12);
+}
+.checklistList {
+  padding-top: 0;
+}

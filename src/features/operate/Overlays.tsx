@@ -5,6 +5,7 @@ import { MapMarker, WaypointGlyph, distanceM, useMap } from '@/ui/map';
 import { cx } from '@/ui/cx';
 import { useAlertsStore } from '@/state/alerts';
 import type { Mission, Telemetry, VehicleInfo } from '@/services/types';
+import { MAP_REQUEST, isTyping, plain, type MapRequest } from '@/app/hotkeys';
 import { dist } from './format';
 import type { TileDetail } from './model';
 import styles from './Operate.module.css';
@@ -93,7 +94,11 @@ export function TileDetailPopover({
       <KeyValueList rows={detail.rows} />
       {detail.action && (
         <span>
-          <Button variant="ghost" size="sm" onClick={() => detail.action && onAction(detail.action.route)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => detail.action && onAction(detail.action.route)}
+          >
             {detail.action.label}
           </Button>
         </span>
@@ -137,6 +142,7 @@ export function MapContextLayer({
   const [pending, setPending] = useState<Pending | null>(null);
   const [roi, setRoi] = useState<[number, number] | null>(null);
   const pushToast = useAlertsStore((s) => s.pushToast);
+  const lost = t.link.state === 'lost';
 
   useEffect(() => {
     if (!map) return undefined;
@@ -145,15 +151,35 @@ export function MapContextLayer({
       setPending({ lngLat: [e.lngLat.lng, e.lngLat.lat], point: e.point, step: 'menu' });
     };
     const close = () => setPending(null);
+    // G / Go to… (GLB-14, OPS-15): guided go-to on the point at the map centre.
+    const guided = () => {
+      if (lost) return;
+      const c = map.getCenter();
+      setPending({ lngLat: [c.lng, c.lat], point: map.project(c), step: 'confirm' });
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.repeat || !plain(e) || e.shiftKey) return;
+      if (e.code === 'KeyG') {
+        e.preventDefault();
+        guided();
+      }
+      if (e.key === 'Escape') close();
+    };
+    const onReq = (e: Event) => {
+      if ((e as CustomEvent<MapRequest>).detail === 'goto') guided();
+    };
     map.on('contextmenu', open);
     map.on('movestart', close);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener(MAP_REQUEST, onReq);
     return () => {
       map.off('contextmenu', open);
       map.off('movestart', close);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(MAP_REQUEST, onReq);
     };
-  }, [map]);
+  }, [map, lost]);
 
-  const lost = t.link.state === 'lost';
   const seq = mission?.currentSeq;
   const items = [
     { value: 'goto' as const, label: 'Go to here', shortcut: 'G', disabled: lost },

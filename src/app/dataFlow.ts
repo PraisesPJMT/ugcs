@@ -19,11 +19,14 @@ export async function startDataFlow(): Promise<void> {
   const vehicles = await b.listVehicles();
   useVehiclesStore.getState().setVehicles(vehicles);
   useAlertsStore.getState().setAlerts(await b.listAlerts());
+  useAlertsStore.getState().setEvents(await b.listEvents());
   for (const v of vehicles) {
     const m = await b.getMission(v.id);
     if (m) useMissionStore.getState().setMission(v.id, m);
     const d = await b.getDiveLog(v.id);
     if (d) useMissionStore.getState().setDiveLog(v.id, d);
+    const c = await b.getChecklist(v.id);
+    if (c) useMissionStore.getState().setChecklist(v.id, c);
   }
   usePayloadStore.getState().setFeeds(await listFeeds());
   const first = vehicles[0];

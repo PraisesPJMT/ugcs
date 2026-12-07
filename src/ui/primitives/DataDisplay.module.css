@@ -281,3 +281,19 @@
   color: var(--ugcs-status-caution-fg);
   flex-shrink: 0;
 }
+
+/* Key caps (shortcut reference, GLB-14). */
+.keys {
+  display: inline-flex;
+  gap: var(--ugcs-space-4);
+}
+.keyCap {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--ugcs-space-4);
+  box-sizing: border-box;
+  background: var(--ugcs-surface-subtle);
+  border: 1px solid var(--ugcs-border-control);
+  color: var(--ugcs-text-primary);
+}

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { VehicleControlBar, type VehicleCommand } from '@/ui/shell';
 import { vehicleBackend } from '@/services/vehicles';
 import type { CommandKind, CommandResult } from '@/services/types';
 import { navigate } from '@/app/router';
+import { ctrlShift, isTyping, plain, requestMap } from '@/app/hotkeys';
 import { useAlertsStore } from '@/state/alerts';
 import { useMissionStore } from '@/state/mission';
 import { useTelemetryStore } from '@/state/telemetry';
@@ -10,6 +11,8 @@ import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
 import { Spinner } from '@/ui/primitives';
 import { DiveLogPanel } from './DiveLogPanel';
 import { MissionSpinePanel } from './MissionSpinePanel';
+import { ChecklistPanel } from './ChecklistPanel';
+import { activate, markDone, readyToArm, skipCheck } from './checklist';
 import { PROFILES } from './profiles';
 import { ModeSelector } from './Overlays';
 
@@ -20,6 +23,13 @@ const TOASTS: Partial<Record<CommandKind, string>> = {
   'set-home': 'Home position updated',
 };
 import { OperateMap } from './OperateMap';
+
+/** Keyboard holds for safety commands (GLB-14, Figma 102:17849). */
+const HOTKEYS: Partial<Record<string, string>> = {
+  rtl: 'Ctrl+R',
+  land: 'Ctrl+L',
+  disarm: 'Ctrl+D',
+};
 import { has } from './model';
 import styles from './Operate.module.css';
 
@@ -29,11 +39,34 @@ export function OperateWorkspace() {
   const telemetry = useTelemetryStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
   const mission = useMissionStore((s) => (vehicle ? s.byVehicle[vehicle.id] : undefined));
   const diveLog = useMissionStore((s) => (vehicle ? s.diveLogs[vehicle.id] : undefined));
+  const checklist = useMissionStore((s) => (vehicle ? s.checklists[vehicle.id] : undefined));
+  const setChecklist = useMissionStore((s) => s.setChecklist);
+  const addEvent = useAlertsStore((s) => s.addEvent);
   const alerts = useAlertsStore((s) => s.alerts);
   const [status, setStatus] = useState<CommandResult | null>(null);
   const [paused, setPaused] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const pushToast = useAlertsStore((st) => st.pushToast);
+  const linkUp = telemetry?.link.state !== 'lost';
+  const canHold = !!vehicle && has(vehicle, 'cmd.hold');
+  const vid = vehicle?.id;
+
+  // Operate shortcuts (GLB-14): M mode selector, Ctrl+Shift+H hold position.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.repeat) return;
+      if (plain(e) && !e.shiftKey && e.code === 'KeyM') {
+        e.preventDefault();
+        setModeOpen((o) => !o);
+      } else if (ctrlShift(e, 'KeyH') && canHold && linkUp && vid) {
+        e.preventDefault();
+        setStatus({ command: 'hold', state: 'sending', text: 'Sending…' });
+        void vehicleBackend().command(vid, 'hold').then(setStatus);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canHold, linkUp, vid]);
 
   if (!vehicle || !telemetry) {
     return (
@@ -64,8 +97,12 @@ export function OperateWorkspace() {
       critical: c.critical,
       disabled: lost,
       icon: c.icon,
-      onRun: run(c.id),
+      hotkey: HOTKEYS[c.id],
+      // Go to… picks the point on the map (guided go-to, OPS-15).
+      onRun: c.id === 'goto' ? () => requestMap('goto') : run(c.id),
     }));
+  // Disarmed with a checklist: it replaces the spine and gates arming (OPS-14).
+  const preop = checklist && !telemetry.armed ? checklist : undefined;
   // Until a command is sent, the bar reports the vehicle's current mode as accepted.
   const shown = status ?? {
     command: 'set-mode' as const,
@@ -104,7 +141,30 @@ export function OperateWorkspace() {
             onSurface={run('surface')}
           />
         )}
-        {mission && has(vehicle, 'mission') && (
+        {preop && (
+          <ChecklistPanel
+            vehicle={vehicle}
+            checklist={preop}
+            mission={mission}
+            telemetry={telemetry}
+            onMarkDone={() => setChecklist(vehicle.id, markDone(preop, telemetry.time))}
+            onSelect={(id) => setChecklist(vehicle.id, activate(preop, id, telemetry.time))}
+            onSkip={(reason) => {
+              const item = preop.items.find((i) => i.id === preop.activeId);
+              setChecklist(vehicle.id, skipCheck(preop, reason, telemetry.time));
+              if (item)
+                addEvent({
+                  id: `skip-${item.id}-${telemetry.time}`,
+                  vehicleId: vehicle.id,
+                  time: telemetry.time,
+                  title: `Check skipped · ${item.title}`,
+                  detail: reason.trim(),
+                });
+            }}
+            onArm={run('arm')}
+          />
+        )}
+        {!preop && mission && has(vehicle, 'mission') && (
           <MissionSpinePanel
             vehicle={vehicle}
             mission={mission}
@@ -135,13 +195,14 @@ export function OperateWorkspace() {
                   label: 'Hold to disarm',
                   critical: true,
                   disabled: lost,
+                  hotkey: HOTKEYS.disarm,
                   onRun: run('disarm'),
                 }
               : {
                   id: 'arm',
                   label: 'Hold to arm',
                   critical: true,
-                  disabled: lost,
+                  disabled: lost || (!!preop && !readyToArm(preop)),
                   onRun: run('arm'),
                 }
             : undefined

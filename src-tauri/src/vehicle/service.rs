@@ -8,7 +8,9 @@ use tauri::{AppHandle, Emitter};
 
 use super::VehicleAdapter;
 use super::sim::SimulatedVehicle;
-use super::types::{Alert, CommandKind, CommandResult, DiveLog, Mission, VehicleInfo};
+use super::types::{
+    Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, SessionEvent, VehicleInfo,
+};
 use crate::error::{Error, Result};
 
 const TICK: Duration = Duration::from_millis(100);
@@ -60,6 +62,14 @@ impl VehicleService {
 
     pub fn alerts(&self) -> Vec<Alert> {
         self.with(|vs| vs.iter().flat_map(|v| v.alerts()).collect())
+    }
+
+    pub fn checklist(&self, id: &str) -> Result<Option<Checklist>> {
+        self.with_vehicle(id, |v| v.checklist())
+    }
+
+    pub fn events(&self) -> Vec<SessionEvent> {
+        self.with(|vs| vs.iter().flat_map(|v| v.events()).collect())
     }
 
     pub fn acknowledge(&self, alert_id: &str) {

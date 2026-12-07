@@ -31,10 +31,20 @@ import { cx } from '@/ui/cx';
 import { defaultLayoutFor, useLayoutStore } from '@/state/layout';
 import { VideoTile } from '@/ui/video';
 import { feedsFor, gimbalHud, usePayloadStore } from '@/state/payload';
-import type { Alert, CommandKind, DiveLog, Mission, Telemetry, VehicleInfo } from '@/services/types';
+import type {
+  Alert,
+  CommandKind,
+  DiveLog,
+  Mission,
+  Telemetry,
+  VehicleInfo,
+} from '@/services/types';
 import { navigate } from '@/app/router';
+import { MAP_REQUEST, isTyping, plain, type MapRequest } from '@/app/hotkeys';
 import { utc } from './format';
 import { FailsafePanel } from './FailsafePanel';
+import { AlertCentre } from '@/features/alerts';
+import { useAlertsStore } from '@/state/alerts';
 import { MapContextLayer, OperateToasts, TileDetailPopover } from './Overlays';
 import { LocalPositionView } from './LocalPositionView';
 import { PROFILES } from './profiles';
@@ -106,6 +116,8 @@ export function OperateMap({
   onCommand,
 }: OperateMapProps) {
   const [detailId, setDetailId] = useState<string | null>(null);
+  const centreOpen = useAlertsStore((s) => s.centreOpen);
+  const setCentreOpen = useAlertsStore((s) => s.setCentreOpen);
   const detail = detailId ? tileDetail(detailId, t) : null;
   const fs = t.extra?.failsafe;
   const fsAlert = fs
@@ -170,6 +182,8 @@ export function OperateMap({
       )}
 
       <OperateToasts />
+
+      {centreOpen && <AlertCentre vehicle={vehicle} onClose={() => setCentreOpen(false)} />}
 
       {inset && feed && (
         <div
@@ -262,6 +276,11 @@ function MapStage({
           />
         </MapMarker>
         <FollowVehicle on={follow} lngLat={[t.lon, t.lat]} />
+        <MapShortcuts
+          home={mission?.home}
+          onFollow={() => setFollow((f) => !f)}
+          onUnfollow={() => setFollow(false)}
+        />
         <MapContextLayer
           vehicle={vehicle}
           telemetry={t}
@@ -300,6 +319,46 @@ function MapStage({
       </div>
     </>
   );
+}
+
+/**
+ * F follows the vehicle, H centres on home (GLB-14); the same requests can
+ * come from elsewhere via `requestMap`.
+ */
+function MapShortcuts({
+  home,
+  onFollow,
+  onUnfollow,
+}: {
+  home: [number, number] | undefined;
+  onFollow: () => void;
+  onUnfollow: () => void;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    const act = (r: MapRequest) => {
+      if (r === 'follow') onFollow();
+      if (r === 'home' && map && home) {
+        onUnfollow();
+        map.easeTo({ center: home, duration: 300 });
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.repeat || !plain(e) || e.shiftKey) return;
+      if (e.code === 'KeyF') act('follow');
+      else if (e.code === 'KeyH') act('home');
+      else return;
+      e.preventDefault();
+    };
+    const onReq = (e: Event) => act((e as CustomEvent<MapRequest>).detail);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener(MAP_REQUEST, onReq);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(MAP_REQUEST, onReq);
+    };
+  }, [map, home, onFollow, onUnfollow]);
+  return null;
 }
 
 function FollowVehicle({ on, lngLat }: { on: boolean; lngLat: [number, number] }) {

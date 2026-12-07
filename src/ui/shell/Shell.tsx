@@ -111,7 +111,7 @@ export function TitleBar({
       <IconButton
         icon="bell"
         label={alertCount ? `Alert centre, ${alertCount} active` : 'Alert centre'}
-        shortcut="Ctrl Shift A"
+        shortcut="Ctrl ."
         onClick={onAlertCentre}
       />
       <span className={styles.separator} />

@@ -1,0 +1,67 @@
+/* Shortcut reference (GLB-14 v2, Figma 102:17849): floating sheet, no scrim. */
+.sheet {
+  position: absolute;
+  z-index: 30;
+  top: 150px;
+  left: 50%;
+  width: 1040px;
+  max-width: calc(100% - var(--ugcs-space-64));
+  transform: translateX(-50%);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.sheet:focus {
+  outline: none;
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  padding: var(--ugcs-space-16) var(--ugcs-space-24) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.title {
+  margin: 0;
+  color: var(--ugcs-text-primary);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--ugcs-space-32);
+  padding: var(--ugcs-space-16) var(--ugcs-space-24) var(--ugcs-space-24);
+}
+.groupTitle {
+  margin: 0;
+  color: var(--ugcs-text-muted);
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ugcs-space-8);
+  height: 37px;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-primary);
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-24);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}

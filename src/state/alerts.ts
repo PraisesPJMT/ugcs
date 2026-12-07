@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Alert, AlertLevel } from '@/services/types';
+import type { Alert, AlertLevel, SessionEvent } from '@/services/types';
 
 /** L1–L2 notices and command confirmations (GLB-11), newest first, max 3 shown. */
 export interface ToastItem {
@@ -8,16 +8,6 @@ export interface ToastItem {
   level: 'nominal' | 'info' | 'advisory';
   title: string;
   body?: string | undefined;
-}
-
-/** Session event log entry (alert centre, GLB-06). */
-export interface SessionEvent {
-  id: string;
-  vehicleId: string;
-  time: number;
-  title: string;
-  detail: string;
-  level: 'advisory' | 'caution' | 'warning' | 'critical' | 'event';
 }
 
 interface AlertsState {
@@ -29,6 +19,8 @@ interface AlertsState {
   pushToast: (t: Omit<ToastItem, 'id'>) => void;
   dismissToast: (id: number) => void;
   setEvents: (e: SessionEvent[]) => void;
+  /** Operator actions logged during the session (skipped checks, …). */
+  addEvent: (e: SessionEvent) => void;
   setCentreOpen: (open: boolean) => void;
 }
 
@@ -43,6 +35,7 @@ export const useAlertsStore = create<AlertsState>()((set) => ({
   pushToast: (t) => set((s) => ({ toasts: [{ ...t, id: ++toastId }, ...s.toasts].slice(0, 3) })),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   setEvents: (events) => set({ events }),
+  addEvent: (e) => set((s) => ({ events: [e, ...s.events] })),
   setCentreOpen: (centreOpen) => set({ centreOpen }),
 }));
 

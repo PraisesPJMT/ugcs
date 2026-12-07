@@ -3,6 +3,7 @@ import { cx } from '../cx';
 import { Icon } from '../icons';
 import { useInteractionStore } from '@/state/interaction';
 import { useHold } from './useHold';
+import { useHotkeyHold } from './useHotkeyHold';
 import styles from './Confirm.module.css';
 
 const TRAVEL = 232 - 4; // thumb x from 4 → 232 inside the 280 px track (Figma)
@@ -11,13 +12,15 @@ export interface SlideToConfirmProps {
   label: string;
   sentLabel: string;
   onConfirm: () => void;
+  /** Keyboard hold that slides the thumb, e.g. "Ctrl+Shift+E" (GLB-14). */
+  hotkey?: string | undefined;
 }
 
 /**
  * Figma: Control/Slide to confirm 3:178 — emergency risk class (D-45, D-55).
  * Drag the thumb to the end, or hold Space for 1.5 s.
  */
-export function SlideToConfirm({ label, sentLabel, onConfirm }: SlideToConfirmProps) {
+export function SlideToConfirm({ label, sentLabel, onConfirm, hotkey }: SlideToConfirmProps) {
   const [x, setX] = useState(0);
   const [sent, setSent] = useState(false);
   const [dragStart, setDragStart] = useState<number | null>(null);
@@ -26,6 +29,7 @@ export function SlideToConfirm({ label, sentLabel, onConfirm }: SlideToConfirmPr
     setSent(true);
     onConfirm();
   });
+  useHotkeyHold(hotkey, hold.begin, hold.cancel, sent);
   const offset = sent ? TRAVEL : dragStart !== null ? x : hold.progress * TRAVEL;
 
   const onDown = (e: PointerEvent<HTMLSpanElement>) => {

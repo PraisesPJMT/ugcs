@@ -22,8 +22,8 @@ export interface EmergencyControlProps {
 
 /**
  * Figma: Shell/Emergency control 41:1182 (GLB-10). Persistent guarded trigger at
- * the right end of the status bar; click or Ctrl/⌘+Shift+Space opens the
- * slide-to-confirm emergency command. The caller omits it entirely when
+ * the right end of the status bar; click or Ctrl/⌘+Shift+E opens the
+ * slide-to-confirm emergency command, and keeping the keys held slides it (GLB-14). The caller omits it entirely when
  * cmd.emergencyStop is absent.
  */
 export function EmergencyControl({ vehicle, linked, onEmergencyStop }: EmergencyControlProps) {
@@ -32,7 +32,7 @@ export function EmergencyControl({ vehicle, linked, onEmergencyStop }: Emergency
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'Space' && linked) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyE' && linked) {
         e.preventDefault();
         setOpen(true);
       }
@@ -59,7 +59,7 @@ export function EmergencyControl({ vehicle, linked, onEmergencyStop }: Emergency
         disabled={!linked}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-keyshortcuts="Control+Shift+Space"
+        aria-keyshortcuts="Control+Shift+E"
         onClick={() => setOpen((o) => !o)}
       >
         <Icon name="octagon-alert" style={{ width: 14, height: 14 }} />
@@ -80,6 +80,7 @@ export function EmergencyControl({ vehicle, linked, onEmergencyStop }: Emergency
           <SlideToConfirm
             label="Slide to EMERGENCY STOP"
             sentLabel="Emergency stop sent"
+            hotkey="Ctrl+Shift+E"
             onConfirm={onEmergencyStop}
           />
         </div>
@@ -98,6 +99,8 @@ export interface VehicleCommand {
   disabled?: boolean;
   /** Leading icon for non-critical commands (Hold → pause, Goto → crosshair). */
   icon?: IconName | undefined;
+  /** Keyboard shortcut; critical commands hold while it is held (GLB-14). */
+  hotkey?: string | undefined;
   onRun: () => void;
 }
 
@@ -133,7 +136,7 @@ export function VehicleControlBar({
 }: VehicleControlBarProps) {
   const renderCommand = (c: VehicleCommand) =>
     c.critical ? (
-      <HoldButton key={c.id} disabled={c.disabled} onConfirm={c.onRun}>
+      <HoldButton key={c.id} disabled={c.disabled} onConfirm={c.onRun} hotkey={c.hotkey}>
         {c.label}
       </HoldButton>
     ) : (

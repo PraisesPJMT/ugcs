@@ -255,6 +255,56 @@ export interface Alert {
   source: string;
   time: number;
   acknowledged: boolean;
+  /** Short alert-centre title ("Wind exceeds planned limit"). */
+  summary?: string;
+  /** Alert-centre readout line ("9.8 > 8.0 m/s"). */
+  detail?: string;
+}
+
+/** Pre-operation checklist item (OPS-14). */
+export type CheckState = 'passed' | 'failed' | 'pending' | 'skipped';
+export interface ChecklistItem {
+  id: string;
+  title: string;
+  /** Reading or instruction: "22.9 V · 98 %", "Tilt sweep −90° → 0°". */
+  detail?: string | undefined;
+  /** Lower-case name for the "+3 more · camera, logging, home" line. */
+  short?: string | undefined;
+  /** Auto checks evaluate telemetry; manual ones need the operator. */
+  mode: 'auto' | 'manual';
+  state: CheckState;
+  required: boolean;
+  /** Pending auto checks that wait on something: "auto when RC detected". */
+  waitingFor?: string | undefined;
+  /** Multi-step manual checks. */
+  steps?: { current: number; total: number } | undefined;
+  /** Who completes it ("Operator"). */
+  by?: string | undefined;
+  /** Epoch ms the active check started. */
+  startedAt?: number | undefined;
+  /** Why it was skipped (goes to the flight log). */
+  skipReason?: string | undefined;
+}
+
+export interface Checklist {
+  id: string;
+  vehicleId: string;
+  /** "Pre-flight checklist" / "Pre-drive checklist" / "Pre-dive checklist". */
+  name: string;
+  /** "Multirotor · survey" */
+  profileLabel: string;
+  items: ChecklistItem[];
+  /** The check the operator is on. */
+  activeId: string | null;
+}
+
+/** Non-alert session event for the alert centre log (GLB-06). */
+export interface SessionEvent {
+  id: string;
+  vehicleId: string;
+  time: number;
+  title: string;
+  detail: string;
 }
 
 export type CommandKind =

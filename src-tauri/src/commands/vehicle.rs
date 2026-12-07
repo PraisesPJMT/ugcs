@@ -6,7 +6,9 @@ use tauri::State;
 
 use crate::error::Result;
 use crate::vehicle::service::VehicleService;
-use crate::vehicle::types::{Alert, CommandKind, CommandResult, DiveLog, Mission, VehicleInfo};
+use crate::vehicle::types::{
+    Alert, Checklist, CommandKind, CommandResult, DiveLog, Mission, SessionEvent, VehicleInfo,
+};
 
 #[tauri::command]
 pub fn vehicles_list(svc: State<'_, VehicleService>) -> Vec<VehicleInfo> {
@@ -21,6 +23,19 @@ pub fn mission_get(svc: State<'_, VehicleService>, vehicle_id: &str) -> Result<O
 #[tauri::command]
 pub fn alerts_list(svc: State<'_, VehicleService>) -> Vec<Alert> {
     svc.alerts()
+}
+
+#[tauri::command]
+pub fn checklist_get(
+    svc: State<'_, VehicleService>,
+    vehicle_id: &str,
+) -> Result<Option<Checklist>> {
+    svc.checklist(vehicle_id)
+}
+
+#[tauri::command]
+pub fn events_list(svc: State<'_, VehicleService>) -> Vec<SessionEvent> {
+    svc.events()
 }
 
 #[tauri::command]

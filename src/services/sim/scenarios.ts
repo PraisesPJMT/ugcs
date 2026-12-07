@@ -2,7 +2,10 @@ import { distanceM, pxToLngLat } from '@/ui/map/projection';
 import type {
   Alert,
   Capability,
+  Checklist,
+  ChecklistItem,
   DiveLog,
+  SessionEvent,
   Mission,
   MissionItem,
   Telemetry,
@@ -24,6 +27,10 @@ export interface Scenario {
   diveLog?: DiveLog | undefined;
   telemetry: Telemetry;
   alerts: Alert[];
+  /** Pre-operation checklist (OPS-14), preflight state only. */
+  checklist?: Checklist | undefined;
+  /** Session log (alert centre, GLB-06); generated from the vehicle when absent. */
+  events?: SessionEvent[] | undefined;
 }
 
 /** Map-frame design px of the Operate map (alert bar shown) → lon/lat. */
@@ -261,7 +268,40 @@ const alert = (
   message: string,
   agoS: number,
   acknowledged = false,
-): Alert => ({ id, vehicleId, level, message, source, time: T0 - agoS * 1000, acknowledged });
+  centre?: { summary: string; detail: string },
+): Alert => ({
+  id,
+  vehicleId,
+  level,
+  message,
+  source,
+  time: T0 - agoS * 1000,
+  acknowledged,
+  ...centre,
+});
+
+/** Session event `agoS` seconds before the scenario clock. */
+const event = (
+  vehicleId: string,
+  id: string,
+  agoS: number,
+  title: string,
+  detail: string,
+): SessionEvent => ({ id, vehicleId, time: T0 - agoS * 1000, title, detail });
+
+/** Default session log: link up, mission upload and arming before the scenario clock. */
+export function sessionEvents(s: Scenario): SessionEvent[] {
+  if (s.events) return s.events;
+  const id = s.vehicle.id;
+  const out: SessionEvent[] = [];
+  if (s.mission)
+    out.push(
+      event(id, 'upload', 600, 'Mission uploaded', `${s.mission.items.length} items · verified`),
+    );
+  if (s.telemetry.armed) out.push(event(id, 'armed', 1800, 'Armed', 'checklist complete'));
+  out.push(event(id, 'link', 2340, 'Link established', s.telemetry.link.transport));
+  return out;
+}
 
 function rotorcraft(): Scenario {
   const vehicle: VehicleInfo = {
@@ -286,8 +326,29 @@ function rotorcraft(): Scenario {
         'Weather',
         'Wind 9.8 m/s exceeds planned limit of 8.0 m/s',
         60,
+        false,
+        { summary: 'Wind exceeds planned limit', detail: '9.8 > 8.0 m/s' },
       ),
-      alert(vehicle.id, 'cell', 'advisory', 'Battery', 'Battery 2 cell imbalance 0.21 V', 120),
+      alert(
+        vehicle.id,
+        'cell',
+        'advisory',
+        'Battery',
+        'Battery 2 cell imbalance 0.21 V',
+        120,
+        false,
+        {
+          summary: 'Pack 2 cell imbalance',
+          detail: '0.21 V',
+        },
+      ),
+    ],
+    events: [
+      event(vehicle.id, 'upload', 606, 'Mission uploaded', '14 items · verified'),
+      event(vehicle.id, 'rec', 666, 'Recording started', 'EO Main · H.265'),
+      event(vehicle.id, 'rtk', 1746, 'GNSS RTK fixed', '18 sats'),
+      event(vehicle.id, 'armed', 1806, 'Armed', 'checklist complete'),
+      event(vehicle.id, 'link', 2346, 'Link established', 'UDP 14550 · MAVLink 2'),
     ],
   };
 }
@@ -732,7 +793,11 @@ function linkLost(s: Scenario): Scenario {
     telemetry: {
       ...t,
       link: { ...t.link, state: 'lost', lostForS, qualityPct: 0 },
-      extra: { ...t.extra, linkName: t.extra?.linkName ?? 'telemetry radio', gcsFailsafeTimeoutS: 20 },
+      extra: {
+        ...t.extra,
+        linkName: t.extra?.linkName ?? 'telemetry radio',
+        gcsFailsafeTimeoutS: 20,
+      },
     },
     alerts: [
       alert(
@@ -790,13 +855,101 @@ function failsafe(s: Scenario): Scenario {
 }
 
 /** Disarmed on the ground with the pre-flight checklist open (OPS-14, Figma 102:15901). */
+const CHECKLIST_NAME: Record<VehicleInfo['profile'], string> = {
+  rotorcraft: 'Pre-flight checklist',
+  'fixed-wing': 'Pre-flight checklist',
+  vtol: 'Pre-flight checklist',
+  ugv: 'Pre-drive checklist',
+  rov: 'Pre-dive checklist',
+  surface: 'Pre-departure checklist',
+};
+
+/** The physical safety check differs per vehicle; the rest is common. */
+const SECURE_CHECK: Record<VehicleInfo['profile'], string> = {
+  rotorcraft: 'Props secure',
+  'fixed-wing': 'Control surfaces free',
+  vtol: 'Props & surfaces secure',
+  ugv: 'E-stop tested',
+  rov: 'Tether & seals checked',
+  surface: 'Hull & props checked',
+};
+
+/** Pre-operation checklist (OPS-14 v2, Figma 102:15901): 9 of 14 passed, wind failing. */
+function preflightChecklist(s: Scenario): Checklist {
+  const v = s.vehicle;
+  const t = s.telemetry;
+  const c = (
+    id: string,
+    title: string,
+    mode: ChecklistItem['mode'],
+    state: ChecklistItem['state'],
+    extra: Partial<ChecklistItem> = {},
+  ): ChecklistItem => ({ id, title, mode, state, required: true, ...extra });
+  const items: ChecklistItem[] = [
+    c('battery', 'Battery ≥ 95 %', 'auto', 'passed', {
+      detail: `${(t.battery?.voltage ?? 0).toFixed(1)} V · ${Math.round(t.battery?.pct ?? 0)} %`,
+    }),
+  ];
+  if (t.gnss)
+    items.push(
+      c('gnss', 'GNSS RTK fixed', 'auto', 'passed', {
+        detail: `${t.gnss.sats} sats · HDOP ${t.gnss.hdop.toFixed(1)}`,
+      }),
+    );
+  items.push(c('compass', 'Compass healthy', 'auto', 'passed', { detail: 'EKF3' }));
+  if (s.mission)
+    items.push(
+      c('mission', 'Mission on vehicle', 'auto', 'passed', {
+        detail: `${s.mission.items.length} items · in sync`,
+      }),
+      c('fence', 'Geofence enabled', 'auto', 'passed', { detail: '4 vertices' }),
+    );
+  if (t.wind)
+    items.push(
+      c('wind', 'Wind within limit', 'auto', 'failed', {
+        detail: `${t.wind.speed.toFixed(1)} m/s > 8.0 m/s`,
+      }),
+    );
+  items.push(
+    c('secure', SECURE_CHECK[v.profile], 'manual', 'passed', { by: 'Operator' }),
+    c('payload', 'Payload & gimbal check', 'manual', 'pending', {
+      detail: 'Tilt sweep −90° → 0°',
+      steps: { current: 2, total: 3 },
+      by: 'Operator',
+      startedAt: T0 - 14_000,
+    }),
+    c('airspace', 'Airspace clear', 'manual', 'pending'),
+    c('spotter', 'Spotter briefed', 'manual', 'pending'),
+    c('rc', 'RC link & failsafe', 'auto', 'pending', { waitingFor: 'RC detected' }),
+    c('camera', 'Camera ready', 'auto', 'passed', { short: 'camera' }),
+    c('logging', 'Logging active', 'auto', 'passed', { short: 'logging' }),
+    c('home', 'Home position set', 'auto', 'passed', { short: 'home' }),
+  );
+  return {
+    id: `${v.id}-preflight`,
+    vehicleId: v.id,
+    name: CHECKLIST_NAME[v.profile],
+    profileLabel: `${v.description.split(' · ')[0] ?? v.category} · ${s.mission ? 'survey' : 'manual'}`,
+    items,
+    activeId: 'payload',
+  };
+}
+
 function preflight(s: Scenario): Scenario {
   const t = s.telemetry;
+  // Charged for the pre-flight battery check (Figma's 72 % tile is reused OPS-01 mock data).
+  const battery = t.battery ? { ...t.battery, pct: 98, voltage: 22.9, remainingS: 960 } : null;
+  const ready: Scenario = { ...s, telemetry: { ...t, battery } };
+  const checklist = preflightChecklist(ready);
+  const left = checklist.items.filter((i) => i.state !== 'passed').length;
   return {
     ...s,
+    checklist,
     telemetry: {
       ...t,
+      battery,
       armed: false,
+      throttlePct: 0,
       groundSpeed: 0,
       airSpeed: null,
       altRel: 0,
@@ -812,7 +965,7 @@ function preflight(s: Scenario): Scenario {
         'checklist',
         'caution',
         'Checklist',
-        'Pre-flight checklist incomplete · 5 of 14 checks remaining before arming',
+        `${checklist.name} incomplete · ${left} of ${checklist.items.length} checks remaining before arming`,
         30,
       ),
       ...s.alerts,

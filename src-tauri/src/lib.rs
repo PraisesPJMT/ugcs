@@ -47,6 +47,8 @@ pub fn run() {
             commands::vehicle::vehicles_list,
             commands::vehicle::mission_get,
             commands::vehicle::alerts_list,
+            commands::vehicle::events_list,
+            commands::vehicle::checklist_get,
             commands::vehicle::alert_acknowledge,
             commands::vehicle::vehicle_command,
             commands::vehicle::dive_log_get,

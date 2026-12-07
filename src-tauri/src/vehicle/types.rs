@@ -289,6 +289,82 @@ pub struct Alert {
     pub source: String,
     pub time: f64,
     pub acknowledged: bool,
+    /// Short alert-centre title ("Wind exceeds planned limit").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
+    /// Alert-centre readout line ("9.8 > 8.0 m/s").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+/// Pre-operation checklist item state (OPS-14).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CheckState {
+    Passed,
+    Failed,
+    Pending,
+    Skipped,
+}
+
+/// Auto checks evaluate telemetry; manual ones need the operator.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CheckMode {
+    Auto,
+    Manual,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckSteps {
+    pub current: u32,
+    pub total: u32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChecklistItem {
+    pub id: String,
+    pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short: Option<String>,
+    pub mode: CheckMode,
+    pub state: CheckState,
+    pub required: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub waiting_for: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub steps: Option<CheckSteps>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub started_at: Option<f64>,
+}
+
+/// Pre-operation checklist (OPS-14), shown in place of the mission spine until armed.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Checklist {
+    pub id: String,
+    pub vehicle_id: String,
+    pub name: String,
+    pub profile_label: String,
+    pub items: Vec<ChecklistItem>,
+    pub active_id: Option<String>,
+}
+
+/// Non-alert session event for the alert centre log (GLB-06).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionEvent {
+    pub id: String,
+    pub vehicle_id: String,
+    pub time: f64,
+    pub title: String,
+    pub detail: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

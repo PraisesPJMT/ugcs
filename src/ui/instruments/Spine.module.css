@@ -125,3 +125,35 @@
 .factValue {
   color: var(--ugcs-text-primary);
 }
+
+/* Severity tone (alert centre): filled status node, status-coloured detail. */
+.advisory .node,
+.caution .node,
+.warning .node,
+.critical .node {
+  border: 0;
+}
+.advisory .node {
+  background: var(--ugcs-status-advisory-fg);
+}
+.caution .node {
+  background: var(--ugcs-status-caution-fill);
+}
+.warning .node {
+  background: var(--ugcs-status-warning-fill);
+}
+.critical .node {
+  background: var(--ugcs-status-critical-fill);
+}
+.advisory .detail {
+  color: var(--ugcs-status-advisory-fg);
+}
+.caution .detail {
+  color: var(--ugcs-status-caution-fg);
+}
+.warning .detail {
+  color: var(--ugcs-status-warning-fg);
+}
+.critical .detail {
+  color: var(--ugcs-status-critical-fg);
+}

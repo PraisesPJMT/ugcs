@@ -1,0 +1,77 @@
+/* Vehicle switcher popover (GLB-08 v2, Figma 102:17230). */
+.popover {
+  position: absolute;
+  z-index: 20;
+  top: 48px;
+  left: 56px;
+  width: 440px;
+  display: flex;
+  flex-direction: column;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.search {
+  padding: var(--ugcs-space-12) var(--ugcs-space-12) var(--ugcs-space-8);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  height: 57px;
+  padding: 0 var(--ugcs-space-12);
+  border-top: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-icon-primary);
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--ugcs-surface-hover);
+}
+.row:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
+.selected,
+.selected:hover {
+  background: var(--ugcs-accent-subtle);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.name,
+.value {
+  color: var(--ugcs-text-primary);
+}
+.meta {
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.empty {
+  margin: 0;
+  padding: var(--ugcs-space-12);
+  color: var(--ugcs-text-muted);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.confirm {
+  padding: var(--ugcs-space-8) var(--ugcs-space-12);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 45px;
+  padding: 0 var(--ugcs-space-12);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}

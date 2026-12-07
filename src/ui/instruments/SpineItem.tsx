@@ -12,6 +12,8 @@ export interface SpineItemProps {
   detail?: string | undefined;
   /** Active item only: ALT/SPD/HOLD facts. */
   facts?: readonly { label: string; value: string }[] | undefined;
+  /** Alert severity (alert centre, GLB-06): tints the node and detail. */
+  tone?: 'advisory' | 'caution' | 'warning' | 'critical' | undefined;
   first?: boolean | undefined;
   last?: boolean | undefined;
   onSelect?: (() => void) | undefined;
@@ -27,6 +29,7 @@ export function SpineItem({
   title,
   detail,
   facts,
+  tone,
   first,
   last,
   onSelect,
@@ -35,7 +38,13 @@ export function SpineItem({
     <li>
       <button
         type="button"
-        className={cx(styles.item, styles[state], first && styles.first, last && styles.last)}
+        className={cx(
+          styles.item,
+          styles[state],
+          tone && styles[tone],
+          first && styles.first,
+          last && styles.last,
+        )}
         aria-current={state === 'active' ? 'step' : undefined}
         onClick={onSelect}
       >

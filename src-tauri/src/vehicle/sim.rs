@@ -5,8 +5,8 @@ use super::VehicleAdapter;
 use super::geo;
 use super::types::{
     Alert, AlertLevel, Battery, CommandKind, CommandResult, CommandState, Gnss, Home, Link,
-    LinkStateKind, Mission, MissionItem, MissionItemKind, MissionSync, Target, Telemetry,
-    VehicleCategory, VehicleInfo, VehicleProfile, Wind,
+    LinkStateKind, Mission, MissionItem, MissionItemKind, MissionSync, SessionEvent, Target,
+    Telemetry, VehicleCategory, VehicleInfo, VehicleProfile, Wind,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,6 +157,8 @@ impl SimulatedVehicle {
                 source: "Weather".into(),
                 time: 1_796_632_806_000.0,
                 acknowledged: false,
+                summary: Some("Wind exceeds planned limit".into()),
+                detail: Some("9.8 > 8.0 m/s".into()),
             }],
         }
     }
@@ -234,6 +236,27 @@ impl VehicleAdapter for SimulatedVehicle {
 
     fn alerts(&self) -> Vec<Alert> {
         self.alerts.clone()
+    }
+
+    fn events(&self) -> Vec<SessionEvent> {
+        let at = |min: f64| self.clock_ms - min * 60_000.0;
+        let ev = |id: &str, t: f64, title: &str, detail: &str| SessionEvent {
+            id: id.into(),
+            vehicle_id: self.info.id.clone(),
+            time: t,
+            title: title.into(),
+            detail: detail.into(),
+        };
+        vec![
+            ev("upload", at(10.0), "Mission uploaded", "verified"),
+            ev("armed", at(30.0), "Armed", "checklist complete"),
+            ev(
+                "link",
+                at(39.0),
+                "Link established",
+                "UDP 14550 · MAVLink 2",
+            ),
+        ]
     }
 
     fn acknowledge(&mut self, alert_id: &str) {
