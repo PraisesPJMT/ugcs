@@ -136,7 +136,7 @@ export const CONNECTION_DEFAULTS: AppSettings['connection'] = {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   general: {
-    theme: 'light',
+    theme: 'system',
     density: 'compact',
     language: 'en-GB',
     restoreLayout: true,
