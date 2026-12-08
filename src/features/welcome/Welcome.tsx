@@ -4,7 +4,7 @@ import { cx } from '@/ui/cx';
 import { navigate } from '@/app/router';
 import type { LinkInfo, VehicleRecord } from '@/services/types';
 import { useVehiclesStore } from '@/state/vehicles';
-import { useSettingsStore } from '@/state/settings';
+import { useLogo } from '@/services/logo';
 import styles from './Welcome.module.css';
 import { clockNow } from '@/services/clock';
 
@@ -50,7 +50,7 @@ const listening = (links: LinkInfo[]) => {
 export function Welcome({ onStartSimulator }: { onStartSimulator: () => void }) {
   const links = useVehiclesStore((s) => s.links).filter((l) => l.autoConnect);
   const records = useVehiclesStore((s) => s.records);
-  const logo = useSettingsStore((s) => s.settings.general.logo);
+  const logo = useLogo();
   const recent = [...records].sort((a, b) => (b.lastSeen ?? 0) - (a.lastSeen ?? 0)).slice(0, 4);
   const linkOf = (r: VehicleRecord) =>
     useVehiclesStore.getState().links.find((l) => l.id === r.linkId);

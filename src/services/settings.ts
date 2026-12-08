@@ -52,7 +52,7 @@ export interface AppSettings {
     connectSavedLinks: boolean;
     showWelcome: boolean;
     operator: string;
-    /** Operator logo (D-35) as a data URL; null shows the UGCS mark. */
+    /** Operator logo (D-35) as a data URL; null shows the default (`services/logo`). */
     logo: string | null;
   };
   units: {

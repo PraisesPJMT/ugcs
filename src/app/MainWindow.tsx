@@ -30,6 +30,7 @@ import { ArmedStatus, LinkStatus, ModeStatus, VehicleChip } from './shell';
 import { noVehicleSegments, statusSegments } from './segments';
 import { Welcome } from '@/features/welcome/Welcome';
 import { startSimulatorLink } from '@/services/vehicles';
+import { useLogo } from '@/services/logo';
 import { useSettingsStore } from '@/state/settings';
 import { useTelemetryStore } from '@/state/telemetry';
 import { selectSelectedVehicle, useVehiclesStore } from '@/state/vehicles';
@@ -208,7 +209,7 @@ export function MainWindow({
   const listeningLinks = useVehiclesStore((s) => s.links.filter((l) => l.autoConnect).length);
   const noVehicle = loaded && vehicles.length === 0;
   const showWelcome = useSettingsStore((s) => s.settings.general.showWelcome);
-  const logo = useSettingsStore((s) => s.settings.general.logo);
+  const logo = useLogo();
   const welcome = noVehicle && showWelcome && ws === 'operate';
 
   // Alt+F4 / taskbar close: quit, or DLG-08 first while vehicles are armed.

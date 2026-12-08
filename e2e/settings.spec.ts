@@ -114,7 +114,7 @@ test('replacing the logo shows it in the title bar; reset restores UG', async ({
   await expect(page.getByRole('note').filter({ hasText: 'not square' })).toBeHidden();
   await expect(page.getByRole('banner').getByRole('img', { name: 'UGCS' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Logo on dark' })).toBeVisible();
-  await page.getByRole('button', { name: 'Reset to UGCS logo' }).click();
+  await page.getByRole('button', { name: 'Reset to default logo' }).click();
   await expect(page.getByRole('img', { name: 'Logo on dark' })).toBeHidden();
   await expect(page.getByLabel('UGCS').getByText('UG', { exact: true })).toBeVisible();
 });

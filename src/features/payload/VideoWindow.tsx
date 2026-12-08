@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Button, IconButton, StatePanel } from '@/ui/primitives';
 import { LogoSlot, WindowControls } from '@/ui/shell';
+import { useLogo } from '@/services/logo';
 import { cx } from '@/ui/cx';
 import { startDataFlow } from '@/app/dataFlow';
 import { ctrlShift } from '@/app/hotkeys';
@@ -58,13 +59,14 @@ export function VideoWindow({ feedId }: { feedId: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const logo = useLogo();
   // "Survey-01 · 1080p30 · H.265 · RTSP" (the feed codec carries the transport).
   const meta = feed ? [vehicle?.name, feedMeta(feed), feed.codec].filter(Boolean).join(' · ') : '';
 
   return (
     <div className={styles.window}>
       <header className={styles.videoTitle} data-tauri-drag-region>
-        <LogoSlot />
+        <LogoSlot src={logo ?? undefined} />
         <h1 className={cx(styles.videoName, 'ugcs-type-title-section')} data-tauri-drag-region>
           Video — {feed?.name ?? feedId}
         </h1>

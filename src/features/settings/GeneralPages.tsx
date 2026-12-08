@@ -14,6 +14,7 @@ import {
 import { cx } from '@/ui/cx';
 import { playAlertTone } from '@/services/audio';
 import { pickLogoImage } from '@/services/files';
+import { useLogo } from '@/services/logo';
 import { diagnosticsBackend } from '@/services/diagnostics';
 import type { AppSettings } from '@/services/settings';
 import { useSettingsStore } from '@/state/settings';
@@ -63,6 +64,7 @@ function ThemeCard({
 /** General & appearance (SET-01, Figma 55:404). */
 export function GeneralPage() {
   const [g, set] = useSection('general');
+  const logo = useLogo();
   const [logoMsg, setLogoMsg] = useState<{ level: 'info' | 'warning'; text: string } | null>(null);
   return (
     <Page title="General & appearance">
@@ -116,13 +118,13 @@ export function GeneralPage() {
       </Row>
       <Row
         title="Logo"
-        description="Shown in the title bar and splash. SVG or PNG, square, at least 128 px. Test on light and dark."
+        description="Shown in the title bar and splash. SVG, PNG, JPG or WebP; square works best. Test on light and dark."
       >
         <div className={styles.logoRow}>
           {(['light', 'dark'] as const).map((theme) => (
             <span key={theme} className={styles.logoTile} data-theme={theme}>
-              {g.logo ? (
-                <img className={styles.logoImage} src={g.logo} alt={`Logo on ${theme}`} />
+              {logo ? (
+                <img className={styles.logoImage} src={logo} alt={`Logo on ${theme}`} />
               ) : (
                 <span className={cx(styles.logoMark, 'ugcs-type-label-default')}>UG</span>
               )}
@@ -148,7 +150,7 @@ export function GeneralPage() {
                 set({ logo: null });
               }}
             >
-              Reset to UGCS logo
+              Reset to default logo
             </LinkButton>
           </div>
         </div>

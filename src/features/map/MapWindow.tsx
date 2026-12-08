@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, IconButton, StatePanel } from '@/ui/primitives';
 import { LogoSlot, WindowControls } from '@/ui/shell';
+import { useLogo } from '@/services/logo';
 import {
   MapControlGroup,
   MapMarker,
@@ -49,13 +50,14 @@ export function MapWindow() {
   const markers = useMemo(() => (mission ? waypointMarkers(mission) : []), [mission]);
   const camera = !!vehicle?.capabilities.includes('camera');
   const pos: [number, number] | null = t ? [t.lon, t.lat] : null;
+  const logo = useLogo();
   // Initial view only; Follow keeps the vehicle centred afterwards.
   const centre = pos ? lngLatToPx(pos[0], pos[1]) : null;
 
   return (
     <div className={styles.window}>
       <header className={styles.title} data-tauri-drag-region>
-        <LogoSlot />
+        <LogoSlot src={logo ?? undefined} />
         <h1 className={cx(styles.name, 'ugcs-type-title-section')} data-tauri-drag-region>
           Map — {vehicle?.name ?? 'no vehicle'}
         </h1>
