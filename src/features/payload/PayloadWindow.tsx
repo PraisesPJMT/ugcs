@@ -1,3 +1,4 @@
+import { useSettingsStore } from '@/state/settings';
 import { useEffect, useRef, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import { StatePanel, Tabs } from '@/ui/primitives';
@@ -40,6 +41,7 @@ export function PayloadWindow() {
   const camera = usePayloadStore((s) => (vehicle ? s.cameras[vehicle.id] : undefined));
   const allFeeds = usePayloadStore((s) => s.feeds);
   const alerts = useAlertsStore((s) => s.alerts);
+  const logo = useSettingsStore((s) => s.settings.general.logo);
   const controlsWidth = useLayoutStore((s) => s.payloadControlsWidth);
   const videoWindows = useLayoutStore((s) => s.videoWindows);
   const [dragging, setDragging] = useState<number | null>(null);
@@ -105,6 +107,7 @@ export function PayloadWindow() {
   return (
     <div className={styles.window}>
       <TitleBar
+        logoSrc={logo ?? undefined}
         vehicle={
           vehicle ? (
             // The vehicle is chosen in the main window: the chip brings it forward.

@@ -78,6 +78,7 @@ pub fn video_undock(
     .always_on_top(always_on_top)
     .build()
     .map_err(|e| Error::Other(e.to_string()))?;
+    super::windows::fit_to_screen(&window);
 
     let handle = app.clone();
     let id = feed_id.to_owned();

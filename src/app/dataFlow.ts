@@ -84,6 +84,13 @@ export async function startDataFlow(workspace = 'operate'): Promise<void> {
     }
     void refreshRegistry();
     void b.listAlerts().then((a) => useAlertsStore.getState().setAlerts(a));
+    // Feeds belong to vehicles: a simulator started after launch brings its camera.
+    void videoBackend()
+      .listFeeds()
+      .then((f) => usePayloadStore.getState().setFeeds(f));
+    // The first vehicle of the session decides the layout profile.
+    const first = next[0];
+    if (known.size === 0 && first) void useLayoutStore.getState().load(workspace, first.profile);
   });
   useAlertsStore.getState().setAlerts(await b.listAlerts());
   useAlertsStore.getState().setEvents(await b.listEvents());

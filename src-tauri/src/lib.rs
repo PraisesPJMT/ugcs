@@ -65,6 +65,9 @@ pub fn run() {
             app.manage(config::ConfigService::default());
             app.manage(diagnostics::DiagnosticsService::default());
             app.manage(plugins::PluginsService::default());
+            for w in app.webview_windows().values() {
+                commands::windows::fit_to_screen(w);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

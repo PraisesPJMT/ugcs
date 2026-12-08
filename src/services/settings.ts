@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { isTauri } from './window';
 
 /** Alert level audio (SET-03). Critical sound can only be turned off with confirmation. */
@@ -51,6 +52,8 @@ export interface AppSettings {
     connectSavedLinks: boolean;
     showWelcome: boolean;
     operator: string;
+    /** Operator logo (D-35) as a data URL; null shows the UGCS mark. */
+    logo: string | null;
   };
   units: {
     preset: 'metric' | 'imperial' | 'nautical' | 'custom';
@@ -141,6 +144,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     connectSavedLinks: true,
     showWelcome: true,
     operator: 'Local operator',
+    logo: null,
   },
   units: {
     preset: 'metric',
@@ -287,6 +291,8 @@ export function mergeSettings(saved: Partial<AppSettings> | null): AppSettings {
 export interface SettingsBackend {
   load(): Promise<AppSettings>;
   save(s: AppSettings): Promise<void>;
+  /** Another window saved settings (the JSON it saved). */
+  onChanged(cb: (json: string) => void): Promise<() => void>;
 }
 
 const tauriSettings: SettingsBackend = {
@@ -295,6 +301,7 @@ const tauriSettings: SettingsBackend = {
     return mergeSettings(json ? (JSON.parse(json) as Partial<AppSettings>) : null);
   },
   save: (s) => invoke('settings_set', { json: JSON.stringify(s) }),
+  onChanged: (cb) => listen<string>('settings-changed', (e) => cb(e.payload)),
 };
 
 /** Web build: one session only (no localStorage: windows share state via Rust). */
@@ -306,6 +313,7 @@ function webSettings(): SettingsBackend {
       saved = s;
       return Promise.resolve();
     },
+    onChanged: () => Promise.resolve(() => undefined),
   };
 }
 

@@ -286,3 +286,8 @@
 .useMaps {
   background: var(--ugcs-data-series-4);
 }
+.logoImage {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}

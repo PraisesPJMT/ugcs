@@ -17,9 +17,12 @@ pub fn settings_get(db: State<'_, Storage>) -> Result<Option<String>> {
 }
 
 #[tauri::command]
-pub fn settings_set(db: State<'_, Storage>, json: String) -> Result<()> {
+pub fn settings_set(app: AppHandle, db: State<'_, Storage>, json: String) -> Result<()> {
     serde_json::from_str::<Value>(&json).map_err(|e| Error::Other(e.to_string()))?;
-    db.settings_save(&json)
+    db.settings_save(&json)?;
+    // Other windows (payload, map, video) pick the change up.
+    let _ = app.emit("settings-changed", json);
+    Ok(())
 }
 
 /// Version and platform of this build; codecs, storage and controllers from

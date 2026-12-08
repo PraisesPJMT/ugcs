@@ -208,6 +208,7 @@ export function MainWindow({
   const listeningLinks = useVehiclesStore((s) => s.links.filter((l) => l.autoConnect).length);
   const noVehicle = loaded && vehicles.length === 0;
   const showWelcome = useSettingsStore((s) => s.settings.general.showWelcome);
+  const logo = useSettingsStore((s) => s.settings.general.logo);
   const welcome = noVehicle && showWelcome && ws === 'operate';
 
   // Alt+F4 / taskbar close: quit, or DLG-08 first while vehicles are armed.
@@ -303,6 +304,7 @@ export function MainWindow({
   return (
     <div className={styles.window}>
       <TitleBar
+        logoSrc={logo ?? undefined}
         vehicle={
           noVehicle ? (
             <VehicleSelector

@@ -90,3 +90,26 @@ test('reset all layouts asks for confirmation', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Reset layouts' }).click();
   await expect(dialog).toBeHidden();
 });
+
+const svg = (w: number, h: number) =>
+  Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#0a7"/></svg>`,
+  );
+
+test('replacing the logo shows it in the title bar; reset restores UG', async ({ page }) => {
+  await page.goto('/#/settings');
+  const pick = async (name: string, buffer: Buffer) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Replace logo…' }).click();
+    await (await chooser).setFiles({ name, mimeType: 'image/svg+xml', buffer });
+  };
+  await pick('wide.svg', svg(256, 128));
+  await expect(page.getByRole('alert').filter({ hasText: 'must be square' })).toBeVisible();
+  await pick('logo.svg', svg(256, 256));
+  await expect(page.getByRole('alert').filter({ hasText: 'must be square' })).toBeHidden();
+  await expect(page.getByRole('banner').getByRole('img', { name: 'UGCS' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Logo on dark' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reset to UGCS logo' }).click();
+  await expect(page.getByRole('img', { name: 'Logo on dark' })).toBeHidden();
+  await expect(page.getByLabel('UGCS').getByText('UG', { exact: true })).toBeVisible();
+});

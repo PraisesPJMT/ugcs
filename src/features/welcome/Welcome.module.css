@@ -91,3 +91,9 @@
   min-width: 0;
   white-space: nowrap;
 }
+.logoImage {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: contain;
+}

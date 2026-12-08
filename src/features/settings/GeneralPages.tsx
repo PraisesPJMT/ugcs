@@ -10,10 +10,10 @@ import {
   StatusBadge,
   TextField,
   Toggle,
-  Tooltip,
 } from '@/ui/primitives';
 import { cx } from '@/ui/cx';
 import { playAlertTone } from '@/services/audio';
+import { pickLogoImage } from '@/services/files';
 import { diagnosticsBackend } from '@/services/diagnostics';
 import type { AppSettings } from '@/services/settings';
 import { useSettingsStore } from '@/state/settings';
@@ -63,6 +63,7 @@ function ThemeCard({
 /** General & appearance (SET-01, Figma 55:404). */
 export function GeneralPage() {
   const [g, set] = useSection('general');
+  const [logoError, setLogoError] = useState<string | null>(null);
   return (
     <Page title="General & appearance">
       <Row title="Theme" description="Dark is recommended for field operations and low light.">
@@ -118,19 +119,40 @@ export function GeneralPage() {
         description="Shown in the title bar and splash. SVG or PNG, square, at least 128 px. Test on light and dark."
       >
         <div className={styles.logoRow}>
-          <span className={styles.logoTile} data-theme="light">
-            <span className={cx(styles.logoMark, 'ugcs-type-label-default')}>UG</span>
-          </span>
-          <span className={styles.logoTile} data-theme="dark">
-            <span className={cx(styles.logoMark, 'ugcs-type-label-default')}>UG</span>
-          </span>
+          {(['light', 'dark'] as const).map((theme) => (
+            <span key={theme} className={styles.logoTile} data-theme={theme}>
+              {g.logo ? (
+                <img className={styles.logoImage} src={g.logo} alt={`Logo on ${theme}`} />
+              ) : (
+                <span className={cx(styles.logoMark, 'ugcs-type-label-default')}>UG</span>
+              )}
+            </span>
+          ))}
           <div className={styles.stack}>
-            <Tooltip label="Choosing a file is not available yet">
-              <Button disabled>Replace logo…</Button>
-            </Tooltip>
-            <LinkButton disabled>Reset to UGCS logo</LinkButton>
+            <Button
+              onClick={() =>
+                void pickLogoImage().then((r) => {
+                  if (!r) return;
+                  if ('error' in r) return setLogoError(r.error);
+                  setLogoError(null);
+                  set({ logo: r.dataUrl });
+                })
+              }
+            >
+              Replace logo…
+            </Button>
+            <LinkButton
+              disabled={!g.logo}
+              onClick={() => {
+                setLogoError(null);
+                set({ logo: null });
+              }}
+            >
+              Reset to UGCS logo
+            </LinkButton>
           </div>
         </div>
+        {logoError && <InlineMessage level="warning">{logoError}</InlineMessage>}
       </Row>
       <Row title="Start-up">
         <Switches

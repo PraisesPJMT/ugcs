@@ -1,4 +1,4 @@
-import { settingsBackend, type AppSettings } from '@/services/settings';
+import { mergeSettings, settingsBackend, type AppSettings } from '@/services/settings';
 import { useSettingsStore } from '@/state/settings';
 import { applyDensity, applyTheme } from '@/ui/tokens/theme';
 
@@ -30,10 +30,25 @@ export async function startSettings(): Promise<void> {
   useSettingsStore.getState().replace(s);
   applyAppearance(s.general);
   let timer: number | undefined;
+  // JSON last saved or received: an echo of it is not a change.
+  let last = JSON.stringify(s);
+  let remote = false;
   useSettingsStore.subscribe((now, before) => {
     if (now.settings === before.settings) return;
     if (now.settings.general !== before.settings.general) applyAppearance(now.settings.general);
+    if (remote) return;
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => void settingsBackend().save(now.settings), SAVE_DELAY_MS);
+    timer = window.setTimeout(() => {
+      last = JSON.stringify(now.settings);
+      void settingsBackend().save(now.settings);
+    }, SAVE_DELAY_MS);
+  });
+  // Every window follows changes saved in another (logo, theme, units…).
+  await settingsBackend().onChanged((json) => {
+    if (json === last) return;
+    last = json;
+    remote = true;
+    useSettingsStore.getState().replace(mergeSettings(JSON.parse(json) as Partial<AppSettings>));
+    remote = false;
   });
 }
