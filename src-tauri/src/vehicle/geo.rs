@@ -1,11 +1,13 @@
-//! Geodesy helpers and the design-pixel frame of the simulated operating area
-//! (mirrors `src/ui/map/projection.ts`): 2 m/px, design (1236, 542) at
-//! 51.50721° N, 0.12758° W.
+//! Geodesy helpers and the design-pixel frame of the simulated operating area:
+//! 2 m/px, the simulator's home (design (1236, 542)) at the Air Force Institute
+//! of Technology, Kaduna — 10.60990° N, 7.44748° E (OpenStreetMap). The web
+//! build's scenario keeps the Figma reference area (`src/ui/map/projection.ts`)
+//! so its screenshots match the drawn basemap; only the frame's origin differs.
 
 use std::f64::consts::PI;
 
 const R: f64 = 6_378_137.0;
-const ANCHOR: (f64, f64, f64, f64) = (1236.0, 542.0, 51.507_21, -0.127_58);
+const ANCHOR: (f64, f64, f64, f64) = (1236.0, 542.0, 10.609_90, 7.447_48);
 const METRES_PER_PX: f64 = 2.0;
 const TILE: f64 = 512.0;
 
@@ -73,8 +75,8 @@ mod tests {
     #[test]
     fn anchor_round_trips() {
         let (lon, lat) = px(1236.0, 542.0);
-        assert!((lat - 51.507_21).abs() < 1e-9);
-        assert!((lon + 0.127_58).abs() < 1e-9);
+        assert!((lat - 10.609_90).abs() < 1e-9);
+        assert!((lon - 7.447_48).abs() < 1e-9);
     }
 
     #[test]

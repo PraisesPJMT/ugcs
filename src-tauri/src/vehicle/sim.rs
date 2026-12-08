@@ -377,7 +377,7 @@ impl VehicleAdapter for SimulatedVehicle {
             mode_short: phase_mode.1.into(),
             lat: self.pos.1,
             lon: self.pos.0,
-            alt_amsl: self.alt - 12.0,
+            alt_amsl: crate::plan::HOME_AMSL + self.alt,
             alt_rel: Some(self.alt + (t * 0.3).sin() * 0.4),
             depth: None,
             heading: self.heading,

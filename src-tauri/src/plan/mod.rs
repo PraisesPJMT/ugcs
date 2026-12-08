@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use crate::vehicle::geo;
 use crate::vehicle::types::{Mission, MissionItem, MissionItemKind, VehicleCategory, VehicleInfo};
 
-/// Launch point elevation of the simulated field, m AMSL.
-pub const HOME_AMSL: f64 = 46.0;
+/// Launch point elevation of the simulated field (AFIT Kaduna), m AMSL.
+pub const HOME_AMSL: f64 = 615.0;
 const CLIMB_MS: f64 = 2.5;
 const DESCENT_MS: f64 = 1.0;
 const CRUISE: f64 = 12.0;
@@ -450,7 +450,7 @@ mod tests {
         let (info, m) = survey();
         let d = simulated_draft(&info.id, &m, 1.0);
         let json = serde_json::to_string(&d).unwrap();
-        assert!(json.contains("\"homeAmsl\":46"));
+        assert!(json.contains("\"homeAmsl\":615"));
         assert!(json.contains("\"holdS\":30"));
         let back: MissionDraft = serde_json::from_str(&json).unwrap();
         assert_eq!(back, d);

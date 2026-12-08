@@ -224,7 +224,7 @@ impl CameraState {
             clips: 2,
             log: vec![
                 ev("clip-01", 25.5, "Clip 01 · 4K30", "2:41 · 1.8 GB"),
-                ev("still-0141", 19.5, "Still 0141", "WP 6 · 51.5071 N"),
+                ev("still-0141", 19.5, "Still 0141", "WP 6 · 10.6100 N"),
                 ev("still-0142", 13.5, "Still 0142", "WP 7 · auto 25 m"),
             ],
             next_auto_still: Some("in 18 m · WP 8".into()),

@@ -51,50 +51,89 @@ export function pickTextFile(accept: string): Promise<{ name: string; text: stri
   });
 }
 
-/** A logo the operator picked, or why it cannot be used. */
-export type PickedImage = { dataUrl: string } | { error: string } | null;
+/** A logo the operator picked (with an advisory note), or why it cannot be used. */
+export type PickedImage = { dataUrl: string; note?: string } | { error: string } | null;
 
-const MAX_LOGO_BYTES = 1024 * 1024;
+const MAX_SVG_BYTES = 1024 * 1024;
+const MAX_RASTER_BYTES = 25 * 1024 * 1024;
+/** Raster logos are stored at most this size (the title bar shows 28 px). */
+const LOGO_PX = 256;
+
+const readDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read'));
+    reader.onload = () => resolve(String(reader.result));
+    reader.readAsDataURL(file);
+  });
+
+const decode = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('decode'));
+    img.src = src;
+  });
+
+/** Scales a raster image down to fit LOGO_PX (keeps proportions) as PNG. */
+function shrink(img: HTMLImageElement): string | null {
+  const k = Math.min(1, LOGO_PX / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/png');
+}
 
 /**
- * Asks for a logo image (SVG or PNG), checks it is square and at least
- * 128 px, and returns it as a data URL (stored with the settings, so every
- * window and the next launch show it). Resolves null when cancelled.
+ * Asks for a logo image (SVG, PNG, JPG or WebP) and returns it as a data URL
+ * stored with the settings, so every window and the next launch show it.
+ * Raster images are scaled to 256 px; logos that are not square or are small
+ * are still used, with a note (they are fitted into the square slot).
+ * Resolves null when cancelled.
  */
-export function pickLogoImage(): Promise<PickedImage> {
-  return new Promise((resolve) => {
+export async function pickLogoImage(): Promise<PickedImage> {
+  const file = await new Promise<File | null>((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/svg+xml,image/png,.svg,.png';
-    input.addEventListener('cancel', () => resolve(null));
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return resolve(null);
-      const svg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
-      if (!svg && file.type !== 'image/png' && !file.name.toLowerCase().endsWith('.png'))
-        return resolve({ error: 'Choose an SVG or PNG file.' });
-      if (file.size > MAX_LOGO_BYTES) return resolve({ error: 'The file is larger than 1 MB.' });
-      const reader = new FileReader();
-      reader.onerror = () => resolve({ error: 'The file could not be read.' });
-      reader.onload = () => {
-        const raw = String(reader.result);
-        // Some SVG files have no type set: label them so the image decodes.
-        const dataUrl = svg ? raw.replace(/^data:[^;,]*/, 'data:image/svg+xml') : raw;
-        const img = new Image();
-        img.onerror = () => resolve({ error: 'The image could not be opened.' });
-        img.onload = () => {
-          const { naturalWidth: w, naturalHeight: h } = img;
-          // SVGs scale; only their proportions matter (0 = no intrinsic size).
-          if (w && h && Math.abs(w - h) > Math.max(w, h) * 0.02)
-            return resolve({ error: `The logo must be square (this one is ${w} × ${h} px).` });
-          if (!svg && w < 128)
-            return resolve({ error: `The logo must be at least 128 px (this one is ${w} px).` });
-          resolve({ dataUrl });
-        };
-        img.src = dataUrl;
-      };
-      reader.readAsDataURL(file);
+    input.accept = 'image/svg+xml,image/png,image/jpeg,image/webp,.svg,.png,.jpg,.jpeg,.webp';
+    // In the document while choosing: WebKit (Linux, macOS) is more reliable then.
+    input.style.display = 'none';
+    document.body.appendChild(input);
+    const done = (f: File | null) => {
+      input.remove();
+      resolve(f);
     };
+    input.addEventListener('change', () => done(input.files?.[0] ?? null));
+    input.addEventListener('cancel', () => done(null));
     input.click();
   });
+  if (!file) return null;
+  const name = file.name.toLowerCase();
+  const svg = file.type === 'image/svg+xml' || name.endsWith('.svg');
+  const raster = /^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/.test(name);
+  if (!svg && !raster) return { error: 'Choose an SVG, PNG, JPG or WebP image.' };
+  if (file.size > (svg ? MAX_SVG_BYTES : MAX_RASTER_BYTES))
+    return { error: `The file is larger than ${svg ? '1' : '25'} MB.` };
+  let raw: string;
+  let img: HTMLImageElement;
+  try {
+    raw = await readDataUrl(file);
+    // Files without a type still decode once labelled.
+    if (svg) raw = raw.replace(/^data:[^;,]*/, 'data:image/svg+xml');
+    img = await decode(raw);
+  } catch {
+    return { error: 'The image could not be opened. Try exporting it again as PNG.' };
+  }
+  const { naturalWidth: w, naturalHeight: h } = img;
+  const notes: string[] = [];
+  if (w && h && Math.abs(w - h) > Math.max(w, h) * 0.02)
+    notes.push(`It is ${w} × ${h} px, not square, so it is fitted into the square slot.`);
+  if (!svg && Math.max(w, h) < 128)
+    notes.push(`At ${w} px it may look soft; 128 px or more is best.`);
+  const dataUrl = svg ? raw : shrink(img);
+  if (!dataUrl) return { error: 'The image could not be prepared.' };
+  return notes.length ? { dataUrl, note: notes.join(' ') } : { dataUrl };
 }

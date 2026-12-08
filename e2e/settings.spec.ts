@@ -101,12 +101,17 @@ test('replacing the logo shows it in the title bar; reset restores UG', async ({
   const pick = async (name: string, buffer: Buffer) => {
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Replace logo…' }).click();
-    await (await chooser).setFiles({ name, mimeType: 'image/svg+xml', buffer });
+    const mimeType = name.endsWith('.svg') ? 'image/svg+xml' : 'text/plain';
+    await (await chooser).setFiles({ name, mimeType, buffer });
   };
+  await pick('notes.txt', Buffer.from('not an image'));
+  await expect(page.getByRole('alert').filter({ hasText: 'Choose an SVG, PNG' })).toBeVisible();
+  // Not square: still used, fitted into the slot, with a note.
   await pick('wide.svg', svg(256, 128));
-  await expect(page.getByRole('alert').filter({ hasText: 'must be square' })).toBeVisible();
+  await expect(page.getByRole('note').filter({ hasText: 'not square' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Logo on dark' })).toBeVisible();
   await pick('logo.svg', svg(256, 256));
-  await expect(page.getByRole('alert').filter({ hasText: 'must be square' })).toBeHidden();
+  await expect(page.getByRole('note').filter({ hasText: 'not square' })).toBeHidden();
   await expect(page.getByRole('banner').getByRole('img', { name: 'UGCS' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Logo on dark' })).toBeVisible();
   await page.getByRole('button', { name: 'Reset to UGCS logo' }).click();

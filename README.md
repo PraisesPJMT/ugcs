@@ -29,6 +29,21 @@ Vehicles appear as soon as they are heard; modes, commands, missions
 (download and upload) and parameters go to the autopilot. Compass and
 accelerometer calibration are still only available for the simulator.
 
+### Simulating at AFIT Kaduna
+
+The built-in simulator flies from the Air Force Institute of Technology,
+Kaduna (10.60990° N, 7.44748° E, field elevation about 615 m).
+
+To start ArduPilot SITL there too, give it the same location, then enable the
+TCP 5760 link (or let SITL's MAVProxy output reach UDP 14550):
+
+```sh
+sim_vehicle.py -v ArduCopter --custom-location=10.60990,7.44748,615,0
+```
+
+Or add `AFIT=10.60990,7.44748,615,0` to `~/.config/ardupilot/locations.txt`
+and run `sim_vehicle.py -v ArduCopter -L AFIT`.
+
 ### Map
 
 The live map uses OpenFreeMap vector tiles (OpenStreetMap data), cached on

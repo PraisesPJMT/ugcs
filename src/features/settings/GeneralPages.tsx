@@ -63,7 +63,7 @@ function ThemeCard({
 /** General & appearance (SET-01, Figma 55:404). */
 export function GeneralPage() {
   const [g, set] = useSection('general');
-  const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoMsg, setLogoMsg] = useState<{ level: 'info' | 'warning'; text: string } | null>(null);
   return (
     <Page title="General & appearance">
       <Row title="Theme" description="Dark is recommended for field operations and low light.">
@@ -133,8 +133,8 @@ export function GeneralPage() {
               onClick={() =>
                 void pickLogoImage().then((r) => {
                   if (!r) return;
-                  if ('error' in r) return setLogoError(r.error);
-                  setLogoError(null);
+                  if ('error' in r) return setLogoMsg({ level: 'warning', text: r.error });
+                  setLogoMsg(r.note ? { level: 'info', text: r.note } : null);
                   set({ logo: r.dataUrl });
                 })
               }
@@ -144,7 +144,7 @@ export function GeneralPage() {
             <LinkButton
               disabled={!g.logo}
               onClick={() => {
-                setLogoError(null);
+                setLogoMsg(null);
                 set({ logo: null });
               }}
             >
@@ -152,7 +152,7 @@ export function GeneralPage() {
             </LinkButton>
           </div>
         </div>
-        {logoError && <InlineMessage level="warning">{logoError}</InlineMessage>}
+        {logoMsg && <InlineMessage level={logoMsg.level}>{logoMsg.text}</InlineMessage>}
       </Row>
       <Row title="Start-up">
         <Switches

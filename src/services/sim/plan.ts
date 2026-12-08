@@ -1,4 +1,5 @@
-import { distanceM, lngLatToPx, pxToLngLat } from '@/ui/map/projection';
+import { ANCHOR, METRES_PER_PX, distanceM, lngLatToPx, pxToLngLat } from '@/ui/map/projection';
+import { isTauri } from '@/services/window';
 import type {
   LibraryEntry,
   Mission,
@@ -18,22 +19,39 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Launch point elevation of the simulated field, m AMSL. */
 export const HOME_AMSL = 46;
 
+/**
+ * The desktop simulator flies from AFIT Kaduna (`src-tauri/src/vehicle/geo.rs`,
+ * `plan::HOME_AMSL`); the web scenario keeps the Figma reference area so its
+ * screenshots match. The terrain model is laid out around whichever is in use.
+ */
+const DESKTOP_HOME = { lon: 7.44748, lat: 10.6099, amsl: 615 } as const;
+const fieldAmsl = () => (isTauri() ? DESKTOP_HOME.amsl : HOME_AMSL);
+
+/** Operate-map px of a point in the simulated field. */
+function fieldPx(lon: number, lat: number): [number, number] {
+  if (!isTauri()) return lngLatToPx(lon, lat);
+  const k = Math.PI / 180;
+  const R = 6378137;
+  const dx = (lon - DESKTOP_HOME.lon) * k * Math.cos(DESKTOP_HOME.lat * k) * R;
+  const dy = (lat - DESKTOP_HOME.lat) * k * R;
+  return [ANCHOR.x + dx / METRES_PER_PX, ANCHOR.y - dy / METRES_PER_PX];
+}
+
 /** Item 9 of the survey (Operate map px) sits on the field's hill. */
 const HILL_PX: [number, number] = [1020, 120];
-/** Terrain AMSL at the hill top: item 9 at 45 m rel clears it by 8 m. */
-const HILL_TOP_AMSL = 83;
+/** Hill top above the launch point: item 9 at 45 m rel clears it by 8 m. */
+const HILL_TOP_REL = 37;
 const HILL_SIGMA_PX = 90;
 
 const undulation = (x: number, y: number) =>
-  HOME_AMSL + 6 * Math.sin(x / 130) * Math.cos(y / 170) + 3 * Math.sin((x + y) / 310);
-
-const HILL_AMPLITUDE = HILL_TOP_AMSL - undulation(...HILL_PX);
+  fieldAmsl() + 6 * Math.sin(x / 130) * Math.cos(y / 170) + 3 * Math.sin((x + y) / 310);
 
 /** Terrain elevation, m AMSL (deterministic; replaces the SRTM tile set). */
 export function terrainAmsl(lon: number, lat: number): number {
-  const [x, y] = lngLatToPx(lon, lat);
+  const [x, y] = fieldPx(lon, lat);
   const d2 = (x - HILL_PX[0]) ** 2 + (y - HILL_PX[1]) ** 2;
-  return undulation(x, y) + HILL_AMPLITUDE * Math.exp(-d2 / (2 * HILL_SIGMA_PX ** 2));
+  const amplitude = fieldAmsl() + HILL_TOP_REL - undulation(...HILL_PX);
+  return undulation(x, y) + amplitude * Math.exp(-d2 / (2 * HILL_SIGMA_PX ** 2));
 }
 
 const at = (x: number, y: number): [number, number] => pxToLngLat(x, y);
