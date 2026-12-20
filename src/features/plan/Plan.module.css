@@ -1,0 +1,254 @@
+/* Plan workspace (MIS-01 v2, Figma 78:3395). */
+.plan {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: var(--ugcs-surface-canvas);
+}
+.empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
+.grow {
+  flex: 1;
+}
+
+/* Header: name · summary · not-uploaded badge · Open… · Save. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  height: 45px;
+  padding: 0 var(--ugcs-space-16);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  background: var(--ugcs-surface-primary);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.title {
+  margin: 0;
+  white-space: nowrap;
+}
+.accentGhost {
+  color: var(--ugcs-accent-solid);
+}
+
+.regions {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.mapArea {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.map {
+  position: absolute;
+  inset: 0;
+}
+.placing :global(.maplibregl-canvas) {
+  cursor: crosshair;
+}
+.overlay {
+  position: absolute;
+  z-index: 1;
+}
+.vitals {
+  left: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+  width: 232px;
+}
+.tools {
+  left: 264px;
+  top: var(--ugcs-space-16);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ugcs-space-8);
+}
+.hint {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 var(--ugcs-space-12);
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.controls {
+  right: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+}
+/* Scale and coordinates sit just above the elevation dock (16 + 154 + 8). */
+.scale {
+  right: var(--ugcs-space-16);
+  bottom: 206px;
+}
+.coords {
+  right: var(--ugcs-space-16);
+  bottom: 178px;
+}
+.marker {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.marker:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+}
+.selectionRing {
+  display: block;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--ugcs-accent-solid);
+}
+
+/* Floating item editor (MIS-03 v2): left of the map control group. */
+.editorSlot {
+  right: 62px;
+  top: var(--ugcs-space-16);
+  width: 379px;
+}
+.editor {
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.editorHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: 28px;
+  padding: 0 var(--ugcs-space-4) 0 var(--ugcs-space-8);
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.editorBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-8);
+}
+.pair {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-8);
+}
+.pair > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Elevation profile dock (MIS-10 v2). */
+.profileDock {
+  left: var(--ugcs-space-16);
+  right: var(--ugcs-space-16);
+  bottom: var(--ugcs-space-16);
+  height: 154px;
+}
+.profile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  height: 28px;
+  padding: 0 var(--ugcs-space-12);
+  white-space: nowrap;
+}
+.plot {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.plot svg {
+  display: block;
+}
+.terrain {
+  fill: var(--ugcs-border-strong);
+}
+.planned {
+  fill: none;
+  stroke: var(--ugcs-text-primary);
+  stroke-width: 1.5;
+}
+.warnMarker {
+  stroke: var(--ugcs-status-warning-fg);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* Mission spine (MIS-02 v2). */
+.spinePanel {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  flex-shrink: 0;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+}
+.spineHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-16) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.spineTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  min-height: 20px;
+}
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ugcs-space-8);
+}
+.spineScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ugcs-space-4) 0 var(--ugcs-space-4) var(--ugcs-space-16);
+}
+.spineActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.spineActions > * {
+  flex: 1;
+}
+
+/* Upload dialog (MIS-04 v2). */
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+}
+.dialogBody p {
+  margin: 0;
+}

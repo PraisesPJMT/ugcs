@@ -1,0 +1,61 @@
+/* Alert centre side sheet (GLB-06 v2, Figma 102:16839): 400 px over the map's right edge. */
+.sheet {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  border-top: 0;
+  border-bottom: 0;
+}
+.sheet:focus {
+  outline: none;
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  padding: var(--ugcs-space-16) var(--ugcs-space-16) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.vehicle {
+  margin: 0;
+  color: var(--ugcs-text-primary);
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--ugcs-space-8);
+}
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-left: var(--ugcs-space-16);
+}
+.empty {
+  margin: 0;
+  padding: var(--ugcs-space-16) 0;
+  color: var(--ugcs-text-muted);
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}

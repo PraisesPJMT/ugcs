@@ -1,0 +1,231 @@
+/* OPS-03 map and Map/* elements (Figma 1:207). */
+.map {
+  position: relative;
+  overflow: hidden;
+  background: var(--ugcs-map-land);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+.canvas :global(.maplibregl-canvas):focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
+
+/* Marker glyphs: SVG with token fills. */
+.svg {
+  display: block;
+  overflow: visible;
+}
+.plate {
+  fill: var(--ugcs-overlay-plate);
+}
+.plateStroke {
+  stroke: var(--ugcs-overlay-plate);
+}
+.wpRing {
+  fill: var(--ugcs-surface-primary);
+  stroke: var(--ugcs-map-path-planned);
+  stroke-width: 2;
+}
+.wpText {
+  fill: var(--ugcs-map-path-planned);
+  font-family: var(--ugcs-font-mono);
+  font-weight: 600;
+  font-size: 11px;
+}
+.completed .wpRing {
+  stroke: var(--ugcs-map-path-completed);
+}
+.completed .wpText {
+  fill: var(--ugcs-map-path-completed);
+}
+.target .wpRing {
+  fill: var(--ugcs-nav-target);
+  stroke: var(--ugcs-nav-target);
+}
+.target .wpText {
+  fill: var(--ugcs-overlay-text);
+}
+.roi .wpRing {
+  stroke: var(--ugcs-nav-target);
+}
+.roi .wpText {
+  fill: var(--ugcs-nav-target);
+}
+.loiter {
+  fill: none;
+  stroke: var(--ugcs-map-path-planned);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.home {
+  fill: var(--ugcs-surface-primary);
+  stroke: var(--ugcs-map-home);
+  stroke-width: 1.5;
+}
+.operatorDot {
+  fill: var(--ugcs-map-home);
+}
+.homeIcon {
+  fill: none;
+  stroke: var(--ugcs-map-home);
+  stroke-width: 1.5;
+}
+.rally {
+  fill: var(--ugcs-surface-primary);
+  stroke: var(--ugcs-map-rally);
+  stroke-width: 2;
+}
+.rallyIcon {
+  fill: none;
+  stroke: var(--ugcs-map-rally);
+  stroke-width: 1.5;
+}
+.fenceVertex {
+  fill: var(--ugcs-surface-primary);
+  stroke: var(--ugcs-map-geofence);
+  stroke-width: 2;
+}
+.fenceVertexSelected {
+  fill: var(--ugcs-map-geofence);
+  stroke: var(--ugcs-map-geofence);
+  stroke-width: 2;
+}
+.wpButton {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Vehicle marker (14:30): glyph 40 × 40 + label plate. */
+.vehicle {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+.vehicleGlyph {
+  position: absolute;
+  inset: 0;
+}
+.chevronHalo {
+  fill: var(--ugcs-overlay-plate);
+  stroke: var(--ugcs-overlay-plate);
+  stroke-width: 5;
+  stroke-linejoin: miter;
+}
+.chevron {
+  fill: var(--ugcs-map-path-planned);
+  stroke: var(--ugcs-map-path-planned);
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
+}
+.selected .chevron {
+  fill: var(--ugcs-accent-solid);
+  stroke: var(--ugcs-accent-solid);
+}
+.selectedRing {
+  fill: none;
+  stroke: var(--ugcs-accent-solid);
+  stroke-width: 2;
+}
+.stale .chevron {
+  fill: var(--ugcs-status-unknown);
+  stroke: var(--ugcs-status-unknown);
+  stroke-dasharray: 3 2;
+}
+.lost .chevron {
+  fill: var(--ugcs-surface-primary);
+  stroke: var(--ugcs-status-warning-fg);
+}
+.lostRing {
+  fill: none;
+  stroke: var(--ugcs-status-warning-fg);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.vehicleLabel {
+  position: absolute;
+  left: 48px;
+  top: 14px;
+  padding: 0 var(--ugcs-space-4);
+  background: var(--ugcs-overlay-plate);
+  color: var(--ugcs-overlay-text);
+  white-space: nowrap;
+}
+
+/* Camera footprint apex. */
+.footDot {
+  fill: var(--ugcs-nav-target);
+}
+
+/* HTML overlays on the map */
+.overlayPlate {
+  background: var(--ugcs-overlay-plate);
+  color: var(--ugcs-overlay-text);
+}
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  width: 34px;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.control {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+  background: var(--ugcs-surface-primary);
+  color: var(--ugcs-icon-primary);
+  cursor: pointer;
+}
+.control:last-child {
+  border-bottom: 0;
+}
+.control:hover {
+  background: var(--ugcs-surface-hover);
+}
+.control:active {
+  background: var(--ugcs-surface-pressed);
+}
+.control:focus-visible {
+  outline-offset: -2px;
+}
+.scaleBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  padding: var(--ugcs-space-4);
+}
+.scaleTrack {
+  height: 4px;
+  border: 1px solid var(--ugcs-overlay-text);
+  border-top: 0;
+}
+.coords {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-4) var(--ugcs-space-8);
+  white-space: nowrap;
+}
+.attribution {
+  padding: var(--ugcs-space-4);
+  white-space: nowrap;
+}
+
+/* Live basemap credit (OpenFreeMap / OpenMapTiles / OpenStreetMap). */
+.liveAttribution {
+  position: absolute;
+  right: var(--ugcs-space-8);
+  bottom: var(--ugcs-space-8);
+  pointer-events: none;
+}

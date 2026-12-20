@@ -1,0 +1,10 @@
+node_modules
+dist
+*.local
+.vite
+src-tauri/target
+src-tauri/gen/schemas
+playwright-report
+test-results
+.DS_Store
+node_modules

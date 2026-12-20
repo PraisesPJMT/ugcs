@@ -1,0 +1,193 @@
+/* Operate v2 cluster instruments (Figma 62:437). Native sizes; scaled by the PFD via transform. */
+
+.ring {
+  position: relative;
+  width: 232px;
+  height: 232px;
+  flex-shrink: 0;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.bezel {
+  fill: var(--ugcs-surface-subtle);
+  stroke: var(--ugcs-border-strong);
+  stroke-width: 1;
+}
+.ticks {
+  fill: none;
+  stroke: var(--ugcs-instrument-scale);
+  stroke-width: 1.5;
+}
+.cardinal {
+  fill: var(--ugcs-text-primary);
+}
+.number {
+  fill: var(--ugcs-text-muted);
+}
+.bug {
+  fill: none;
+  stroke: var(--ugcs-nav-target);
+  stroke-width: 3;
+}
+.sky {
+  fill: var(--ugcs-instrument-sky);
+}
+.ground {
+  fill: var(--ugcs-instrument-ground);
+}
+.horizonFill {
+  fill: var(--ugcs-instrument-horizon);
+}
+.horizonStroke {
+  fill: none;
+  stroke: var(--ugcs-instrument-horizon);
+  stroke-width: 1.5;
+}
+.pitchLabel {
+  fill: var(--ugcs-instrument-horizon);
+}
+.pointerStroke {
+  fill: none;
+  stroke: var(--ugcs-instrument-pointer);
+  stroke-width: 2;
+}
+.aircraftHalo {
+  fill: none;
+  stroke: var(--ugcs-instrument-pointer-halo);
+  stroke-width: 6;
+}
+.aircraft {
+  fill: none;
+  stroke: var(--ugcs-instrument-pointer);
+  stroke-width: 3;
+}
+.boresight {
+  fill: var(--ugcs-instrument-pointer);
+}
+.card {
+  fill: var(--ugcs-surface-primary);
+  stroke: var(--ugcs-border-hairline);
+  stroke-width: 1;
+}
+.cardAxes {
+  fill: none;
+  stroke: var(--ugcs-border-hairline);
+  stroke-width: 1;
+}
+.cog {
+  fill: none;
+  stroke: var(--ugcs-accent-solid);
+  stroke-width: 2;
+}
+.glyph {
+  fill: var(--ugcs-text-primary);
+  stroke: var(--ugcs-text-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: miter;
+}
+.lubber {
+  fill: none;
+  stroke: var(--ugcs-text-primary);
+  stroke-width: 3;
+}
+.headingReadout {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px var(--ugcs-space-8);
+  background: var(--ugcs-instrument-readout-bg);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+  white-space: nowrap;
+}
+
+/* Stale / frozen (link lost): every value and label drops to text/subtle; graphics stay. */
+.stale .cardinal,
+.stale .number,
+.stale .pitchLabel {
+  fill: var(--ugcs-text-subtle);
+}
+.stale .headingReadout,
+.stale .ribbonText,
+.stale .ribbonTarget {
+  color: var(--ugcs-text-subtle);
+}
+
+/* Ribbon gauge (62:484) */
+.ribbon {
+  position: relative;
+  width: 150px;
+  height: 232px;
+  flex-shrink: 0;
+}
+.ribbon svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.ribbonLabel {
+  position: absolute;
+  left: 24px;
+  top: 0;
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.track {
+  fill: var(--ugcs-border-hairline);
+}
+.level {
+  fill: var(--ugcs-icon-primary);
+}
+.scale {
+  fill: none;
+  stroke: var(--ugcs-instrument-scale);
+  stroke-width: 1;
+}
+.target {
+  fill: var(--ugcs-nav-target);
+}
+.ribbonPointer {
+  fill: none;
+  stroke: var(--ugcs-icon-primary);
+  stroke-width: 2;
+}
+.ribbonValue {
+  position: absolute;
+  left: 24px;
+  top: 96px;
+  color: var(--ugcs-text-primary);
+  white-space: nowrap;
+}
+.ribbonUnit {
+  position: absolute;
+  left: 24px;
+  top: 148px;
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.ribbonTarget {
+  position: absolute;
+  left: 24px;
+  top: 170px;
+  color: var(--ugcs-nav-target);
+  white-space: nowrap;
+}
+.ribbonSecondary {
+  position: absolute;
+  left: 24px;
+  top: 192px;
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.stale .ribbonLabel,
+.stale .ribbonValue,
+.stale .ribbonUnit,
+.stale .ribbonTarget,
+.stale .ribbonSecondary {
+  color: var(--ugcs-text-subtle);
+}

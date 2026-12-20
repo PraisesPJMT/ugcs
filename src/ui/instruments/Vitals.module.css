@@ -1,0 +1,132 @@
+/* Vitals/Tile (Figma 62:497) and the capability-driven vitals stack. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  width: 232px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+/* Clickable tile (opens its detail popover, GLB-15). */
+.interactive {
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.interactive:hover {
+  background: var(--ugcs-surface-hover);
+}
+.interactive:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
+.open {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
+.caution {
+  border-color: var(--ugcs-status-caution-fill);
+}
+.warning {
+  border-color: var(--ugcs-status-warning-fill);
+}
+.critical {
+  border: 2px solid var(--ugcs-status-critical-fill);
+  padding: calc(var(--ugcs-space-12) - 1px);
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: 16px;
+  color: var(--ugcs-text-muted);
+}
+.header > svg {
+  color: var(--ugcs-icon-primary);
+  flex-shrink: 0;
+}
+.critical .header > svg {
+  color: var(--ugcs-status-critical-fg);
+}
+.label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Meta gives way first (Figma clips it: "0.2 % l"); the label keeps its words. */
+.meta {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  white-space: nowrap;
+}
+.valueRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ugcs-space-4);
+  height: 32px;
+}
+.value {
+  color: var(--ugcs-text-primary);
+}
+.caution .value {
+  color: var(--ugcs-status-caution-fg);
+}
+.warning .value {
+  color: var(--ugcs-status-warning-fg);
+}
+.critical .value {
+  color: var(--ugcs-status-critical-fg);
+}
+.valueCritical {
+  color: var(--ugcs-status-critical-fg);
+}
+.unit {
+  color: var(--ugcs-text-muted);
+}
+.bar {
+  height: 4px;
+  background: var(--ugcs-border-hairline);
+}
+.barFill {
+  height: 100%;
+  background: var(--ugcs-status-nominal-fill);
+}
+.caution .barFill {
+  background: var(--ugcs-status-caution-fill);
+}
+.warning .barFill {
+  background: var(--ugcs-status-warning-fill);
+}
+.critical .barFill {
+  background: var(--ugcs-status-critical-fill);
+}
+
+.stale .label,
+.stale .meta,
+.stale .value,
+.stale .unit {
+  color: var(--ugcs-text-subtle);
+}
+.stale .barFill {
+  background: var(--ugcs-border-strong);
+}
+
+/* Commanded / pending emphasis (magenta, D-colour grammar). */
+.target {
+  border-color: var(--ugcs-nav-target);
+}
+.target .value {
+  color: var(--ugcs-nav-target);
+}

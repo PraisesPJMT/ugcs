@@ -1,0 +1,264 @@
+/* Payload window (WIN-01 v2, Figma 79:3672) and video window (WIN-03, 115:6571). */
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 1000px;
+  overflow: hidden;
+  background: var(--ugcs-surface-primary);
+}
+.main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.group {
+  flex: 1;
+  min-width: 0;
+}
+.statusRow {
+  display: flex;
+}
+.statusRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ Stage */
+.stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ugcs-surface-video-stage);
+  container-type: size;
+}
+.stageDockedOut {
+  background: var(--ugcs-surface-subtle);
+}
+.tile {
+  position: absolute;
+  inset: 0;
+}
+.feedToolbar {
+  position: absolute;
+  z-index: 2;
+  top: var(--ugcs-space-16);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vitals {
+  position: absolute;
+  z-index: 1;
+  left: var(--ugcs-space-16);
+  top: var(--ugcs-space-64);
+}
+.gimbalCluster {
+  position: absolute;
+  z-index: 1;
+  left: var(--ugcs-space-16);
+  bottom: var(--ugcs-space-16);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-24);
+  padding: var(--ugcs-space-32) var(--ugcs-space-16) var(--ugcs-space-16);
+  height: 316px;
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.gimbalCluster > :first-child,
+.gimbalCluster > :nth-child(3) {
+  margin-top: var(--ugcs-space-16);
+}
+.clusterDivider {
+  align-self: center;
+  width: 1px;
+  height: 200px;
+  background: var(--ugcs-border-hairline);
+}
+.summary {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  min-width: 125px;
+  margin: 0;
+}
+.summary dd {
+  margin: 2px 0 0;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.miniMap {
+  position: absolute;
+  z-index: 1;
+  right: var(--ugcs-space-16);
+  bottom: 80px; /* clear of the camera bar: 16 + 48 + 16 */
+  width: 360px;
+  height: 226px;
+}
+.miniMapView {
+  position: relative;
+  height: 180px;
+}
+.cameraBar {
+  position: absolute;
+  z-index: 2;
+  right: var(--ugcs-space-16);
+  bottom: var(--ugcs-space-16);
+}
+/* The camera bar may overlap the cluster's empty lower-right corner (as in
+   Figma 115:6571); below this width it would cover the gimbal actions. */
+@container (max-width: 1099px) {
+  .gimbalCluster {
+    bottom: 80px;
+  }
+}
+@container (max-width: 1199px) {
+  .miniMap {
+    display: none;
+  }
+}
+
+/* Docked-out placeholder (Figma 115:6023). */
+.placeholder {
+  position: absolute;
+  left: 50%;
+  top: 306px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  width: 753px;
+  max-width: calc(100% - var(--ugcs-space-32));
+  padding: var(--ugcs-space-32);
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-primary);
+  text-align: center;
+}
+.placeholderIcon {
+  color: var(--ugcs-accent-solid);
+}
+.placeholderActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+}
+
+/* -------------------------------------------------------- Control panel */
+.controls {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-primary);
+}
+.tabs {
+  padding-left: var(--ugcs-space-8);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.panelBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.cameraBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+}
+/* Outside a Pane (Video tab) the body supplies the pane's inset. */
+.panelBody > .cameraBody {
+  padding: var(--ugcs-space-8);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ugcs-space-12);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ugcs-space-8);
+}
+.logHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ugcs-space-12) var(--ugcs-space-12) var(--ugcs-space-8);
+}
+.log {
+  padding-left: var(--ugcs-space-12);
+}
+.empty {
+  padding: var(--ugcs-space-24) var(--ugcs-space-16);
+}
+
+/* Splitter (react-resizable-panels) hosting the D-82 resize handle. */
+.separator {
+  position: relative;
+  width: 0;
+  z-index: 3;
+}
+.separator > * {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+}
+
+/* --------------------------------------------------------- Video window */
+.videoTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  height: 37px;
+  padding: 0 var(--ugcs-space-4) 0 var(--ugcs-space-12);
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-primary);
+}
+.videoName {
+  margin: 0;
+  white-space: nowrap;
+}
+.grow {
+  flex: 1;
+  align-self: stretch;
+}
+.titleDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--ugcs-border-hairline);
+}
+.videoStage {
+  flex: 1;
+  min-height: 0;
+}
+.splitReadout {
+  position: absolute;
+  top: var(--ugcs-space-16);
+  right: var(--ugcs-space-12);
+  white-space: nowrap;
+}
+/* Mini-map while the map is detached to its own window. */
+.miniMapOut {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ugcs-space-12);
+  height: 100%;
+  padding: var(--ugcs-space-12);
+  box-sizing: border-box;
+}
+.miniMapActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+}

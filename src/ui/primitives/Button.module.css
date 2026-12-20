@@ -1,0 +1,93 @@
+/* Figma: Button 3:104 — Variant × Size × State */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:disabled {
+  cursor: default;
+}
+
+.sm {
+  height: var(--ugcs-control-height-sm);
+  padding: 0 var(--ugcs-space-8);
+  gap: var(--ugcs-space-4);
+}
+.md {
+  height: var(--ugcs-control-height);
+  padding: 0 var(--ugcs-control-padding-x);
+  gap: var(--ugcs-control-gap);
+}
+.lg {
+  height: var(--ugcs-control-height-lg);
+  padding: 0 var(--ugcs-space-16);
+  gap: var(--ugcs-space-8);
+}
+
+.primary {
+  background: var(--ugcs-accent-solid);
+  color: var(--ugcs-text-on-accent);
+}
+.primary:hover {
+  background: var(--ugcs-accent-hover);
+}
+.primary:active {
+  background: var(--ugcs-accent-pressed);
+}
+
+.secondary {
+  background: var(--ugcs-surface-primary);
+  border-color: var(--ugcs-border-control);
+  color: var(--ugcs-text-primary);
+}
+.secondary:hover {
+  background: var(--ugcs-surface-hover);
+}
+.secondary:active {
+  background: var(--ugcs-surface-pressed);
+}
+
+.ghost {
+  color: var(--ugcs-accent-solid);
+}
+.ghost:hover {
+  background: var(--ugcs-surface-hover);
+}
+.ghost:active {
+  background: var(--ugcs-surface-pressed);
+}
+
+.destructive {
+  border-color: var(--ugcs-status-critical-fg);
+  color: var(--ugcs-status-critical-fg);
+}
+.destructive:hover,
+.destructive:active {
+  background: var(--ugcs-status-critical-fill);
+  border-color: transparent;
+  color: var(--ugcs-status-on-critical);
+}
+
+/* Focus = 2 px border/focus outside; the variant's own border is dropped. */
+.button:focus-visible {
+  border-color: transparent;
+}
+
+.button:disabled,
+.button:disabled:hover,
+.button:disabled:active {
+  background: var(--ugcs-surface-subtle);
+  border-color: transparent;
+  color: var(--ugcs-text-disabled);
+}
+.ghost:disabled,
+.ghost:disabled:hover,
+.ghost:disabled:active {
+  background: transparent;
+}

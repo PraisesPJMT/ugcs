@@ -1,0 +1,59 @@
+/* Figma: Section list (e.g. 104:2730) with Menu/Item 4:219 rows. */
+.list {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: var(--ugcs-space-8) 0;
+  background: var(--ugcs-surface-primary);
+  border-right: 1px solid var(--ugcs-border-hairline);
+}
+.title {
+  margin: 0;
+  padding: var(--ugcs-space-8) var(--ugcs-space-16);
+  color: var(--ugcs-text-primary);
+}
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  width: 100%;
+  height: var(--ugcs-row-height);
+  padding: 0 var(--ugcs-space-8);
+  border: 0;
+  background: transparent;
+  color: var(--ugcs-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover {
+  background: var(--ugcs-surface-hover);
+}
+.item.selected {
+  background: var(--ugcs-accent-subtle);
+}
+.item:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: -2px;
+}
+.item:disabled {
+  color: var(--ugcs-text-disabled);
+  background: transparent;
+  cursor: default;
+}
+.label {
+  flex: 1;
+  white-space: nowrap;
+}
+.meta {
+  color: var(--ugcs-text-subtle);
+}
+.header {
+  padding: 0 var(--ugcs-space-12) var(--ugcs-space-8);
+}

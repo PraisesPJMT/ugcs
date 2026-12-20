@@ -1,0 +1,99 @@
+/* Welcome / no vehicle (GLB-02, Figma 56:5297). */
+.welcome {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--ugcs-surface-primary);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-32);
+  width: 880px;
+  max-width: calc(100% - var(--ugcs-space-64));
+  padding: var(--ugcs-space-32) 0;
+}
+.flush {
+  margin: 0;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
+.accent {
+  color: var(--ugcs-accent-solid);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-16);
+}
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+}
+.logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: var(--ugcs-text-primary);
+  color: var(--ugcs-surface-primary);
+}
+.actions {
+  display: flex;
+  gap: var(--ugcs-space-12);
+}
+.lists {
+  display: flex;
+  gap: var(--ugcs-space-48);
+}
+.recent {
+  flex: 1;
+  min-width: 0;
+}
+.listening {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 320px;
+  flex-shrink: 0;
+}
+.listening .list {
+  align-self: stretch;
+}
+.listTitle {
+  padding-bottom: var(--ugcs-space-8);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-8) 0;
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* Figma: 2 px between text lines */
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.logoImage {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: contain;
+}

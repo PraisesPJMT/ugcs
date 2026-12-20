@@ -1,0 +1,185 @@
+/* Mission/Spine item (Figma 62:552). */
+.spine {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.item {
+  display: flex;
+  gap: var(--ugcs-space-12);
+  padding: 0 var(--ugcs-space-12) 0 0;
+  min-height: 52px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  cursor: pointer;
+}
+.item:hover {
+  background: var(--ugcs-surface-hover);
+}
+.item:focus-visible {
+  outline-offset: -2px;
+}
+.active {
+  background: var(--ugcs-surface-subtle);
+}
+/* Operate's current item carries a fact row (ALT · SPD · HOLD). */
+.active.withFacts {
+  min-height: 98px;
+}
+.active:hover {
+  background: var(--ugcs-surface-subtle);
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 24px;
+  flex-shrink: 0;
+}
+.lineIn,
+.lineOut {
+  width: 2px;
+  flex: 1;
+  background: var(--ugcs-border-strong);
+}
+.done .lineIn,
+.done .lineOut,
+.active .lineIn {
+  background: var(--ugcs-text-subtle);
+}
+.first .lineIn,
+.last .lineOut {
+  visibility: hidden;
+}
+.node {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.done .node {
+  background: var(--ugcs-text-subtle);
+}
+.next .node {
+  background: var(--ugcs-surface-primary);
+  border: 2px solid var(--ugcs-text-primary);
+}
+.active .node {
+  width: 14px;
+  height: 14px;
+  background: var(--ugcs-nav-target);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--ugcs-space-8) 0;
+  min-width: 0;
+  flex: 1;
+}
+.active.withFacts .content {
+  padding: var(--ugcs-space-12) 0;
+}
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-8);
+  min-width: 0;
+}
+.number {
+  color: var(--ugcs-text-muted);
+}
+.title {
+  color: var(--ugcs-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail {
+  color: var(--ugcs-text-muted);
+}
+.done .number,
+.done .title,
+.done .detail {
+  color: var(--ugcs-text-subtle);
+}
+.active .number {
+  color: var(--ugcs-nav-target);
+}
+.facts {
+  display: flex;
+  gap: var(--ugcs-space-16);
+  padding-top: var(--ugcs-space-4);
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+}
+.factLabel {
+  color: var(--ugcs-text-muted);
+}
+.factValue {
+  color: var(--ugcs-text-primary);
+}
+
+/* Severity tone (alert centre): filled status node, status-coloured detail. */
+.advisory .node,
+.caution .node,
+.warning .node,
+.critical .node {
+  border: 0;
+}
+.advisory .node {
+  background: var(--ugcs-status-advisory-fg);
+}
+.caution .node {
+  background: var(--ugcs-status-caution-fill);
+}
+.warning .node {
+  background: var(--ugcs-status-warning-fill);
+}
+.critical .node {
+  background: var(--ugcs-status-critical-fill);
+}
+.advisory .detail {
+  color: var(--ugcs-status-advisory-fg);
+}
+.caution .detail {
+  color: var(--ugcs-status-caution-fg);
+}
+.warning .detail {
+  color: var(--ugcs-status-warning-fg);
+}
+.critical .detail {
+  color: var(--ugcs-status-critical-fg);
+}
+/* Live recording (capture log): red node, normal text. */
+.record .node {
+  background: var(--ugcs-status-critical-fill);
+}
+
+/* Plan (MIS-02 v2): edited-not-uploaded number, selected item, detail tone. */
+.changed .number {
+  color: var(--ugcs-nav-target);
+}
+.selected,
+.selected:hover {
+  background: var(--ugcs-accent-subtle);
+}
+.selected .node {
+  background: var(--ugcs-accent-solid);
+  border: 0;
+}
+.detail-caution {
+  color: var(--ugcs-status-caution-fg);
+}
+.detail-warning {
+  color: var(--ugcs-status-warning-fg);
+}

@@ -1,0 +1,294 @@
+[
+  {
+    "id": "dropper",
+    "name": "Dropper v2",
+    "icon": "puzzle",
+    "publisher": "Acme Payloads",
+    "publisherName": "Acme Payloads Ltd",
+    "signed": true,
+    "signature": "Valid · key 7F3A…",
+    "adds": "Payload driver · panel",
+    "addsDetail": "Payload panel, 2 commands",
+    "version": "2.3.1",
+    "permissionSummary": "servo out · payload panel",
+    "granted": [
+      {
+        "id": "servo",
+        "label": "Servo output 9–10",
+        "description": "Arm and release the bays.",
+        "risk": "high",
+        "kind": "Command"
+      },
+      {
+        "id": "panel",
+        "label": "Payload panel",
+        "description": "Adds a panel to the payload window.",
+        "risk": "low",
+        "kind": "UI"
+      },
+      {
+        "id": "position",
+        "label": "Read vehicle position",
+        "description": "Logs where each release happened.",
+        "risk": "low",
+        "kind": "Read"
+      }
+    ],
+    "state": "available",
+    "enabled": true,
+    "vehicles": ["Survey-01"],
+    "uptimeS": 15120,
+    "cpuPct": 0.4,
+    "cpuLimitPct": 5,
+    "memoryMb": 38,
+    "memoryLimitMb": 128
+  },
+  {
+    "id": "airspace",
+    "name": "Airspace layers",
+    "icon": "map",
+    "publisher": "OpenAIP",
+    "publisherName": "OpenAIP e.V.",
+    "signed": true,
+    "signature": "Valid · key 21C9…",
+    "adds": "Map layer",
+    "addsDetail": "Airspace map layer",
+    "version": "1.8.0",
+    "permissionSummary": "network · map overlay",
+    "granted": [
+      {
+        "id": "network",
+        "label": "Network access",
+        "description": "Downloads airspace data from openaip.net.",
+        "risk": "low",
+        "kind": "Network"
+      },
+      {
+        "id": "overlay",
+        "label": "Map overlay",
+        "description": "Draws airspace on the Operate and Plan maps.",
+        "risk": "low",
+        "kind": "UI"
+      }
+    ],
+    "state": "update",
+    "enabled": true,
+    "vehicles": ["All"],
+    "uptimeS": 15120,
+    "cpuPct": 0.2,
+    "cpuLimitPct": 5,
+    "memoryMb": 52,
+    "memoryLimitMb": 128,
+    "update": {
+      "version": "1.9.0",
+      "verified": "Signature valid · OpenAIP",
+      "compatibility": "UGCS 1.x · API 3",
+      "permissions": [
+        {
+          "id": "network",
+          "label": "Network access",
+          "description": "Downloads airspace data from openaip.net.",
+          "risk": "low",
+          "kind": "Network",
+          "isNew": false
+        },
+        {
+          "id": "overlay",
+          "label": "Map overlay",
+          "description": "Draws airspace on the Operate and Plan maps.",
+          "risk": "low",
+          "kind": "UI",
+          "isNew": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "sonar",
+    "name": "Sonar view",
+    "icon": "scan",
+    "publisher": "DeepBlue Labs",
+    "publisherName": "DeepBlue Labs AS",
+    "signed": true,
+    "signature": "Valid · key 9B04…",
+    "adds": "Panel · window",
+    "addsDetail": "Sonar panel and window",
+    "version": "0.9.4",
+    "permissionSummary": "video in · window",
+    "granted": [
+      {
+        "id": "video",
+        "label": "Video input",
+        "description": "Reads the sonar stream.",
+        "risk": "low",
+        "kind": "Read"
+      },
+      {
+        "id": "window",
+        "label": "Own window",
+        "description": "Opens a sonar window.",
+        "risk": "low",
+        "kind": "UI"
+      }
+    ],
+    "state": "degraded",
+    "enabled": true,
+    "vehicles": ["Reef-ROV"],
+    "fault": "Restarted 3 times in 10 min · stream decoder error",
+    "uptimeS": 412,
+    "cpuPct": 4.1,
+    "cpuLimitPct": 5,
+    "memoryMb": 96,
+    "memoryLimitMb": 128
+  },
+  {
+    "id": "radiometric",
+    "name": "Radiometric thermal",
+    "icon": "thermometer",
+    "publisher": "FLIR SDK bridge",
+    "publisherName": "Teledyne FLIR LLC",
+    "signed": true,
+    "signature": "Valid · key 4E77…",
+    "adds": "Camera controls",
+    "addsDetail": "Palette, spot meter and isotherm controls",
+    "version": "3.0.2",
+    "permissionSummary": "camera control · files",
+    "granted": [
+      {
+        "id": "camera",
+        "label": "Camera control",
+        "description": "Changes palette and spot meter.",
+        "risk": "high",
+        "kind": "Command"
+      },
+      {
+        "id": "files",
+        "label": "Write files",
+        "description": "Saves radiometric JPEGs to Documents/UGCS/Thermal.",
+        "risk": "low",
+        "kind": "Files"
+      }
+    ],
+    "state": "available",
+    "enabled": true,
+    "vehicles": ["Survey-01"],
+    "uptimeS": 15120,
+    "cpuPct": 0.9,
+    "cpuLimitPct": 5,
+    "memoryMb": 61,
+    "memoryLimitMb": 128
+  },
+  {
+    "id": "airship",
+    "name": "Airship category",
+    "icon": "vehicle/airship",
+    "publisher": "Community",
+    "publisherName": "Community contribution",
+    "signed": false,
+    "signature": "Not signed",
+    "adds": "Vehicle category",
+    "addsDetail": "Airship vehicle category and Operate layout",
+    "version": "0.3.0",
+    "permissionSummary": "category profile",
+    "granted": [
+      {
+        "id": "category",
+        "label": "Vehicle category profile",
+        "description": "Adds the airship category.",
+        "risk": "low",
+        "kind": "UI"
+      }
+    ],
+    "state": "unsigned",
+    "enabled": false,
+    "vehicles": [],
+    "uptimeS": 0,
+    "cpuPct": 0,
+    "cpuLimitPct": 5,
+    "memoryMb": 0,
+    "memoryLimitMb": 128
+  },
+  {
+    "id": "gas",
+    "name": "Gas mapping",
+    "icon": "activity",
+    "publisher": "SGX",
+    "publisherName": "SGX Sensortech",
+    "signed": true,
+    "signature": "Valid · key 0D52…",
+    "adds": "Sensor panel · layer",
+    "addsDetail": "Gas panel and concentration map layer",
+    "version": "1.1.0",
+    "permissionSummary": "telemetry · map",
+    "granted": [
+      {
+        "id": "telemetry",
+        "label": "Read telemetry",
+        "description": "Position, altitude and wind to tag each sample.",
+        "risk": "low",
+        "kind": "Read"
+      },
+      {
+        "id": "overlay",
+        "label": "Map overlay",
+        "description": "Draws the concentration heat map in Operate and Plan.",
+        "risk": "low",
+        "kind": "UI"
+      },
+      {
+        "id": "files",
+        "label": "Write files",
+        "description": "Saves samples to Documents/UGCS/Gas.",
+        "risk": "low",
+        "kind": "Files"
+      }
+    ],
+    "state": "update",
+    "enabled": true,
+    "vehicles": ["Survey-01"],
+    "uptimeS": 15120,
+    "cpuPct": 0.6,
+    "cpuLimitPct": 5,
+    "memoryMb": 44,
+    "memoryLimitMb": 128,
+    "update": {
+      "version": "1.2.0",
+      "verified": "Signature valid · SGX",
+      "compatibility": "UGCS 1.x · API 3",
+      "permissions": [
+        {
+          "id": "commands",
+          "label": "Send vehicle commands",
+          "description": "Start and stop the sampler pump (DO_SET_SERVO 11).",
+          "risk": "high",
+          "kind": "Command",
+          "isNew": true
+        },
+        {
+          "id": "telemetry",
+          "label": "Read telemetry",
+          "description": "Position, altitude and wind to tag each sample.",
+          "risk": "low",
+          "kind": "Read",
+          "isNew": false
+        },
+        {
+          "id": "overlay",
+          "label": "Map overlay",
+          "description": "Draws the concentration heat map in Operate and Plan.",
+          "risk": "low",
+          "kind": "UI",
+          "isNew": false
+        },
+        {
+          "id": "files",
+          "label": "Write files",
+          "description": "Saves samples to Documents/UGCS/Gas.",
+          "risk": "low",
+          "kind": "Files",
+          "isNew": false
+        }
+      ]
+    }
+  }
+]

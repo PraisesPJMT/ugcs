@@ -1,0 +1,51 @@
+/* Figma: Icon button 3:145 — square, Ghost | Secondary × SM/MD/LG */
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ugcs-icon-primary);
+  cursor: pointer;
+}
+.sm {
+  width: var(--ugcs-control-height-sm);
+  height: var(--ugcs-control-height-sm);
+}
+.md {
+  width: var(--ugcs-control-height);
+  height: var(--ugcs-control-height);
+}
+.lg {
+  width: var(--ugcs-control-height-lg);
+  height: var(--ugcs-control-height-lg);
+}
+.secondary {
+  background: var(--ugcs-surface-primary);
+  border-color: var(--ugcs-border-control);
+}
+.iconButton:hover {
+  background: var(--ugcs-surface-hover);
+}
+.iconButton:active {
+  background: var(--ugcs-surface-pressed);
+}
+.iconButton[aria-pressed='true'] {
+  background: var(--ugcs-accent-subtle);
+  color: var(--ugcs-accent-solid);
+}
+.secondary[aria-pressed='true'] {
+  border-color: var(--ugcs-accent-solid);
+}
+.iconButton:disabled {
+  background: transparent;
+  color: var(--ugcs-icon-disabled);
+  cursor: default;
+}
+.secondary:disabled {
+  background: var(--ugcs-surface-subtle);
+  border-color: transparent;
+}

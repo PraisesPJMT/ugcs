@@ -1,0 +1,47 @@
+[package]
+name = "ugcs"
+version = "0.1.0"
+description = "UGCS — Universal Ground Control Station"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "ugcs_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = []
+# GStreamer video pipelines. Needs the GStreamer 1.22+ dev packages installed.
+# Without it, VideoService runs a no-op backend so the rest of the app builds.
+gstreamer = ["dep:gstreamer"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-log = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+log = "0.4"
+thiserror = "2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+gstreamer = { version = "0.24", optional = true }
+# MAVLink messages only; transports are ours (UDP/TCP/serial in `link`).
+mavlink = { version = "0.21", default-features = false, features = ["std", "dialect-ardupilotmega", "format-generated-code"] }
+# No libudev: port listing works without the systemd dev headers on Linux.
+serialport = { version = "4.10", default-features = false }
+# Map tiles. rustls + ring: no OpenSSL, CMake or NASM to install on any platform.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+num-traits = "0.2"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+# Granting the map's location request in WebKitGTK (same crate Tauri uses).
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3", features = ["v2_38"] }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"

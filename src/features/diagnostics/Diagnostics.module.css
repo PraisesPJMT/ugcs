@@ -1,0 +1,167 @@
+/* Diagnostics: DIA-01 (107:2949), DIA-06 (107:3501). */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ugcs-surface-canvas);
+}
+.flush {
+  margin: 0;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.grow {
+  flex: 1;
+}
+.accentGhost {
+  color: var(--ugcs-accent-solid);
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  flex: 1;
+  min-width: 0;
+  padding: var(--ugcs-space-24) var(--ugcs-space-32);
+  overflow-y: auto;
+}
+.pageHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+}
+.pageText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  flex: 1;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--ugcs-space-8);
+  align-items: start;
+}
+.table {
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+}
+.search {
+  width: 280px;
+}
+
+/* Chart cards (Figma 107:3321): header, 560 × 160 plot, legend. */
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ugcs-space-16);
+}
+.card {
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.cardBody {
+  padding: var(--ugcs-space-12) var(--ugcs-space-16) var(--ugcs-space-8);
+  overflow: hidden;
+}
+.legend {
+  display: flex;
+  gap: var(--ugcs-space-16);
+  padding: 0 var(--ugcs-space-16) var(--ugcs-space-12);
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ugcs-space-4);
+}
+.swatch {
+  width: 12px;
+  height: 2px;
+  margin-right: 2px;
+}
+.chart {
+  display: block;
+  max-width: 100%;
+}
+.grid {
+  stroke: var(--ugcs-border-hairline);
+  stroke-width: 1;
+}
+.limit {
+  stroke: var(--ugcs-status-caution-fill);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.series {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.series.accent {
+  stroke: var(--ugcs-accent-solid);
+}
+.series.primary {
+  stroke: var(--ugcs-text-primary);
+}
+.series.caution {
+  stroke: var(--ugcs-status-caution-fill);
+}
+.swatch.accent {
+  background: var(--ugcs-accent-solid);
+}
+.swatch.primary {
+  background: var(--ugcs-text-primary);
+}
+.swatch.caution {
+  background: var(--ugcs-status-caution-fill);
+}
+.caution {
+  color: var(--ugcs-status-caution-fg);
+}
+
+/* Event detail (Figma 107:3501 right panel). */
+.detail {
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+}
+.detailHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-16) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.detailTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+}
+/* Figma rows here are 41 px (12 px padding) rather than the dense 28 px. */
+.table td {
+  height: 40px;
+}

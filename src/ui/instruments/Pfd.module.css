@@ -1,0 +1,97 @@
+/* PFD cluster (OPS-02 v2) and Flight data (OPS-02b). */
+
+/* Cluster at 100 % = 620 × 276; the panel scales it uniformly via --pfd-scale. */
+.cluster {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-24);
+  /* 28/20 px are Figma's cluster insets (off the spacing scale; Figma wins). */
+  padding: 28px 20px var(--ugcs-space-16);
+  width: 620px;
+  height: 276px;
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+}
+.scaled {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: scale(var(--pfd-scale, 1));
+  transform-origin: left bottom;
+}
+
+.flightData {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-16) 20px 20px; /* Figma 114:25797 */
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  overflow: hidden;
+}
+.fdTitle {
+  margin: 0;
+  color: var(--ugcs-text-muted);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(var(--fd-cols, 1), minmax(0, 1fr));
+  column-gap: var(--ugcs-space-12);
+  row-gap: var(--ugcs-space-16);
+  align-content: start;
+}
+.fields {
+  margin: 0;
+}
+.field dd {
+  margin: 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fieldLabel {
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.fieldValue {
+  color: var(--ugcs-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fieldCritical {
+  color: var(--ugcs-status-critical-fg);
+}
+.stale .fieldValue {
+  color: var(--ugcs-text-subtle);
+}
+
+/* State plate (LINK LOST etc.) centred over frozen instruments. */
+.plate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ugcs-space-4);
+  padding: var(--ugcs-space-12) var(--ugcs-space-24);
+  background: var(--ugcs-surface-primary);
+  border: 2px solid var(--ugcs-status-critical-fill);
+  white-space: nowrap;
+  z-index: 1;
+}
+.plateTitle {
+  color: var(--ugcs-status-critical-fg);
+}
+.plateBody {
+  color: var(--ugcs-text-muted);
+}

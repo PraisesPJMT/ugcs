@@ -1,0 +1,2 @@
+# Product and protocol names read as words in docs, not code.
+doc-valid-idents = ["MAVLink", "ArduPilot", "ArduCopter", "ArduPlane", "ArduRover", "ArduSub", "OpenFreeMap", "OpenMapTiles", "GStreamer", ".."]

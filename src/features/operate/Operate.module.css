@@ -1,0 +1,327 @@
+/* OPS-01 v2 Operate workspace (Figma 63:10211). */
+.workspace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.regions {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.mapRegion {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.map {
+  position: absolute;
+  inset: 0;
+}
+/* Overlays sit above the map canvas; the free area between them stays pannable. */
+.overlay {
+  position: absolute;
+  z-index: 1;
+}
+.vitals {
+  left: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+}
+.toolbar {
+  right: 62px; /* left of the control group: 16 + 34 + 12 (Figma 63:10991) */
+  top: var(--ugcs-space-16);
+  display: flex;
+  gap: var(--ugcs-space-8);
+}
+.controls {
+  right: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+}
+.scale {
+  right: var(--ugcs-space-16);
+  bottom: 72px;
+}
+.coords {
+  right: var(--ugcs-space-16);
+  bottom: 44px;
+}
+.attribution {
+  right: var(--ugcs-space-16);
+  bottom: 12px;
+}
+.panel {
+  z-index: 2;
+}
+
+/* Mission spine (OPS-10 v2) */
+.spinePanel {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  flex-shrink: 0;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+  color: var(--ugcs-text-primary);
+  min-height: 0;
+}
+.spineHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.spineTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ugcs-space-8);
+  height: 20px;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.spineProgress {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ugcs-space-8);
+  height: 32px;
+}
+.grow {
+  flex: 1;
+}
+.spineList {
+  padding: var(--ugcs-space-8) 0 var(--ugcs-space-8) var(--ugcs-space-16);
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.more {
+  padding: var(--ugcs-space-4) 0 var(--ugcs-space-4) 36px;
+  color: var(--ugcs-text-muted);
+}
+.spineActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.spineActions > * {
+  flex: 1;
+}
+
+/* Payload inset (OPS-13): right of the map toolbar column, under it when shown. */
+.inset {
+  right: 62px;
+  top: 56px;
+}
+.insetTop {
+  top: var(--ugcs-space-16);
+}
+
+/* Local position view (OPS-04, Figma 77:14130) */
+.localView {
+  position: absolute;
+  inset: 0;
+  background: var(--ugcs-surface-canvas);
+  overflow: hidden;
+}
+.localSvg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+}
+.localGrid {
+  stroke: var(--ugcs-border-hairline);
+  stroke-width: 1;
+}
+.localAxes {
+  stroke: var(--ugcs-border-strong);
+  stroke-width: 1;
+}
+.localTrail {
+  stroke: var(--ugcs-map-path-completed);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.localTether {
+  stroke: var(--ugcs-text-subtle);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.localCommanded {
+  stroke: var(--ugcs-nav-target);
+  stroke-width: 3;
+}
+.localEmpty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.origin {
+  position: absolute;
+  display: inline-flex;
+  color: var(--ugcs-icon-primary);
+}
+.originLabel,
+.localScale {
+  position: absolute;
+  color: var(--ugcs-text-muted);
+  white-space: nowrap;
+}
+.localScale {
+  right: 40px;
+  bottom: 76px;
+}
+.localVehicle {
+  position: absolute;
+}
+.viewHeader {
+  left: 264px; /* 16 + vitals 232 + 16 */
+  top: var(--ugcs-space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+}
+.localMessage {
+  right: var(--ugcs-space-16);
+  bottom: var(--ugcs-space-16);
+  width: 620px;
+}
+.insetTile {
+  width: 100%;
+  height: 100%;
+}
+
+/* Failsafe panel (DLG-04, Figma 76:13878) */
+.failsafe {
+  position: absolute;
+  z-index: 3;
+  left: 556px;
+  top: 56px;
+  width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-16);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-status-critical-fg);
+  border-top-width: 4px;
+  color: var(--ugcs-text-primary);
+  box-sizing: border-box;
+}
+.failsafeTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.failsafeIcon {
+  color: var(--ugcs-status-critical-fg);
+}
+.failsafeBody {
+  margin: 0;
+}
+.failsafeRows dd {
+  margin: 0;
+}
+.failsafeActions {
+  display: flex;
+  gap: var(--ugcs-space-8);
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
+
+/* Overlays (Figma 76:14184) */
+.modeSelector {
+  position: absolute;
+  z-index: 4;
+  left: 56px;
+  bottom: 54px; /* just above the vehicle control bar */
+  width: 298px;
+}
+.tileDetail {
+  z-index: 3;
+  left: 256px; /* right of the vitals stack: 16 + 232 + 8 */
+  width: 282px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  padding: var(--ugcs-space-12);
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+  box-sizing: border-box;
+}
+.tileDetail:focus {
+  outline: none;
+}
+.contextAnchor {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-8);
+}
+.toasts {
+  position: absolute;
+  right: 62px;
+  top: 56px;
+  bottom: auto;
+  z-index: 3;
+}
+
+/* Pre-operation checklist actions (OPS-14). */
+.checklistActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.checklistRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ugcs-space-8);
+}
+.skipForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+}
+
+/* Checklist header (Figma 102:15901): tighter than the mission header, spine flush below. */
+.checklistHeader {
+  gap: var(--ugcs-space-4);
+  padding-bottom: var(--ugcs-space-12);
+}
+.checklistList {
+  padding-top: 0;
+}
+
+/* Map layers popover, under the map toolbar. */
+.layers {
+  right: 62px;
+  top: 56px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12);
+  min-width: 200px;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  box-sizing: border-box;
+}
+.overflowMenu {
+  position: absolute;
+  z-index: 4;
+  right: var(--ugcs-space-8);
+  bottom: 54px; /* just above the vehicle control bar, under its "More commands" button */
+  width: 240px;
+}

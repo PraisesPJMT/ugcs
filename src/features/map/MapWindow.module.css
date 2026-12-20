@@ -1,0 +1,59 @@
+/* Detached map window (label `map`). */
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--ugcs-surface-canvas);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  height: 44px;
+  padding-left: var(--ugcs-space-12);
+  flex-shrink: 0;
+  background: var(--ugcs-surface-primary);
+  border-bottom: 1px solid var(--ugcs-border-strong);
+}
+.name {
+  margin: 0;
+  white-space: nowrap;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.grow {
+  flex: 1;
+  align-self: stretch;
+}
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--ugcs-border-strong);
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.map {
+  position: absolute;
+  inset: 0;
+}
+.overlay {
+  position: absolute;
+  z-index: 1;
+}
+.controls {
+  right: var(--ugcs-space-16);
+  top: var(--ugcs-space-16);
+}
+.scale {
+  right: var(--ugcs-space-16);
+  bottom: var(--ugcs-space-16);
+}
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}

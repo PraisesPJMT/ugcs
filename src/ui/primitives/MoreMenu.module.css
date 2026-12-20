@@ -1,0 +1,9 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+/* Fixed against the viewport (coordinates set inline from the button). */
+.pop {
+  position: fixed;
+  z-index: 20;
+}

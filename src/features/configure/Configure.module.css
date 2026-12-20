@@ -1,0 +1,378 @@
+/* Configure: CFG-01 (105:1578), CFG-02 (54:404), CFG-05 (105:2866), CFG-07 (105:3082). */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ugcs-surface-canvas);
+}
+.empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+.flush {
+  margin: 0;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.subtle {
+  color: var(--ugcs-text-subtle);
+}
+.grow {
+  flex: 1;
+}
+.accentGhost {
+  color: var(--ugcs-accent-solid);
+}
+/* Pending write: commanded magenta (colour grammar). */
+.pending {
+  color: var(--ugcs-nav-target);
+}
+
+/* Page: header, vitals, content; 16 px between sections. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  flex: 1;
+  min-width: 0;
+  padding: var(--ugcs-space-24) var(--ugcs-space-32);
+  overflow-y: auto;
+}
+.pageHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+}
+.pageText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  flex: 1;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ugcs-space-8);
+  align-items: start;
+}
+.stats5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* Overview sections: two columns of cards. */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ugcs-space-16);
+  align-items: start;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+}
+.card {
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.rows {
+  margin: 0;
+  padding: 0 var(--ugcs-space-16) var(--ugcs-space-8);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  height: var(--ugcs-row-height);
+  padding: 0 var(--ugcs-space-8);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.row dt {
+  flex: 1;
+}
+.row dd {
+  margin: 0;
+  white-space: nowrap;
+}
+.sensors {
+  margin: 0;
+  padding: 0 var(--ugcs-space-16) var(--ugcs-space-8);
+  list-style: none;
+}
+.sensor {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-8) 0;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.cardMessage {
+  padding: 0 var(--ugcs-space-16) var(--ugcs-space-12);
+}
+
+/* Setup spine (Figma 105:1838): 340 px column beside the overview. */
+.setup {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background: var(--ugcs-surface-primary);
+  border-right: 1px solid var(--ugcs-border-hairline);
+}
+.setupHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-16) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.setupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.setupCount {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ugcs-space-8);
+}
+.setupSpine {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-left: var(--ugcs-space-16);
+}
+.setupActions {
+  display: flex;
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.setupActions > * {
+  flex: 1;
+}
+
+/* Safety & failsafe settings (Figma 105:3458…). */
+.settings {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ugcs-border-hairline);
+}
+.setting {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ugcs-space-32);
+  padding: var(--ugcs-space-16);
+  background: var(--ugcs-surface-primary);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+/* Pending: 3 px commanded edge; padding keeps the content aligned. */
+.settingPending {
+  border-left: 3px solid var(--ugcs-nav-target);
+  border-bottom-color: var(--ugcs-nav-target);
+  padding-left: calc(var(--ugcs-space-16) - 3px);
+}
+.settingText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  width: 320px;
+  flex-shrink: 0;
+}
+.settingTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ugcs-space-8);
+}
+.settingFields {
+  display: flex;
+  gap: var(--ugcs-space-12);
+  flex: 1;
+  min-width: 0;
+}
+.settingFields > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Parameter editor (Figma 54:404): groups 260 | table | side 400. */
+.paramsLayout {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.paramsMain {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--ugcs-surface-canvas);
+}
+.paramStats {
+  display: grid;
+  grid-template-columns: repeat(4, 232px);
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-16) var(--ugcs-space-8);
+  align-items: start;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-12) var(--ugcs-space-16);
+}
+.search {
+  width: 280px;
+}
+.paramTable {
+  background: var(--ugcs-surface-primary);
+  border-top: 1px solid var(--ugcs-border-hairline);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.tableFooter {
+  margin: 0;
+  padding: var(--ugcs-space-8) var(--ugcs-space-16);
+}
+.paramSide {
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: var(--ugcs-surface-primary);
+  border-left: 1px solid var(--ugcs-border-hairline);
+}
+.sidePane {
+  border-left: 0;
+  border-right: 0;
+}
+.paneBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-8);
+}
+.change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-4);
+  padding: var(--ugcs-space-8) 0;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.changeHead {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.changeValues {
+  white-space: pre;
+}
+.pairButtons {
+  display: flex;
+  gap: var(--ugcs-space-8);
+}
+.pairButtons > * {
+  flex: 1;
+}
+
+/* Calibration wizard (Figma 105:2866): 1040 px, steps 320 | live view. */
+.calibration {
+  width: 1040px;
+  max-width: calc(100vw - var(--ugcs-space-64));
+  padding: 0;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-strong);
+  color: var(--ugcs-text-primary);
+}
+.calibration::backdrop {
+  background: transparent;
+}
+.calHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-16) var(--ugcs-space-24) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.calTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+}
+.calBody {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+}
+.calSteps {
+  padding: var(--ugcs-space-12) 0 var(--ugcs-space-12) var(--ugcs-space-16);
+  border-right: 1px solid var(--ugcs-border-hairline);
+}
+.calLive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-16);
+  padding: var(--ugcs-space-24);
+}
+.sphereWrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.sphere {
+  display: block;
+}
+.sphereLine {
+  fill: none;
+  stroke: var(--ugcs-border-strong);
+  stroke-width: 1.5;
+}
+.sampleDone {
+  fill: var(--ugcs-accent-solid);
+}
+.sampleMissing {
+  fill: var(--ugcs-nav-target);
+}
+.sphereIcon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ugcs-text-primary);
+}
+.sphereIcon svg {
+  width: 48px;
+  height: 48px;
+}
+.calProgress {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ugcs-space-16);
+}
+.calCompass {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+}
+.calCompassHead {
+  display: flex;
+  align-items: center;
+}
+.calFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-8);
+  padding: var(--ugcs-space-12) var(--ugcs-space-24);
+  border-top: 1px solid var(--ugcs-border-hairline);
+}

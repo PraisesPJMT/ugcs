@@ -1,0 +1,293 @@
+/* Settings: SET-01…10 (55:404, 65:1416, 65:1805, 65:2290, 66:2323, 66:2754, 66:3252, 67:3271, 67:3690, 67:4036). */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ugcs-surface-canvas);
+}
+.flush {
+  margin: 0;
+}
+.muted {
+  color: var(--ugcs-text-muted);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.accent {
+  color: var(--ugcs-accent-solid);
+}
+.critical {
+  color: var(--ugcs-status-critical-fg);
+}
+.page {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--ugcs-space-32) var(--ugcs-space-48);
+}
+.column {
+  max-width: 1040px;
+}
+.pageTitle {
+  margin: 0;
+  padding-bottom: var(--ugcs-space-24);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+
+/* Row: 260 px description column, controls to the right. */
+.row {
+  display: flex;
+  gap: var(--ugcs-space-32);
+  padding: var(--ugcs-space-24) 0;
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  width: 260px;
+  flex-shrink: 0;
+}
+.rowControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+  flex: 1;
+  min-width: 0;
+}
+.rowControls > * {
+  max-width: 100%;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ugcs-space-12);
+}
+.inline {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  align-self: stretch;
+}
+.field {
+  width: 240px;
+}
+.search {
+  width: 280px;
+}
+.grid2,
+.grid3 {
+  display: grid;
+  gap: var(--ugcs-space-12);
+  align-self: stretch;
+}
+.grid2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.grid3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.example {
+  color: var(--ugcs-text-muted);
+  margin-left: var(--ugcs-space-8);
+}
+
+/* Theme preview cards (SET-01): each card renders in its own theme's tokens. */
+.themes {
+  display: flex;
+  gap: var(--ugcs-space-12);
+}
+.themeCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ugcs-space-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.themePreview {
+  display: block;
+  position: relative;
+  width: 180px;
+  height: 100px;
+  box-sizing: border-box;
+  background: var(--ugcs-surface-canvas);
+  border: 2px solid var(--ugcs-border-hairline);
+}
+.themeOn .themePreview {
+  border-color: var(--ugcs-accent-solid);
+}
+.themeCard:focus-visible .themePreview {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+  outline-offset: 2px;
+}
+.previewBar {
+  position: absolute;
+  left: var(--ugcs-space-12);
+  right: var(--ugcs-space-12);
+  top: var(--ugcs-space-12);
+  height: var(--ugcs-space-8);
+  background: var(--ugcs-text-primary);
+}
+.previewPane {
+  position: absolute;
+  left: var(--ugcs-space-12);
+  top: 28px;
+  width: 100px;
+  height: 40px;
+  background: var(--ugcs-surface-primary);
+}
+.previewAccent {
+  position: absolute;
+  left: var(--ugcs-space-12);
+  bottom: var(--ugcs-space-16);
+  width: 48px;
+  height: var(--ugcs-space-8);
+  background: var(--ugcs-accent-solid);
+}
+
+/* Logo tiles (SET-01). */
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-16);
+}
+.logoTile {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  background: var(--ugcs-surface-canvas);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.logoMark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--ugcs-surface-inverse);
+  color: var(--ugcs-text-inverse);
+}
+
+/* Bordered records: sources, packages, layouts, codecs, endpoints. */
+.list {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-8) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.item:last-child {
+  border-bottom: 0;
+}
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* Figma: 2 px between text lines */
+  flex: 1;
+  min-width: 0;
+}
+.itemActions {
+  display: flex;
+  align-items: center;
+  gap: var(--ugcs-space-16);
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.link.accent {
+  color: var(--ugcs-accent-solid);
+}
+.link:disabled {
+  color: var(--ugcs-text-disabled);
+  cursor: default;
+}
+.link:focus-visible {
+  outline: var(--ugcs-stroke-focus) solid var(--ugcs-border-focus);
+}
+
+/* Small tables (alert audio, shortcuts). */
+.table {
+  align-self: stretch;
+  background: var(--ugcs-surface-primary);
+  border: 1px solid var(--ugcs-border-hairline);
+}
+.tableHead,
+.tableRow {
+  display: grid;
+  grid-template-columns: 160px 160px 1fr 80px;
+  align-items: center;
+  gap: var(--ugcs-space-12);
+  padding: var(--ugcs-space-8) var(--ugcs-space-12);
+  border-bottom: 1px solid var(--ugcs-border-hairline);
+}
+.tableHead {
+  background: var(--ugcs-surface-subtle);
+  color: var(--ugcs-text-muted);
+}
+.tableRow:last-child {
+  border-bottom: 0;
+}
+.keysRow {
+  grid-template-columns: 1fr 200px 160px;
+}
+.volume {
+  min-width: 0;
+}
+
+/* Usage and cache bars. */
+.cacheBar,
+.usageBar {
+  display: flex;
+  align-self: stretch;
+  height: var(--ugcs-space-8);
+  background: var(--ugcs-border-hairline);
+}
+.cacheBar > span {
+  background: var(--ugcs-accent-solid);
+}
+.usageKey {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ugcs-space-4);
+}
+.usageSwatch {
+  width: var(--ugcs-space-8);
+  height: var(--ugcs-space-8);
+}
+/* Categorical data series (not status colours: colour grammar). */
+.useRecordings {
+  background: var(--ugcs-data-series-1);
+}
+.useLogs {
+  background: var(--ugcs-data-series-2);
+}
+.useSnapshots {
+  background: var(--ugcs-data-series-3);
+}
+.useMaps {
+  background: var(--ugcs-data-series-4);
+}
+.logoImage {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
